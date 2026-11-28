@@ -26,6 +26,7 @@ import * as maskLoot from '../src/gen/maskLoot';
 import * as weaponFinds from '../src/gen/weaponFinds';
 import {BIO_MATER, ELECTRICAL_PARTS, SCRAP_METAL} from '../src/items/craftMaterials';
 import {devGrantBundle, grantText} from '../src/items/devGrant';
+import {isBaseOnlyItem} from '../src/items/baseArmsItems'; // task studio-surface-military-base-20261128-204709-01 (lane ARMS)
 import {FLAMETHROWER_CLASS, FLAMETHROWER_PHYSICS} from '../src/items/flamethrowerItems';
 import {GEAR_SLOTS} from '../src/items/gear';
 import {Inventory, PACK_SIZE, stackToJSON, type ItemStack, type SlotRef} from '../src/items/inventory';
@@ -97,7 +98,9 @@ describe('the two items in the registries', () => {
     const ids = devGrantBundle().map(l => l.itemId);
     for (const id of IDS) expect(ids, id).not.toContain(id);
     expect(grantText()).not.toMatch(/flamethrower|fuel tank/i);
-    const guns = Object.values(ITEMS).filter(d => d.kind === 'weapon' && !WEAPONS[d.weaponId!].melee && d.id !== FLAMETHROWER_ID).map(d => d.id);
+    // (re-pin, task studio-surface-military-base-20261128-204709-01, lane ARMS: the Military Base's base-only guns are not in the drop either —
+    // found only at the base; pinned in tests/base-arms.test.ts)
+    const guns = Object.values(ITEMS).filter(d => d.kind === 'weapon' && !WEAPONS[d.weaponId!].melee && d.id !== FLAMETHROWER_ID && !isBaseOnlyItem(d.id)).map(d => d.id);
     for (const id of [...guns, 'armor_vest', 'chest_rig', 'backpack', 'helmet', 'boots', 'gloves', 'gas_mask']) expect(ids, id).toContain(id);
   });
 });
