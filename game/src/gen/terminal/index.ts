@@ -35,6 +35,7 @@ import {terminalIssues} from './validate';
 import {TERMINAL_LAYOUT_VERSION} from './layoutVersion';
 import {CELL} from '../grid';
 import {TERMINAL_BRAND} from './names';
+import {dressTerminal, holdTerminalAreas, terminalOwnAreas, type TerminalDressStats} from './dress';
 
 export {TERMINAL_BRAND, TERMINAL_GENERIC_NAME, terminalNameOf} from './names';
 export {TERMINAL_LAYOUT_LANE, TERMINAL_LAYOUT_VERSION, terminalLayoutVersionFor} from './layoutVersion';
@@ -67,7 +68,7 @@ const ATTEMPTS = 8;
 /** Validation issues of rejected attempts (QA / tests). */
 export const TERMINAL_REJECTS = new Map<string, number>();
 /** Timing of the last generateTerminalLevel call (ms), its attempts / carve failures and the last attempt's issues (QA / tests). */
-export const TERMINAL_GEN_STATS = {ms: 0, attempts: 0, carveFails: 0, issues: [] as string[], droppedFixtures: 0};
+export const TERMINAL_GEN_STATS = {ms: 0, attempts: 0, carveFails: 0, issues: [] as string[], droppedFixtures: 0, dress: null as TerminalDressStats | null};
 /** The open-sky roof storey (the Rill Terrace, the Stone Garden, the roof deck; the farm is one storey up). */
 export const ROOF_LEVEL = 4;
 
@@ -125,9 +126,14 @@ function tryLevel(f: TerminalFrame, genSeed: number, seed: number, attempt: numb
   layout.rails = terminalRails(layout);
   layout.startWeapon = ctx.startWeapon ?? 'rifle';
   const start = startOf(layout, tc);
+  layout.terminal = terminalRecord(layout, tc, version); // (before the dressers: they read the record)
 
-  // --- Dressing, populations, lighting, the record ---------------------------------------------------------------------------------
+  // --- Dressing (the signature spaces held from the station dresser, then furnished by the terminal's own pass), populations,
+  // lighting --------------------------------------------------------------------------------------------------------------------------
+  const release = holdTerminalAreas(layout, terminalOwnAreas(tc));
   dress(layout, rng.fork('dress'));
+  release();
+  TERMINAL_GEN_STATS.dress = dressTerminal(layout, tc, rng.fork('terminal-dress'));
   const keep: SpawnField['keep'] = [];
   for (const kk of layout.levelLinks) keep.push({level: kk.lower, x: kk.bottom.x, z: kk.bottom.z}, {level: kk.upper, x: kk.top.x, z: kk.top.z});
   const [sx, sy] = layout.grid.cellOf(start.x, start.z);
@@ -141,7 +147,6 @@ function tryLevel(f: TerminalFrame, genSeed: number, seed: number, attempt: numb
   applyLighting(layout, rng.fork('lighting'));
   TERMINAL_GEN_STATS.droppedFixtures = dropFloatingFixtures(layout);
   finishTraversal(layout);
-  layout.terminal = terminalRecord(layout, tc, version);
   assignEnemyArchetypes(layout, spawns);
   applyFamilySpacing(layout, spawns);
   return layout;
