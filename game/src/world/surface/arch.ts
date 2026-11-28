@@ -588,6 +588,13 @@ export class SurfaceArch {
         box(trim, c - hw - 0.12, c + hw + 0.12, -0.02, 0.08, base + e.height, base + e.height + 0.14);
         if ((st.ground === 'canopy' || st.ground === 'plinth' || st.ground === 'lobby') && e.level === 0 && base + e.height + 0.5 < topAt(sd, c, bl.top))
           box('surface-steel', c - hw - 0.8, c + hw + 0.8, 0, 1.3, base + e.height + 0.25, base + e.height + 0.4);
+        // (task studio-surface-military-base-20261128-204709-01, lane LOOK) the armory vault: a heavy blast-door frame round its doors —
+        // deep steel jambs (16 cm: within a hand's reach of the wall) and a thick lintel; relief only, the doorway's clear opening untouched
+        if (bl.b.kind === 'military' && /armou?ry/.test(bl.b.programme ?? '') && base + e.height + 0.6 < topAt(sd, c, bl.top)) {
+          box('surface-steel', c - hw - 0.42, c - hw - 0.02, -0.02, 0.16, base, base + e.height + 0.1);
+          box('surface-steel', c + hw + 0.02, c + hw + 0.42, -0.02, 0.16, base, base + e.height + 0.1);
+          box('surface-steel', c - hw - 0.5, c + hw + 0.5, -0.02, 0.3, base + e.height + 0.1, base + e.height + 0.5);
+        }
       }
       // signs (fascia band + text face)
       for (const sg of bl.signs) {
@@ -1087,6 +1094,35 @@ interface SignAtlas { texture: THREE.CanvasTexture; uv: Map<object, [number, num
 const SIGN_PX = {w: 512, h: 64, cols: 2, maxRows: 64} as const;
 const SIGN_BG = ['#1f3b2e', '#4a1e1e', '#1d2b45', '#d8cfb4', '#2b2b2b', '#6b4a1c', '#e2ddd0', '#5a1f3a'];
 
+/**
+ * (task studio-surface-military-base-20261128-204709-01, lane LOOK) A Military Base building's number plaque (runtime text): a sand or
+ * olive painted plate, the text in a stencil face — each glyph cut by the stencil's bridges (thin plate-coloured gaps), a little
+ * overspray and weathering. Dynamic per-seed text (root CLAUDE.md exemption), never static art.
+ */
+function stencilPlaque(ctx: CanvasRenderingContext2D, text: string, cx: number, cy: number, r: () => number): void {
+  const W = SIGN_PX.w, H = SIGN_PX.h, sand = r() < 0.6;
+  const plate = sand ? '#c4ba98' : '#4b5038', ink = sand ? '#1d1d19' : '#e4dfc8';
+  ctx.fillStyle = plate;
+  ctx.fillRect(cx, cy, W, H);
+  ctx.strokeStyle = sand ? '#8f8668' : '#2f3324'; ctx.lineWidth = 3; ctx.strokeRect(cx + 4, cy + 4, W - 8, H - 8);
+  const font = Math.min(40, Math.max(18, (W - 40) / Math.max(6, text.length) * 1.55));
+  ctx.font = `bold ${Math.round(font)}px "Courier New", monospace`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const chars = [...text], gap = font * 0.08, widths = chars.map(ch => ctx.measureText(ch).width + gap), total = widths.reduce((a, w) => a + w, 0);
+  let x = cx + W / 2 - total / 2;
+  chars.forEach((ch, k) => {
+    const w = widths[k], mx = x + w / 2, my = cy + H / 2 + 2;
+    ctx.globalAlpha = 0.18; ctx.fillStyle = ink; ctx.fillText(ch, mx + 1.5, my + 1); // overspray
+    ctx.globalAlpha = 0.78 + r() * 0.22; ctx.fillText(ch, mx, my);
+    // the stencil's bridges: a vertical and a horizontal tie through the glyph
+    if (ch.trim()) { ctx.globalAlpha = 1; ctx.fillStyle = plate; ctx.fillRect(mx - font * 0.04, my - font * 0.6, font * 0.08, font * 1.2); ctx.fillRect(mx - w / 2, my - font * 0.02, w, font * 0.05); }
+    x += w;
+  });
+  ctx.globalAlpha = 0.16;
+  for (let k = 0; k < 4; k++) { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(cx + r() * W, cy + r() * H, 16 + r() * 50, 5 + r() * 14, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+
 function signAtlas(P: SurfaceLookPlan): SignAtlas | null {
   if (typeof document === 'undefined') return null;
   const all = P.buildings.flatMap(b => b.signs);
@@ -1105,6 +1141,7 @@ function signAtlas(P: SurfaceLookPlan): SignAtlas | null {
   const r = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
   all.slice(0, n).forEach((s, i) => {
     const cx = (i % SIGN_PX.cols) * SIGN_PX.w, cy = Math.floor(i / SIGN_PX.cols) * SIGN_PX.h;
+    if (s.stencil) { stencilPlaque(ctx, s.text, cx, cy, r); uv.set(s, [cx / c.width, 1 - (cy + SIGN_PX.h) / c.height, (cx + SIGN_PX.w) / c.width, 1 - cy / c.height]); return; }
     const bg = SIGN_BG[Math.floor(r() * SIGN_BG.length)];
     ctx.fillStyle = bg;
     ctx.fillRect(cx, cy, SIGN_PX.w, SIGN_PX.h);

@@ -130,7 +130,11 @@ export interface FacadeSide {
 export interface BareRun { s0: number; s1: number; y0: number; lit: 'field' | 'outdoor'; base: number }
 /** (lane FACADE) A vertical step between two roof decks of one building (a damaged shell's collapsed corner): its face toward the lower deck. */
 export interface DeckStep { alongX: boolean; plane: number; n: 1 | -1; s0: number; s1: number; y0: number; y1: number }
-export interface ShopSign { side: Side; s0: number; s1: number; y0: number; y1: number; text: string; plane: number; n: 1 | -1; alongX: boolean }
+export interface ShopSign {
+  side: Side; s0: number; s1: number; y0: number; y1: number; text: string; plane: number; n: 1 | -1; alongX: boolean;
+  /** (task studio-surface-military-base-20261128-204709-01, lane LOOK) a Military Base building's stencilled number plaque (arch.ts atlas style). */
+  stencil?: true;
+}
 export interface FireEscape {
   side: Side; s: number; plane: number; n: 1 | -1; alongX: boolean; levels: number[];
   /** Each landing's y (its storey's floor) and the ground it rises from. */
@@ -702,6 +706,16 @@ export const rollHole = (r: () => number, cond: SurfaceBuilding['condition']): H
   return 'dark';
 };
 
+/**
+ * (task studio-surface-military-base-20261128-204709-01, lane LOOK) A Military Base building's stencil plaque text: its building number
+ * (from its id: stable per district) and its zone name (SurfaceInfo.base zones; else the building's own name), e.g. "BLDG 1112  ARMORY".
+ */
+export function baseBuildingLabel(layout: StationLayout, b: Pick<SurfaceBuilding, 'id' | 'name'>): string {
+  const z = layout.surface?.base?.zones.find(q => q.building === b.id);
+  const name = (z?.name ?? b.name ?? '').toUpperCase().trim();
+  return `BLDG ${1100 + b.id}${name ? `  ${name}` : ''}`;
+}
+
 function planBuilding(layout: StationLayout, b: SurfaceBuilding, ground: Uint8Array, spans: ReadonlyMap<string, SurfaceWindowSpan>, seed: number): BuildingLook {
   const g = layout.grid, W = g.w, H = g.h;
   const r = stream(seed, 1000 + b.id * 7);
@@ -864,12 +878,22 @@ function planBuilding(layout: StationLayout, b: SurfaceBuilding, ground: Uint8Ar
         }
       }
     } else if (style.ground === 'dock' && sd.frontage) {
-      for (let s = sd.s0 + 3; s + 4 < sd.s1 - 2; s += 10) add(s, s + 4, base0, base0 + Math.min(4.4, h0 - 1), 'shutter', 0);
+      // (task studio-surface-military-base-20261128-204709-01, lane LOOK) the motor pool's vehicle doors: 5.2 m roller doors every 7 m
+      if (style.id === 'military-hangar') for (let s = sd.s0 + 1.6; s + 5.2 < sd.s1 - 1; s += 7) add(s, s + 5.2, base0, base0 + Math.min(5.0, h0 - 1.2), 'shutter', 0);
+      else for (let s = sd.s0 + 3; s + 4 < sd.s1 - 2; s += 10) add(s, s + 4, base0, base0 + Math.min(4.4, h0 - 1), 'shutter', 0);
     } else if (style.ground === 'lobby' && sd.frontage && groundFree) {
       const c = (sd.s0 + sd.s1) / 2, hwid = Math.min(5, L / 4);
       add(c - hwid, c + hwid, base0 + 0.15, base0 + Math.min(3.1, h0 - 0.4), rollHole(r, cond) === 'glass' ? 'shop' : 'boarded', 0);
     }
-    if (b.destination && b.name && !signs.some(s => s.side === sd.side) && sd.frontage) {
+    // (task studio-surface-military-base-20261128-204709-01, lane LOOK) a base building: a stencilled number plaque over its main door
+    // instead of a name sign (the number and its zone name: runtime text)
+    if (b.kind === 'military' && sd.frontage && !signs.some(s => s.side === sd.side)) {
+      const c = b.entrances.find(e => e.side === sd.side), cs = c ? (sd.alongX ? c.x : c.z) : (sd.s0 + sd.s1) / 2;
+      const text = baseBuildingLabel(layout, b), hw = Math.min(L / 2 - 1, Math.max(1.2, text.length * 0.09));
+      const y0 = (c ? entranceFloor(layout, c) + c.height : base0 + 2.4) + 0.3;
+      if (hw > 0.6 && y0 + 0.45 < topHere(cs - hw, cs + hw) - 0.2) signs.push({side: sd.side, s0: cs - hw, s1: cs + hw, y0, y1: y0 + 0.45, text, plane: sd.plane, n: sd.n, alongX: sd.alongX, stencil: true});
+    }
+    if (b.destination && b.name && b.kind !== 'military' && !signs.some(s => s.side === sd.side) && sd.frontage) {
       const c = b.entrances.find(e => e.side === sd.side), cs = c ? (sd.alongX ? c.x : c.z) : (sd.s0 + sd.s1) / 2;
       const hw = Math.min(L / 2 - 1, Math.max(2.2, b.name.length * 0.19));
       const y0 = (c ? entranceFloor(layout, c) + c.height : base0 + 2.6) + 0.35;
