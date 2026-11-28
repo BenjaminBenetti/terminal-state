@@ -71,4 +71,30 @@ export interface TerminalInfo {
   terraces: TerminalTerrace[];
   /** The player's platform (platform 1, the train docks here) and every platform area id. */
   platform: number;
+  /** The named places the runtime features read (area / door ids, world metres). */
+  places: TerminalPlaces;
+}
+
+/** The terminal's named places (ids into layout.areas / layout.doors; -1 = absent on this map). */
+export interface TerminalPlaces {
+  concourses: {north: number; south: number};
+  galleries: {north: number[]; south: number[]};
+  /** The Hill Court: its ground floor, the void open to the skylight (world rect), the hill stair's area, the balconies. */
+  court: {floor: number; void: TerminalRect; stair: number; balconies: number[]};
+  /** The water clock on the court's back wall: centre x, wall face z, width (m), its foot (absolute y). */
+  waterClock: {x: number; z: number; w: number; y: number};
+  /** The pump cupboard holding the water clock's valve. */
+  pump: number;
+  /** The gardeners' stair: landings by storey (0..4), the crest door (storey 0, into the court), the garden gate (storey 4). */
+  gardeners: {landings: number[]; crestDoor: number; gardenGate: number};
+  alley: {hall: number; mouth: number; corridor: number; kitchen: number};
+  lockers: number;
+  lostFound: number;
+  bellCourt: number;
+  restaurantStreet: number;
+  /** The Clock Plaza's well over platform 1's edge and the first track (world rect; open to the hall below). */
+  plazaWell: TerminalRect;
+  roof: {rill: number[]; garden: number[]; deck: number[]; greenhouse: number; farm: number; skylight: TerminalRect};
+  /** Every public run: id, storeys, area. */
+  runs: {id: string; lower: number; upper: number; area: number; kind: 'escalator' | 'stair'}[];
 }

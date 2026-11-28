@@ -21,10 +21,29 @@ export const SKY_TOP = 60;
 /** Hall cross-section (cells, north -> south): platform 1 | bed A (two tracks) | island 2·3 | bed B (two tracks) | platform 4. */
 export const HALL = {p1: 14, bed: 16, island: 22, p4: 14};
 export const HALL_DEPTH = HALL.p1 + HALL.bed + HALL.island + HALL.bed + HALL.p4;
-/** Platform tips stop this many cells short of the gables (the bed runs on to the gable: the ride gates stand there). */
-export const TIP = 4;
+/** Platform tips stop this many cells short of the gables (0: the platforms run gable to gable — no solid corner columns in the hall). */
+export const TIP = 0;
 /** Canvas margin (cells) of solid rock / city round the carved terminal. */
 export const MARGIN = 4;
+/** Building sections (cells, from the hall face): the ground concourses' depth (N / S), the upper galleries' depth (incl. the open
+ *  face row), the escalator strip inside a gallery / concourse (rows from the face: [STRIP0, STRIP0 + STRIPW)). */
+export const CONC = {north: 24, south: 20};
+export const GAL = 20;
+export const STRIP0 = 8, STRIPW = 6;
+/** Along-hall plan (fractions of L, canonical west -> east; `mirror` flips): the north ground floor's Food Alley, Hill Court and the
+ *  gardeners' stair beside it; the roof's Rill Terrace, Stone Garden and farm block; the escalator banks per storey pair. */
+export const PLAN = {
+  alley: [0.05, 0.40] as const,
+  court: [0.42, 0.64] as const,
+  rill: [0.06, 0.40] as const,
+  garden: [0.40, 0.72] as const,
+  farm: [0.75, 0.93] as const,
+  lockers: [0.30, 0.42] as const,
+  lostFound: [0.42, 0.49] as const,
+  /** Escalator bank centres: north / south building, by lower storey (0: L0->L1, 1: L1->L2, 2: L2->L3, 3: the north roof stair). */
+  runsN: [0.66, 0.35, 0.66, 0.30] as const,
+  runsS: [0.36, 0.66, 0.36] as const,
+};
 
 export interface TerminalFrame {
   levelSeed: number;
