@@ -905,7 +905,7 @@ currency loot.
 - **Gas masks / filters:** the Subway's roll (`MASK_LOOT.levels.terminal`: 0-1 masks, 0-2 filters). The terminal has no gas of its
   own.
 - **Pantry:** `items/pantryVariety.ts` `LEVEL_PANTRY.terminal` is travel and food-alley stock. That is rice crackers, pickles, pudding
-  cups, fruit purée, butter cookies, jerky, trail mix, sardines, smoked sausage, wax cheese, iced tea, iced coffee, ginger soda, juice
+  cups, fruit purée, butter cookies, jerky, trail mix, corned beef, sardines, smoked sausage, wax cheese, iced tea, iced coffee, ginger soda, juice
   boxes, UHT milk and sports drinks. Rice crackers are weighted ×1.8, as on Skyways and the Market.
 - **Census:** none yet. The first generator slice builds only the platform storey.
 

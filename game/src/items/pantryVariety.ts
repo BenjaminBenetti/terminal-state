@@ -91,9 +91,9 @@ export const LEVEL_PANTRY: Readonly<Record<string, readonly PantryId[]>> = {
     ROLLED_OATS, ICED_COFFEE, UHT_MILK, ICED_TEA, SPORTS_DRINK],
   // the grand terminal (task studio-station-city-level-20261128-205735-01): a rail terminal's food hall, station kiosks and
   // take-away counters — rice crackers, pickles, pudding cups, iced tea / coffee in the vending rows, juice and long-life milk, the
-  // travellers' snacks (no field rations, no ration bricks)
-  terminal: [RICE_CRACKERS, PICKLES, PUDDING_CUPS, FRUIT_PUREE, BUTTER_COOKIES, JERKY, TRAIL_MIX, SARDINES, SMOKED_SAUSAGE, WAX_CHEESE,
-    ICED_TEA, ICED_COFFEE, GINGER_SODA, JUICE_BOXES, UHT_MILK, SPORTS_DRINK],
+  // travellers' snacks and kiosk tins (no field rations, no ration bricks; corned beef keeps the beans family's food within 10 %)
+  terminal: [RICE_CRACKERS, PICKLES, PUDDING_CUPS, FRUIT_PUREE, BUTTER_COOKIES, JERKY, TRAIL_MIX, CORNED_BEEF, SARDINES, SMOKED_SAUSAGE,
+    WAX_CHEESE, ICED_TEA, ICED_COFFEE, GINGER_SODA, JUICE_BOXES, UHT_MILK, SPORTS_DRINK],
 };
 
 /** The pantry items `level` can realize (its palette; every item for an unknown level). */
