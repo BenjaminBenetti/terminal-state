@@ -6,7 +6,8 @@
 
 import {alertListeners, type ZombieBrain} from './brain';
 
-export type WorldNoiseKind = 'machine-start' | 'machine-feed' | 'machine-grind' | 'machine-stop';
+// (+ 'bell': task studio-station-city-level-20261128-205735-01, lane FEAT — the Grand Terminal's Bell Court lure, world/terminal/terminalFeatures.ts)
+export type WorldNoiseKind = 'machine-start' | 'machine-feed' | 'machine-grind' | 'machine-stop' | 'bell';
 
 export interface WorldNoise {
   /** World position of the source (m; y = the sound's height). */

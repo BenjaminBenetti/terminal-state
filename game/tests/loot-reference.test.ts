@@ -214,7 +214,9 @@ describe('loot reference: coverage (unknown registrations fail)', () => {
       const s = r.specials.find(x => x.id === `reward:${key}`);
       expect(s, key).toBeDefined();
       expect(s!.levels.length, `reward ${key} is not placed by any level (tools/pages/lootReference.ts LEVEL_ADAPTER.rewards)`).toBeGreaterThan(0);
-      REWARD_TABLES[key]?.picks.forEach((p, i) => expect(rows(`ROOF_CACHE.picks[${i}]`)).toEqual(p.items.map(x => [x[0], x[1]])));
+      // (each reward's pick tables under its own export name: ROOF_CACHE, TERMINAL_LOCKER_CACHE — lane FEAT, studio-station-city-level-20261128-205735-01)
+      const tname = Object.entries(LT as unknown as Record<string, unknown>).find(([, v]) => v === REWARD_TABLES[key])?.[0] ?? `REWARD_TABLES.${key}`;
+      REWARD_TABLES[key]?.picks.forEach((p, i) => expect(rows(`${tname}.picks[${i}]`)).toEqual(p.items.map(x => [x[0], x[1]])));
     }
     const roof = level('office').holders.find(h => h.source === 'reward')!;
     expect(roof.class).toBe('guaranteed');
