@@ -242,6 +242,11 @@ export const LOOT_TABLES_EXPORT_ROLES: Readonly<Record<string, string>> = {
   // odds + loose salvage per carved storey, gen/surface/rooms/finish.ts planLoose): read by the Surface Run hosts' 'surface-interior'
   // floor-program variant (floorProgram below); the census samples the district's holders (censusLayout, storey 'Surface district').
   SURFACE_INTERIOR_FLOOR: 'floor program (Surface Run building interiors, per carved storey: the hosts\' surface-interior variant)',
+  // task studio-surface-military-base-20261128-204709-01 (lane CRATE): the Military Base's wheeled ammo crates (BASE_ARMORY_CRATE /
+  // BASE_MOTORPOOL_CRATE are LootSpecs: auto-detected as named tables) — train-equipment units seeded once per version-3 district
+  // (world/surface/cargoSeed.ts seedBaseCrates), not layout holders: no level profile or census holder reads them
+  AMMO_CRATE_LOOT: 'Military Base ammo crates: the named tables by SurfaceBaseCrate.table (train-equipment units, not layout holders)',
+  AMMO_CRATE_BOX: 'Military Base ammo crates: rounds per boxed lot, per ammunition item', AMMO_CRATE_BOX_FALLBACK: 'Military Base ammo crates: rounds per boxed lot of an unlisted ammunition item',
 };
 
 const SLOT_TEXT: Readonly<Record<SlotCategory, [string, string]>> = {
