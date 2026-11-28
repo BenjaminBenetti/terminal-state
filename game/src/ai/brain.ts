@@ -40,6 +40,7 @@ import type {CrawlWorld} from './bbSurface';
 import {ATRIUM_CHASE} from './chaseShare'; // Task track3-eaton-centre-20261031 (lane HORDE, atrium AI)
 import {SPRINTER, isSprinter} from './sprinter'; // Task studio-sprinter-zombies-20261112-033210-01
 import {IRRADIATED, isIrradiated} from './irradiated'; // Task studio-reactor-glowing-zombies-20261115-013245-01
+import {ARMORED, isArmored} from './armoredZombie'; // Task studio-surface-military-base-20261128-204709-01 (lane ARMOR)
 
 export interface ZombieStats {
   hp: number;
@@ -67,6 +68,11 @@ export interface ZombieStats {
   lunge?: {distM: number; from: number; to: number; stopM: number};
   /** (Strainer reach) centre-to-centre distance at which the swing connects at the impact frame (default attackRange + 0.45, as before). */
   hitRange?: number;
+  /**
+   * Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): the least damage one hit must deal to stagger it (default 20, as
+   * every enemy before; the armored soldier zombie: ARMORED.staggerMin).
+   */
+  staggerMin?: number;
 }
 
 // Attack duration/impact match the Attack clip (1.1 s, impact 0.45 s) in derivatives/zombie-rigged.json.
@@ -96,9 +102,22 @@ export const IRRADIATED_STATS: Record<ZombieType, ZombieStats> = {
   coated: {...ZOMBIE_STATS.coated, hp: ZOMBIE_STATS.coated.hp * IRRADIATED.hpScale},
 };
 
-/** The brain stats of an ordinary-zombie spawn: its type's irradiated stats (isIrradiated) or sprinter stats (isSprinter) when it is one, else its type's. */
-export function spawnStats(s: Pick<ZombieSpawn, 'archetype' | 'type' | 'sprinter' | 'irradiated'>): ZombieStats {
-  return (isIrradiated(s) ? IRRADIATED_STATS : isSprinter(s) ? SPRINTER_STATS : ZOMBIE_STATS)[s.type];
+/**
+ * Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): an ARMORED soldier zombie (ai/armoredZombie.ts) is an ordinary zombie of
+ * either type with hp x ARMORED.hpScale (shambler 140, coated 231), its swipe x ARMORED.damageScale (12.5 / 18.75) and a hit stagger only
+ * from ARMORED.staggerMin damage; it never sprints. Every other number is its type's. (Its plate / helmet: the actor's ArmorState.)
+ */
+export const ARMORED_STATS: Record<ZombieType, ZombieStats> = {
+  shambler: {...ZOMBIE_STATS.shambler, hp: ZOMBIE_STATS.shambler.hp * ARMORED.hpScale, attackDamage: ZOMBIE_STATS.shambler.attackDamage * ARMORED.damageScale, staggerMin: ARMORED.staggerMin},
+  coated: {...ZOMBIE_STATS.coated, hp: ZOMBIE_STATS.coated.hp * ARMORED.hpScale, attackDamage: ZOMBIE_STATS.coated.attackDamage * ARMORED.damageScale, staggerMin: ARMORED.staggerMin},
+};
+
+/**
+ * The brain stats of an ordinary-zombie spawn, by precedence: armored (isArmored: lane ARMOR, wins over every other variant — it is never
+ * a sprinter), irradiated (isIrradiated), sprinter (isSprinter), else its type's.
+ */
+export function spawnStats(s: Pick<ZombieSpawn, 'archetype' | 'type' | 'sprinter' | 'irradiated' | 'armored'>): ZombieStats {
+  return (isArmored(s) ? ARMORED_STATS : isIrradiated(s) ? IRRADIATED_STATS : isSprinter(s) ? SPRINTER_STATS : ZOMBIE_STATS)[s.type];
 }
 
 // Task track3-eaton-centre-20261031 (lane HORDE): 'patrol' = a roaming-horde member walking in its group's formation (ai/horde.ts
@@ -466,7 +485,7 @@ export class ZombieBrain {
       return true;
     }
     if (this.state === 'climb') { if (this.climb) this.climb.resume = 'chase'; }
-    else if (this.state !== 'attack' && amount >= 20 && this.staggerCd <= 0 && o.stagger !== false) {
+    else if (this.state !== 'attack' && amount >= (this.stats.staggerMin ?? 20) && this.staggerCd <= 0 && o.stagger !== false) { // (lane ARMOR: the armored zombie's own threshold)
       const s = o.staggerS ?? 0.35; // (lane MELEE: a heavy melee hit's own stagger length; every other hit 0.35 s / 0.9 s exactly as before)
       this.setState('stagger', s);
       this.staggerCd = Math.max(0.9, s + 0.55);

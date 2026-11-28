@@ -50,12 +50,14 @@ export const SPRINTER = {
  * studio-reactor-glowing-zombies-20261115-013245-01: never an irradiated addition — its only change is its hp, ai/irradiated.ts; the
  * additions are appended after this pass anyway, so no existing tag moves.)
  */
-export function sprinterEligible(s: Pick<ZombieSpawn, 'archetype' | 'irradiated'>): boolean {
-  return (s.archetype ?? 'zombie') === 'zombie' && s.irradiated !== true;
+export function sprinterEligible(s: Pick<ZombieSpawn, 'archetype' | 'irradiated' | 'armored'>): boolean {
+  // (task studio-surface-military-base-20261128-204709-01, lane ARMOR: nor an armored soldier zombie — ai/armoredZombie.ts: it never sprints;
+  // the roll is per index, so leaving it out moves no other spawn's tag)
+  return (s.archetype ?? 'zombie') === 'zombie' && s.irradiated !== true && s.armored !== true;
 }
 
 /** A spawn that IS a sprinter: tagged by the roster pass and still eligible (a special family's spawn never is, whatever its tag). */
-export function isSprinter(s: Pick<ZombieSpawn, 'archetype' | 'sprinter' | 'irradiated'>): boolean {
+export function isSprinter(s: Pick<ZombieSpawn, 'archetype' | 'sprinter' | 'irradiated' | 'armored'>): boolean {
   return s.sprinter === true && sprinterEligible(s);
 }
 
