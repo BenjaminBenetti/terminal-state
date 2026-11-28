@@ -23,7 +23,14 @@ import {G, type GroundMap} from './cityCarve';
 const DOOR_W: Record<string, readonly [number, number]> = {
   grocery: [6, 3], hardware: [6, 3], 'strip-centre': [8, 4], arcade: [8, 4], 'office-block': [6, 3], police: [6, 3], 'fire-station': [6, 3],
   clinic: [6, 3], 'rail-depot': [12, 3],
+  // (district v3, task studio-surface-military-base-20261128-204709-01) the Military Base's buildings: the motor-pool garage's roller door and
+  // the armory's double door are dolly-wide (>= 1.8 m) toward the hardstand's loading point
+  'base-gatehouse': [4, 3], 'base-motor-pool': [10, 4], 'base-barracks': [5, 3], 'base-command': [6, 3], 'base-armory': [6, 3],
 };
+/** (v3) Base programmes whose main doorway is a vehicle-height roller door (the depot's head height). */
+const TALL_MAIN: ReadonlySet<string> = new Set(['base-motor-pool']);
+/** (v3) Base programmes with their one main doorway only (the armory vault: one way in). */
+const ONE_DOOR: ReadonlySet<string> = new Set(['base-armory']);
 const doorW = (programme: string): readonly [number, number] => DOOR_W[programme] ?? [4, 3];
 /** Clear head height of a street doorway above its floor (m; the planner may lower it). */
 const DOOR_H = {main: 2.6, side: 2.3, depot: 4.2} as const;
@@ -139,7 +146,9 @@ function planDoors(kit: Kit, gm: GroundMap, outdoor: ReadonlySet<number>, b: Bui
     return out;
   }
   const front = sides.includes(b.frontage) ? b.frontage : sides[0];
-  if (front && !tryDoor(front, mainW, true, 'centre', DOOR_H.main)) tryDoor(front, sideW, true, 'centre', DOOR_H.main);
+  const mainH = TALL_MAIN.has(b.programme) ? DOOR_H.depot : DOOR_H.main;
+  if (front && !tryDoor(front, mainW, true, 'centre', mainH)) tryDoor(front, sideW, true, 'centre', mainH);
+  if (ONE_DOOR.has(b.programme) && out.length) return out;
   // a wide centre gets a second main door on its frontage
   if (front && b.kind === 'centre' && crW(b.r) * crH(b.r) > 2400) tryDoor(front, mainW, true, 'rand', DOOR_H.main);
   const pSide = b.kind === 'centre' ? 0.8 : b.kind === 'office' || b.kind === 'civic' ? 0.6 : 0.55;

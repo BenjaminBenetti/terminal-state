@@ -90,3 +90,15 @@ export function programmeName(rng: Rng, programme: string, street: string, distr
   used.add(n);
   return n;
 }
+
+// (district v3, task studio-surface-military-base-20261128-204709-01) the Military Base's name: "Fort …" / "Camp …" after a fictional
+// officer (its own fork; never another name's draw) and its access road's name
+const BASE_PREFIX = ['Fort', 'Fort', 'Camp'] as const;
+const BASE_NAMES = ['Calloway', 'Hadley', 'Ingram', 'Marsh', 'Pell', 'Redmond', 'Stroud', 'Thayer', 'Vance', 'Whitcomb', 'Kearney', 'Lockridge',
+  'Brannock', 'Corliss', 'Dunleavy', 'Garrow', 'Holcomb', 'Maddox', 'Prentiss', 'Sheffield', 'Talmadge', 'Ulrich', 'Wardell', 'Yarrow'] as const;
+
+/** The base's name ("Fort Calloway", "Camp Stroud") and its access road ("Fort Calloway Road"). */
+export function baseName(rng: Rng): {name: string; road: string} {
+  const name = `${rng.pick(BASE_PREFIX)} ${rng.pick(BASE_NAMES)}`;
+  return {name, road: `${name} Road`};
+}
