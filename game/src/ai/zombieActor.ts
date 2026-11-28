@@ -16,6 +16,7 @@ import type {ZombieSpawn} from '../gen/station';
 import type {Vec3} from '../combat/hitscan';
 import type {RagdollTarget} from '../physics/ragdoll';
 import {lookKey, type HitRadii, type MeshSlot, type ZombieAppearance, type ZombieLook} from './wardrobe';
+import type {ArmorWear} from './armoredGear'; // task studio-surface-military-base-20261128-204709-01 (lane ARMOR)
 
 export type HitPart = 'head' | 'torso' | 'limb';
 export interface HitVolume { part: HitPart; a: Vec3; b: Vec3 | null; r: number }
@@ -107,6 +108,11 @@ export class ZombieActor implements RagdollTarget {
   /** Ragdoll sphere multipliers relative to the reference rig (RagdollTarget). */
   readonly girth: {torso: number; arm: number; leg: number} | undefined;
   private readonly heavy: boolean;
+  /**
+   * Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): an ARMORED spawn's helmet / plate carrier and their state
+   * (ai/armoredGear.ts installArmor, put on by Game.buildEnemyActor; the rule: ai/armoredZombie.ts). Null for every other zombie.
+   */
+  armor: ArmorWear | null = null;
 
   /**
    * @param source an assembled body+outfit appearance (ZombieLookLibrary.build), or — legacy —

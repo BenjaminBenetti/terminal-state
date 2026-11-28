@@ -91,6 +91,7 @@ task folder.
 - `WeaponDef.armorPen` sets the through-fraction per weapon. Absent means the caliber default.
 - Armored enemies are placed only inside the base and none outside it. They are permanent layout spawns, so kills are remembered and
   never refilled.
+- The numbers, the feedback, the look and the saves are in `docs/enemy-spawns.md` "Armored soldier zombies".
 
 ## Base-only weapons (lane ARMS; ids in items/militaryBaseIds.ts)
 
