@@ -117,6 +117,8 @@ const KIND_STYLES: Readonly<Record<SurfaceBuildingKind, readonly LookFacadeId[]>
   store: ['brick-retail', 'stucco'], centre: ['precast-centre', 'stucco'], office: ['concrete-office', 'glass-office'],
   depot: ['industrial-shed'], civic: ['civic-stone', 'concrete-office'], residential: ['brick-residential', 'stucco'],
   industrial: ['industrial-shed', 'concrete-office'], parking: ['concrete-office'], ruin: ['brick-retail', 'stucco', 'concrete-office'],
+  // (task studio-surface-military-base-20261128-204709-01, contract placeholder: lane LOOK adds the military facades) a base building
+  military: ['concrete-office', 'industrial-shed'],
 };
 
 export const isLookFacade = (id: string): id is LookFacadeId => (LOOK_FACADE_IDS as readonly string[]).includes(id);
@@ -149,7 +151,7 @@ const PROGRAMME_WORDS: readonly [RegExp, InteriorFamily][] = [
 
 const KIND_FAMILY: Readonly<Record<SurfaceBuildingKind, InteriorFamily>> = {
   store: 'shop', centre: 'centre', office: 'office', depot: 'depot', civic: 'civic', residential: 'residential', industrial: 'industrial',
-  parking: 'service', ruin: 'service',
+  parking: 'service', ruin: 'service', military: 'civic', // (task studio-surface-military-base-20261128-204709-01: lane LOOK may refine)
 };
 
 export function interiorFamilyOf(b: Pick<SurfaceBuilding, 'programme' | 'kind'>): InteriorFamily {

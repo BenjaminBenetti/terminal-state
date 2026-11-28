@@ -72,6 +72,11 @@ export interface WeaponDef {
   falloffMin: number;
   headMult: number;
   limbMult: number;
+  /**
+   * Task studio-surface-military-base-20261128-204709-01 (contract; lane ARMOR reads it, lane ARMS tunes it): how much of a hit's damage
+   * goes THROUGH an armored zombie's standing plate / helmet (0..1; ai/armoredZombie.ts). Absent = the rule's per-caliber default.
+   */
+  armorPen?: number;
   /** Push applied to zombies per pellet (m/s). */
   knockback: number;
   reload: MagazineReload | ShellReload | BreakReload;
