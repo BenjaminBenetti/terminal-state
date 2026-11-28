@@ -29,6 +29,7 @@ import {BB_CUES, BB_STATS, BB_VARIANTS, BB_VOICE_Y, bbVariantOf} from './bb'; //
 import {BbActor} from './bbActor'; // task studio-bb-production-20261112-234540-01
 import {ENEMY_POOL, type EnemyArchetypeId} from './creatureSpawn';
 import {CORPSE_TRAITS, type CorpseTrait} from './corpseTrait'; // task studio-corpse-chipper-fuel-20261110-235304-01: what each dead body is
+import type {ArmorWear} from './armoredGear'; // task studio-surface-military-base-20261128-204709-01 (lane ARMOR)
 
 export {ENEMY_POOL, type EnemyArchetypeId};
 
@@ -68,6 +69,11 @@ export interface EnemyActor extends RagdollTarget, WoundableActor {
    * dismemberment, alive or dead (damage/system.ts), and no skull-crack confirm. Damage, hit parts and the ragdoll are unchanged.
    */
   readonly nonGraphic?: boolean;
+  /**
+   * Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): an armored soldier zombie's armour (ai/armoredGear.ts; the bullet
+   * paths resolve their head / torso hits through it: combat/armorHit.ts). Absent / null: no armour (every other enemy).
+   */
+  armor?: ArmorWear | null;
 }
 
 export function archetypeOf(z: {archetype?: EnemyArchetypeId}): EnemyArchetypeId {
