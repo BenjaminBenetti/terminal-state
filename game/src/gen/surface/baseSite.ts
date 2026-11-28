@@ -85,10 +85,14 @@ export function baseSide(rng: Rng, f: CityFrame, plans: BlockPlans): Side {
   return ties.length > 1 ? rng.pick(ties) : ties[0];
 }
 
-/** Block plans moved by (dx, dy) cells (in place: footprints, lots, the plaza, the spur's across-axis centre). */
+/**
+ * Block plans moved by (dx, dy) cells (in place: footprints, lots, the plaza, the spur's across-axis centre). A rect object shared by two
+ * records (the plaza IS the checkpoint compound lot's rect: cityBlocks.ts addLot keeps the reference) moves once.
+ */
 export function shiftPlans(plans: BlockPlans, dx: number, dy: number): void {
   if (!dx && !dy) return;
-  const mv = (r: CR) => { r.x0 += dx; r.x1 += dx; r.y0 += dy; r.y1 += dy; };
+  const seen = new Set<CR>();
+  const mv = (r: CR) => { if (seen.has(r)) return; seen.add(r); r.x0 += dx; r.x1 += dx; r.y0 += dy; r.y1 += dy; };
   for (const b of plans.buildings) mv(b.r);
   for (const l of plans.lots) mv(l.r);
   mv(plans.plaza);

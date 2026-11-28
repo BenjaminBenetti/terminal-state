@@ -173,6 +173,11 @@ export interface InteriorsOut {
   depotFeatures: SurfaceDepotFeatures | null;
   /** Interior enemies per building id (the map notes). */
   enemies: Map<number, number>;
+  /**
+   * (v3, task studio-surface-military-base-20261128-204709-01) Per planned building id: where its plan's pickups / zombies start in the
+   * returned lists and its plan's features (the base planner's finds / armored / crates are plan-local: GEN rebases them).
+   */
+  plans: Map<number, {pickups: number; zombies: number; features?: Record<string, unknown>}>;
   /** Planner time (ms; QA). */
   ms: number;
 }
@@ -186,7 +191,7 @@ const VALID_DOORS: ReadonlySet<string> = new Set(['closed', 'open', 'smashed', '
  */
 export function planInteriors(kit: Kit, gm: GroundMap, outdoor: ReadonlySet<number>, plans: BuildingPlan[], rec: SurfaceBuilding[], rng: Rng, planner: InteriorPlanner,
   depot: DepotDoors, props: PropPlacement[], deep = false): InteriorsOut {
-  const out: InteriorsOut = {lights: [], signs: [], pickups: [], zombies: [], windows: [], links: [], recoverables: null, depotFeatures: null, enemies: new Map(), ms: 0};
+  const out: InteriorsOut = {lights: [], signs: [], pickups: [], zombies: [], windows: [], links: [], recoverables: null, depotFeatures: null, enemies: new Map(), plans: new Map(), ms: 0};
   const g = kit.g;
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   for (const b of plans) {
@@ -224,6 +229,7 @@ export function planInteriors(kit: Kit, gm: GroundMap, outdoor: ReadonlySet<numb
     // the plan's records (prop host indices are plan-local: rebased onto the district's prop list)
     const base = props.length;
     for (const p of plan.props) props.push(p.host !== undefined ? {...p, host: p.host + base} : p);
+    out.plans.set(b.id, {pickups: out.pickups.length, zombies: out.zombies.length, ...(plan.features ? {features: plan.features} : {})});
     out.lights.push(...plan.lights);
     out.signs.push(...plan.signs);
     out.pickups.push(...plan.pickups);

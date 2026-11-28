@@ -93,6 +93,11 @@ export interface PlaceOpts {
   mounted?: boolean;
   lift?: number;
   role?: string;
+  /**
+   * (district v3, task studio-surface-military-base-20261128-204709-01) Cells this placement may share with props already placed there:
+   * a continuous barrier row (the base's HESCO / chain-link fence) whose neighbouring sections meet inside one 0.5 m cell. Absent = never.
+   */
+  over?: Uint8Array;
 }
 
 export class OutdoorProps {
@@ -145,7 +150,7 @@ export class OutdoorProps {
     for (let y = y0; y <= y1; y++) for (let xx = x0; xx <= x1; xx++) {
       const i = g.idx(xx, y);
       if (g.cells[i] !== FLOOR || g.rampIdx[i] >= 0) return no('wall');
-      if (this.taken[i] || g.blocked[i]) return no('taken');
+      if ((this.taken[i] || g.blocked[i]) && !(o.over && o.over[i])) return no('taken');
       if (!o.ignoreReserve && this.reserve[i]) return no('reserved');
       if (o.area !== undefined ? g.area[i] !== o.area && !this.outdoor.has(g.area[i]) : !this.outdoor.has(g.area[i])) return no('area');
       if (o.area !== undefined && g.area[ci] !== o.area) return no('area');
