@@ -20,10 +20,11 @@ import {SKYWAYS_PROP_MODELS} from '../src/assets/skywaysProps.generated';
 import {OFFICE_ASSETS, OFFICE_MODEL_FILES} from '../src/assets/officeAssets';
 import {selectLevelKeys} from '../src/assets/levelAssets';
 import {
-  SR_CRATE, SR_MAP_TABLE, SURFACE_KINDS, SURFACE_KIT_MODEL_FILES, SURFACE_PROP_DEFS, SURFACE_SCALE, SURFACE_SPECS, SURFACE_WRECK_KINDS, SURFACE_WRECK_MODEL,
+  SR_BOOM_BROKEN, SR_BOOM_RAISED, SR_CRATE, SR_MAP_TABLE, SR_WATCHTOWER, SR_WEAPON_RACK, SURFACE_BASE_KINDS, SURFACE_KINDS, SURFACE_KIT_MODEL_FILES, SURFACE_PROP_DEFS, SURFACE_SCALE, SURFACE_SPECS, SURFACE_WRECK_KINDS, SURFACE_WRECK_MODEL,
   isSurfaceDrawnKind, srStreetSignStreets, srStreetSignVariant, surfaceKitModelKeysFor, type SurfaceDrawnKind,
 } from '../src/gen/surface/kinds';
-import {surfaceKitMesh, type KitMesh} from '../src/gen/surface/kitMesh';
+import {surfaceKitMesh, surfaceKitVariantKey, type KitMesh} from '../src/gen/surface/kitMesh';
+import {hostShelves} from '../src/physics/merchOnHost';
 import {SURFACE_KIT_BUILD, bladeName, buildSurfaceKitProp, signNames} from '../src/world/surface/kit';
 import {RenderIndex} from '../src/damage/propDamage';
 import {WorldMaterials} from '../src/world/materials';
@@ -44,7 +45,9 @@ describe('the published kinds', () => {
   it('the fixed names (lanes GEN / ROOMS place them) are all PropKinds with their real-size boxes', () => {
     expect([...SURFACE_KINDS]).toEqual(['srSandbagWall', 'srJerseyBarrier', 'srTrafficCone', 'srFireHydrant', 'srStreetLamp', 'srTrafficSignal', 'srStreetSign', 'srChainFence',
       'srBollard', 'srMapTable', 'srFieldRadio', 'srCot', 'srMilitaryCrate', 'srWreckSedanStripped', 'srWreckSedanRust', 'srWreckSedanBurnt', 'srWreckSuv', 'srWreckArmyTruck',
-      'srWreckCar', 'srWreckBus']);
+      'srWreckCar', 'srWreckBus',
+      // (task studio-surface-military-base-20261128-204709-01, lane KIT) the Military Base kinds (+ the helipad windsock)
+      'srHesco', 'srConcertina', 'srWatchtower', 'srBoomGate', 'srGuardBooth', 'srFlagpole', 'srWeaponRack', 'srBunkBed', 'srWindsock']);
     for (const k of SURFACE_KINDS) {
       expect(PROP_DEFS[k as PropKind], k).toBe(SURFACE_PROP_DEFS[k]);
       expect(SURFACE_SCALE[k], k).toMatch(/\d/);
@@ -183,13 +186,16 @@ describe('the military crate', () => {
 
 describe('geometry and scale (rule 5 numbers; the renders are viewed in the scale check)', () => {
   it('every drawn kind stands on the ground inside its box (only above-head overhangs: lamp / signal arms, sign blades)', () => {
-    const OVERHANG: Readonly<Record<string, number>> = {srStreetLamp: 2.4, srTrafficSignal: 2.4, srStreetSign: 2.4};
+    // (+ lane KIT, Military Base: the flag / windsock fly above 8 / 5 m; the boom gate's visual-only arm leaves its post above ~1.8 m and
+    // stands over the post's box)
+    const OVERHANG: Readonly<Record<string, number>> = {srStreetLamp: 2.4, srTrafficSignal: 2.4, srStreetSign: 2.4, srFlagpole: 8.0, srWindsock: 5.0, srBoomGate: 1.8};
+    const TOP: Readonly<Record<string, number>> = {srBoomGate: 5.8};
     for (const k of DRAWN) {
-      const variants = k === 'srStreetSign' ? [srStreetSignVariant(0), srStreetSignVariant(0, 1)] : [0];
+      const variants = k === 'srStreetSign' ? [srStreetSignVariant(0), srStreetSignVariant(0, 1)] : k === 'srBoomGate' ? [SR_BOOM_RAISED, SR_BOOM_BROKEN] : [0];
       for (const v of variants) {
         const m = surfaceKitMesh(k, v), b = bounds(m), def = PROP_DEFS[k];
         expect(b.min[1], k).toBeCloseTo(0, 6);
-        expect(b.max[1], k).toBeLessThanOrEqual(def.h + 1e-6);
+        expect(b.max[1], k).toBeLessThanOrEqual((TOP[k] ?? def.h) + 1e-6);
         expect(b.max[1], k).toBeGreaterThan(def.h * 0.93);
         // geometry outside the footprint only above OVERHANG metres
         for (const q of m.values()) for (let i = 0; i < q.pos.length; i += 3) {
@@ -236,6 +242,83 @@ describe('geometry and scale (rule 5 numbers; the renders are viewed in the scal
     expect(selectLevelKeys('surface', keys, catalogue).foreign).toEqual([]);
     expect(selectLevelKeys('subway', keys, catalogue).foreign.length).toBe(5); // the Skyways files stay level-only elsewhere
     expect(surfaceKitModelKeysFor({props: [{kind: 'bench'}, {kind: 'srCot'}]})).toEqual([]);
+  });
+});
+
+describe('the Military Base kinds (task studio-surface-military-base-20261128-204709-01, lane KIT)', () => {
+  const tris = (m: KitMesh) => [...m.values()].reduce((a, q) => a + q.idx.length / 3, 0);
+
+  it('the contract names and boxes (docs/surface-military-base.md; w x d x h, front +Z), all drawn procedurally, none storage or loose', () => {
+    const CONTRACT: Record<string, [number, number, number, boolean]> = {
+      srHesco: [2.1, 1.05, 1.4, true], srConcertina: [3.0, 0.9, 0.9, false], srWatchtower: [3.2, 3.2, 8.0, false], srBoomGate: [0.6, 0.6, 1.25, false],
+      srGuardBooth: [2.2, 2.2, 2.8, true], srFlagpole: [0.5, 0.5, 10, false], srWeaponRack: [1.6, 0.5, 1.7, false], srBunkBed: [2.0, 0.95, 1.75, false],
+      srWindsock: [0.5, 0.5, 6.0, false],
+    };
+    expect([...SURFACE_BASE_KINDS].sort()).toEqual(Object.keys(CONTRACT).sort());
+    for (const k of SURFACE_BASE_KINDS) {
+      const d = PROP_DEFS[k as PropKind];
+      expect([d.w, d.d, d.h, d.blocksSight], k).toEqual(CONTRACT[k]);
+      expect(isSurfaceDrawnKind(k), k).toBe(true);
+      expect(PROP_PHYSICS_AUDIT[k].cls, k).toBe('static');
+      expect(['anchored', 'too heavy', 'structure'], k).toContain(PROP_PHYSICS_AUDIT[k].why);
+      expect(OPENABLE_AUDIT.find(e => e.kind === k)?.cls, k).not.toBe('openable');
+    }
+    // the contract's helicopter / utility-vehicle wrecks were dropped with the task's model plan: never defined
+    for (const k of ['srHeliWreck', 'srWreckHumvee']) expect(Object.prototype.hasOwnProperty.call(PROP_DEFS, k), k).toBe(false);
+    expect(surfaceKitModelKeysFor({props: SURFACE_BASE_KINDS.map(kind => ({kind}))})).toEqual([]); // no model behind any of them
+  });
+
+  it('the weapon rack is an open rack: its shelves are declared open supports, clear of its own parts (the guns are pickups on them)', () => {
+    const def = PROP_DEFS.srWeaponRack, m = surfaceKitMesh('srWeaponRack');
+    expect(def.shelves).toBe(SR_WEAPON_RACK.shelves);
+    expect(hostShelves('srWeaponRack')).toEqual(SR_WEAPON_RACK.shelves);
+    for (const sh of SR_WEAPON_RACK.shelves) {
+      expect(sh.x0).toBeGreaterThanOrEqual(-def.w / 2); expect(sh.x1).toBeLessThanOrEqual(def.w / 2);
+      expect(sh.z0).toBeGreaterThanOrEqual(-def.d / 2); expect(sh.z1).toBeLessThanOrEqual(def.d / 2);
+      expect(sh.y + sh.clear).toBeLessThanOrEqual(def.h);
+      expect(sh.clear).toBeGreaterThan(0.2); // a long gun lies flat with room above it
+      for (const q of m.values()) for (let i = 0; i < q.pos.length; i += 3) {
+        const [x, y, z] = [q.pos[i], q.pos[i + 1], q.pos[i + 2]];
+        const inside = x > sh.x0 + 0.01 && x < sh.x1 - 0.01 && z > sh.z0 + 0.01 && z < sh.z1 - 0.01 && y > sh.y + 0.002 && y < sh.y + sh.clear - 0.002;
+        expect(inside, `rack vertex in shelf ${sh.y} clear volume`).toBe(false);
+      }
+    }
+  });
+
+  it('the watchtower stands on four legs (footprints inside its box), the platform deck at ~5 m, a roof under 8 m', () => {
+    const m = surfaceKitMesh('srWatchtower'), b = bounds(m);
+    expect(b.max[1]).toBeGreaterThan(7.8);
+    expect(b.max[1]).toBeLessThanOrEqual(8.0);
+    for (const l of SR_WATCHTOWER.legs) { expect(Math.abs(l.x) + l.half).toBeLessThanOrEqual(1.6 + 1e-9); expect(Math.abs(l.z) + l.half).toBeLessThanOrEqual(1.6 + 1e-9); }
+    // the deck: its plank top at deckTop over ~2.9 m
+    const wood = m.get('wood')!;
+    const ys = new Set<number>(); for (let i = 1; i < wood.pos.length; i += 3) ys.add(Math.round(wood.pos[i] * 1000) / 1000);
+    expect(Math.max(...ys)).toBeCloseTo(SR_WATCHTOWER.deckTop, 3);
+    // below 2 m only the four leg pads / legs, the lowest bracing and the ladder stand there (the ground under the platform stays open)
+    let low = 0;
+    for (const q of m.values()) for (let i = 0; i < q.pos.length; i += 3) if (q.pos[i + 1] < 2) {
+      low++;
+      const nearLeg = SR_WATCHTOWER.legs.some(l => Math.abs(q.pos[i] - l.x) <= l.half + 0.2 && Math.abs(q.pos[i + 2] - l.z) <= l.half + 0.2);
+      const onFace = Math.max(Math.abs(q.pos[i]), Math.abs(q.pos[i + 2])) > 1.15; // the face bracing / the ladder on the back face
+      expect(nearLeg || onFace, `low vertex at ${q.pos[i]}, ${q.pos[i + 2]}`).toBe(true);
+    }
+    expect(low).toBeGreaterThan(0);
+    expect(tris(m)).toBeLessThan(12000);
+  });
+
+  it('wire, fill and razor coil are real geometry within budgets; the boom gate has two arm batches', () => {
+    const hesco = surfaceKitMesh('srHesco');
+    expect([...hesco.keys()].sort()).toEqual(['bagTan', 'galv', 'soil', 'wire']);
+    expect(hesco.get('wire')!.idx.length / 3).toBeGreaterThan(600); // the welded mesh on four faces
+    expect(tris(hesco)).toBeLessThan(3000);
+    const coil = surfaceKitMesh('srConcertina');
+    expect(coil.get('wire')!.idx.length / 3).toBeGreaterThan(2000);
+    expect(tris(coil)).toBeLessThan(5000);
+    expect(surfaceKitVariantKey('srBoomGate', SR_BOOM_RAISED)).toBe('v0');
+    expect(surfaceKitVariantKey('srBoomGate', SR_BOOM_BROKEN)).toBe('broken');
+    expect(bounds(surfaceKitMesh('srBoomGate', SR_BOOM_RAISED)).max[1]).toBeGreaterThan(5); // stood up
+    expect(bounds(surfaceKitMesh('srBoomGate', SR_BOOM_BROKEN)).max[1]).toBeLessThan(2.8); // a snapped stub
+    for (const k of SURFACE_BASE_KINDS) expect(tris(surfaceKitMesh(k)), k).toBeLessThan(12000);
   });
 });
 

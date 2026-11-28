@@ -14,6 +14,8 @@
 //  - rule 4: nothing loose is part of any kind (the radio's handset is on its cord; the cot has no bedding; the map table is bare —
 //    lane LIFE draws the dynamic map onto its top);
 //  - rule 5: SURFACE_SCALE (scale-check renders beside the runtime-scaled zombie, viewed).
+// (Task studio-surface-military-base-20261128-204709-01, lane KIT: + SURFACE_BASE_KINDS, the Military Base's kinds — all procedural, all
+// static, none storage; the same shared-table spreads carry them.)
 // Wrecks reuse EXISTING models only (no generation): the Skyways street wrecks (assets/skywaysProps.generated.ts, user-supplied community
 // Meshy sources, provenance in assets/derivatives/) and the Office's car / bus wrecks (assets/officeAssets.ts). Their boxes are the
 // models' MEASURED runtime bounds (w = length along X, nose +X): instanced at scale 1 by the builder's non-uniform fit.
@@ -26,16 +28,27 @@ export const SURFACE_STREET_KINDS = ['srSandbagWall', 'srJerseyBarrier', 'srTraf
   'srChainFence', 'srBollard'] as const;
 export const SURFACE_CHECKPOINT_KINDS = ['srMapTable', 'srFieldRadio', 'srCot', 'srMilitaryCrate'] as const;
 export const SURFACE_WRECK_KINDS = ['srWreckSedanStripped', 'srWreckSedanRust', 'srWreckSedanBurnt', 'srWreckSuv', 'srWreckArmyTruck', 'srWreckCar', 'srWreckBus'] as const;
-export const SURFACE_KINDS = [...SURFACE_STREET_KINDS, ...SURFACE_CHECKPOINT_KINDS, ...SURFACE_WRECK_KINDS] as const;
+/**
+ * (task studio-surface-military-base-20261128-204709-01, lane KIT) THE MILITARY BASE kinds (district v3: docs/surface-military-base.md, the
+ * contract's names and boxes; + srWindsock, the helipad's windsock). All procedurally drawn in existing approved material sets (gen/surface/
+ * kitMesh.ts) — the final look: no model backs any of them (the contract's srHeliWreck / srWreckHumvee were dropped with the task's Meshy
+ * plan; the base's vehicle wrecks are the existing SURFACE_WRECK_KINDS).
+ */
+export const SURFACE_BASE_KINDS = ['srHesco', 'srConcertina', 'srWatchtower', 'srBoomGate', 'srGuardBooth', 'srFlagpole', 'srWeaponRack', 'srBunkBed',
+  'srWindsock'] as const;
+export const SURFACE_KINDS = [...SURFACE_STREET_KINDS, ...SURFACE_CHECKPOINT_KINDS, ...SURFACE_WRECK_KINDS, ...SURFACE_BASE_KINDS] as const;
 export type SurfaceWreckKind = (typeof SURFACE_WRECK_KINDS)[number];
+export type SurfaceBaseKind = (typeof SURFACE_BASE_KINDS)[number];
 export type SurfaceKind = (typeof SURFACE_KINDS)[number];
 /** The procedurally drawn kinds (gen/surface/kitMesh.ts): everything but the wrecks (models) and the crate (world/openables.ts draws it). */
 export type SurfaceDrawnKind = Exclude<SurfaceKind, SurfaceWreckKind | 'srMilitaryCrate'>;
 
 const KIND_SET: ReadonlySet<string> = new Set(SURFACE_KINDS);
 const WRECK_SET: ReadonlySet<string> = new Set(SURFACE_WRECK_KINDS);
+const BASE_SET: ReadonlySet<string> = new Set(SURFACE_BASE_KINDS);
 export const isSurfaceKind = (k: string): k is SurfaceKind => KIND_SET.has(k);
 export const isSurfaceWreckKind = (k: string): k is SurfaceWreckKind => WRECK_SET.has(k);
+export const isSurfaceBaseKind = (k: string): k is SurfaceBaseKind => BASE_SET.has(k);
 export const isSurfaceDrawnKind = (k: string): k is SurfaceDrawnKind => KIND_SET.has(k) && !WRECK_SET.has(k) && k !== 'srMilitaryCrate';
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -63,6 +76,48 @@ const SIGN_SPAN = 4096;
 export const srStreetSignVariant = (a: number, b?: number): number => (a + 1) + (b === undefined || b < 0 ? 0 : (b + 1) * SIGN_SPAN);
 /** The street ids a street-sign variant names (-1 = none). */
 export const srStreetSignStreets = (variant: number): {a: number; b: number} => ({a: (variant % SIGN_SPAN) - 1, b: Math.floor(variant / SIGN_SPAN) - 1});
+
+// (task studio-surface-military-base-20261128-204709-01, lane KIT) the Military Base kinds' shapes other lanes read (prop frame, metres)
+
+/** HESCO bastion section: two 1.05 m cells along local X, a welded-mesh cage round a geotextile-lined fill; `pitch` = the mesh grid. */
+export const SR_HESCO = {w: 2.1, d: 1.05, h: 1.4, cell: 1.05, pitch: 0.15} as const;
+/** Concertina coil run along local X: loops of radius `r` (centre at y = r + 0.02), `loops` of them; two end pickets. */
+export const SR_CONCERTINA = {w: 3.0, d: 0.9, h: 0.9, r: 0.43, loops: 17} as const;
+/**
+ * Steel-leg watchtower: four square-tube legs from the base corners (±legBase, footing pads to the box edge) to the platform corners
+ * (±legTop at `deckY`); the platform deck (top `deckTop`) with a sandbagged rail (`railTop`), corner posts and a corrugated roof (to `h`).
+ * The ladder climbs the back (-Z) face. `legs` = the four legs' FOOTPRINTS at ground level (prop frame: x, z, half size) — the parts that
+ * stand on walkable ground under the platform.
+ */
+export const SR_WATCHTOWER = {
+  w: 3.2, d: 3.2, h: 8.0, legBase: 1.38, legTop: 1.25, legW: 0.16, deckY: 5.0, deckTop: 5.1, railTop: 5.72, roofY: 7.62,
+  legs: [[-1.38, -1.38], [1.38, -1.38], [-1.38, 1.38], [1.38, 1.38]].map(([x, z]) => ({x, z, half: 0.22})),
+} as const;
+/**
+ * Boom gate post: a steel housing on a concrete pad; the arm pivots at (0, pivotY, armZ) and swings in the local XY plane toward +X (closed
+ * it would span local +X). Variant 0 = the arm RAISED (stood up `raisedDeg` from horizontal: it reaches ~5.6 m), variant 1 = BROKEN (a
+ * `brokenL` stub left, which the counterweight on its `tail` has swung up to `brokenDeg`). The arm is VISUAL ONLY (no collider beyond the
+ * post's box: docs/surface-military-base.md); both variants leave the post's footprint only above ~1.9 m.
+ */
+export const SR_BOOM_GATE = {w: 0.6, d: 0.6, h: 1.25, pivotY: 1.12, armZ: 0.215, armL: 4.6, raisedDeg: 82, brokenL: 1.35, brokenDeg: 70, tail: 0.5} as const;
+export const SR_BOOM_RAISED = 0;
+export const SR_BOOM_BROKEN = 1;
+/** Sentry booth: a closed prefab steel booth on a concrete plinth, windows on four sides, its door on the front (+Z), flat roof. */
+export const SR_GUARD_BOOTH = {w: 2.2, d: 2.2, h: 2.8, plinth: 0.12, sill: 1.05, head: 2.25, roofY: 2.58} as const;
+/** Flagpole: concrete footing, tapered pole to `h`, the tattered flag hoisted on its +X side between flagY0 and flagY1, flying toward +X. */
+export const SR_FLAGPOLE = {w: 0.5, d: 0.5, h: 10, base: 0.35, flagY0: 8.25, flagY1: 9.55, flagL: 2.1} as const;
+/**
+ * Armory weapon rack: an open steel shelving rack (back mesh, end frames, three rubber-matted shelves, a top cap). The `shelves` are its
+ * OPEN support surfaces (PropDef.shelves: the base-only guns lie on them as pickups — lanes ARMS / GEN place them; never baked in).
+ */
+export const SR_WEAPON_RACK = {
+  w: 1.6, d: 0.5, h: 1.7,
+  shelves: [0.32, 0.87, 1.42].map((y, i) => ({y, x0: -0.74, x1: 0.74, z0: -0.19, z1: 0.21, clear: i < 2 ? 0.5 : 0.245})),
+} as const;
+/** Steel double bunk: four corner posts, two sprung decks with fixed thin pads (`lowerTop` / `upperTop`), a guard rail, the end ladder (+X). */
+export const SR_BUNK_BED = {w: 2.0, d: 0.95, h: 1.75, lowerTop: 0.45, upperTop: 1.38} as const;
+/** Helipad windsock: a guyed steel mast to `h`, the swivel frame at `sockY`, the striped sock streaming toward +X (`sockL`, drooping). */
+export const SR_WINDSOCK = {w: 0.5, d: 0.5, h: 6.0, sockY: 5.55, sockL: 2.3, mouthR: 0.3} as const;
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // Wreck models (existing files only)
@@ -207,6 +262,61 @@ export const SURFACE_SPECS: Readonly<Record<SurfaceKind, SurfaceKindSpec>> = {
   srWreckArmyTruck: wreck('srWreckArmyTruck', 'wrecked military cargo truck', '~9 t'),
   srWreckCar: wreck('srWreckCar', 'abandoned car wreck', '~1.2 t'),
   srWreckBus: wreck('srWreckBus', 'wrecked city bus', '~11 t'),
+  // (task studio-surface-military-base-20261128-204709-01, lane KIT) the Military Base kinds: nothing here is storage; none is loose
+  srHesco: {
+    def: {w: SR_HESCO.w, d: SR_HESCO.d, h: SR_HESCO.h, blocksSight: true},
+    phys: {dynamic: false, why: 'too heavy', how: 'HESCO bastion section: two 1.05 m welded-mesh cells lined with geotextile and filled with earth / gravel (~3 t): bullets bury in it, nothing shifts it'},
+    damage: 'fabric',
+    open: {cls: 'none', role: 'decor', how: 'filled earthwork bastion (open-topped cells full of fill): nothing to open'},
+  },
+  srConcertina: {
+    def: {w: SR_CONCERTINA.w, d: SR_CONCERTINA.d, h: SR_CONCERTINA.h, blocksSight: false},
+    phys: {dynamic: false, why: 'anchored', how: 'concertina razor-wire coil staked to the ground on steel pickets at both ends (and clipped to its neighbours): a walker snags on it, a shot passes through the loops'},
+    damage: 'steel',
+    open: {cls: 'none', role: 'decor', how: 'razor-wire coil: nothing to open'},
+  },
+  srWatchtower: {
+    def: {w: SR_WATCHTOWER.w, d: SR_WATCHTOWER.d, h: SR_WATCHTOWER.h, blocksSight: false},
+    phys: {dynamic: false, why: 'structure', how: 'steel-leg guard tower (~2.5 t): four square-tube legs on concrete footing pads, the sandbagged platform at 5 m and a corrugated roof — an anchored structure'},
+    damage: 'steel',
+    open: {cls: 'none', role: 'decor', how: 'open steel tower (ladder, platform, sandbag rail): nothing to open'},
+  },
+  srBoomGate: {
+    def: {w: SR_BOOM_GATE.w, d: SR_BOOM_GATE.d, h: SR_BOOM_GATE.h, blocksSight: false},
+    phys: {dynamic: false, why: 'anchored', how: 'vehicle barrier post: a steel housing bolted to its concrete pad, the counterweighted arm on its pivot stood raised or snapped off (visual only: no collider beyond the post)'},
+    damage: 'sheetMetal',
+    open: {cls: 'exception', role: 'equipment', how: 'barrier post: the housing hides the dead arm motor / counterweight linkage (sealed equipment; no storage)'},
+  },
+  srGuardBooth: {
+    def: {w: SR_GUARD_BOOTH.w, d: SR_GUARD_BOOTH.d, h: SR_GUARD_BOOTH.h, blocksSight: true},
+    phys: {dynamic: false, why: 'structure', how: 'prefab steel sentry booth (~900 kg) bolted to its concrete plinth at the gate'},
+    damage: 'sheetMetal',
+    open: {cls: 'exception', role: 'decor', how: 'sentry booth: a small closed structure, not storage; its door is jammed in a buckled frame (no separable leaf) and the booth is bare inside'},
+  },
+  srFlagpole: {
+    def: {w: SR_FLAGPOLE.w, d: SR_FLAGPOLE.d, h: SR_FLAGPOLE.h, blocksSight: false},
+    phys: {dynamic: false, why: 'anchored', how: 'tapered aluminium flagpole (~60 kg) set in its concrete footing; the tattered flag flies from its halyard above 8 m'},
+    damage: 'steel',
+    open: {cls: 'none', role: 'decor', how: 'flagpole and flag: nothing to open'},
+  },
+  srWeaponRack: {
+    def: {w: SR_WEAPON_RACK.w, d: SR_WEAPON_RACK.d, h: SR_WEAPON_RACK.h, blocksSight: false, shelves: SR_WEAPON_RACK.shelves},
+    phys: {dynamic: false, why: 'anchored', how: 'steel armory weapon rack (~45 kg) bolted to the vault wall and floor (arms racks are fastened to the structure); its guns lie on its shelves as separate pickups'},
+    damage: 'steel',
+    open: {cls: 'none', role: 'surface', how: 'open shelving rack (no doors, bars or locks left): the base-only guns lie on its rubber-matted shelves as layout pickups, never part of the rack'},
+  },
+  srBunkBed: {
+    def: {w: SR_BUNK_BED.w, d: SR_BUNK_BED.d, h: SR_BUNK_BED.h, blocksSight: false},
+    phys: {dynamic: false, why: 'too heavy', how: 'welded steel double bunk (~65 kg, two sprung decks, the upper pinned on the lower) standing in a barracks row: a walker or a bullet does not shift it'},
+    damage: 'steel',
+    open: {cls: 'none', role: 'decor', how: 'steel double bunk: two decks with fixed thin pads on the springs (no drawers, no loose bedding baked in)'},
+  },
+  srWindsock: {
+    def: {w: SR_WINDSOCK.w, d: SR_WINDSOCK.d, h: SR_WINDSOCK.h, blocksSight: false},
+    phys: {dynamic: false, why: 'anchored', how: 'helipad windsock: a steel mast (~40 kg) bolted to its concrete footing; the canvas sock streams from its swivel above 5 m'},
+    damage: 'steel',
+    open: {cls: 'none', role: 'decor', how: 'windsock mast and sock: nothing to open'},
+  },
 };
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -250,4 +360,14 @@ export const SURFACE_SCALE: Readonly<Record<SurfaceKind, string>> = {
   srWreckCar: '4.60 x 1.306 x 1.781 m; grounded (rims / sills, base 0)',
   srWreckArmyTruck: '7.60 x 3.259 x 2.867 m; grounded (tyres, base 0.003); canvas top 3.13 m',
   srWreckBus: '9.36 x 3.387 x 2.934 m (the 12 m catalogue file x 0.78); grounded (tyres, base 0); ~1 m wheels, roof 3.2 m',
+  // (task studio-surface-military-base-20261128-204709-01, lane KIT) designed boxes; the scale-check numbers replace these (step 6)
+  srHesco: '2.10 x 1.40 x 1.05 m (design; scale check pending); two 1.05 m cells, chest-high cover',
+  srConcertina: '3.00 x 0.90 x 0.90 m (design; scale check pending); 0.86 m coil on two pickets',
+  srWatchtower: '3.20 x 8.00 x 3.20 m (design; scale check pending); platform deck 5.1 m, rail top 5.72 m, roof 7.6-8.0 m',
+  srBoomGate: '0.60 x 1.25 x 0.60 m post (design; scale check pending); raised arm visual only to ~5.6 m',
+  srGuardBooth: '2.20 x 2.80 x 2.20 m (design; scale check pending); sill 1.05 m, roof 2.6-2.8 m',
+  srFlagpole: '0.50 x 10.0 x 0.50 m (design; scale check pending); flag 8.25-9.55 m flying 2.1 m toward +X',
+  srWeaponRack: '1.60 x 1.70 x 0.50 m (design; scale check pending); shelves 0.32 / 0.87 / 1.42 m',
+  srBunkBed: '2.00 x 1.75 x 0.95 m (design; scale check pending); lower pad 0.45 m (seat height), upper 1.38 m',
+  srWindsock: '0.50 x 6.00 x 0.50 m mast (design; scale check pending); sock 5.3-5.85 m streaming 2.3 m toward +X',
 };
