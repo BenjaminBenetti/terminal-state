@@ -7,7 +7,7 @@
 import {describe, expect, it} from 'vitest';
 import fs from 'node:fs';
 import {GRID, MIN_REACTOR_DEPTH, fallbackNetwork, generateNetwork, generateNetworkInfo, graphDistances, hashNodeSeed, ordinaryCounts, validateNetwork} from '../src/campaign/network';
-import {NETWORK_SIZE, ORDINARY_WEIGHTS, type SubwayNetwork, PRE_BUNKER_WEIGHTS, PRE_MARKET_WEIGHTS, PRE_SKYWAYS_WEIGHTS} from '../src/campaign/types';
+import {NETWORK_SIZE, ORDINARY_WEIGHTS, type SubwayNetwork, PRE_BUNKER_WEIGHTS, PRE_MARKET_WEIGHTS, PRE_SKYWAYS_WEIGHTS, PRE_TERMINAL_WEIGHTS} from '../src/campaign/types';
 import {hashString} from '../src/core/rng';
 
 const SEEDS = Array.from({length: 360}, (_, i) => (Math.imul(i + 1, 2654435761) ^ 0x5bd1e995) >>> 0);
@@ -36,11 +36,13 @@ function stats(net: SubwayNetwork) {
 }
 
 describe('the network over the seed sample', () => {
-  it('every network validates, used no fallback, and has the exact archetype counts 23 / 4 / 4 / 4 / 2 / 2 / 1', () => {
+  it('every network validates, used no fallback, and has the exact archetype counts 19 / 4 / 4 / 4 / 2 / 2 / 4 / 1', () => {
     // task studio-skyways-level-20261106-054448-01: Skyways takes 10 % from the Subway's share (Office / Mall unchanged)
     // task studio-survivor-market-20261108-005807-01: the Survivor Market takes 5 % from the Subway's share (2 of 39; the rest unchanged)
     // task studio-bunker-level-20261109-072224-01: the Bunker takes 5 % from the Subway's share (2 of 39; the rest unchanged)
-    expect(ordinaryCounts()).toEqual({subway: 23, office: 4, mall: 4, skyways: 4, market: 2, bunker: 2});
+    // task studio-station-city-level-20261128-205735-01: the Grand Terminal takes 10 % from the Subway's share (4 of 39; the rest unchanged)
+    expect(ordinaryCounts()).toEqual({subway: 19, office: 4, mall: 4, skyways: 4, market: 2, bunker: 2, terminal: 4});
+    expect(ordinaryCounts(PRE_TERMINAL_WEIGHTS)).toEqual({subway: 23, office: 4, mall: 4, skyways: 4, market: 2, bunker: 2}); // what networks before the terminal were drawn with
     expect(ordinaryCounts(PRE_BUNKER_WEIGHTS)).toEqual({subway: 25, office: 4, mall: 4, skyways: 4, market: 2}); // what networks before the Bunker were drawn with
     expect(ordinaryCounts(PRE_MARKET_WEIGHTS)).toEqual({subway: 27, office: 4, mall: 4, skyways: 4}); // what networks before the market were drawn with
     expect(ordinaryCounts(PRE_SKYWAYS_WEIGHTS)).toEqual({subway: 31, office: 4, mall: 4}); // what earlier networks were drawn with
@@ -49,7 +51,7 @@ describe('the network over the seed sample', () => {
       expect(fallback).toBe(false);
       const c: Record<string, number> = {};
       for (const n of net.nodes) c[n.archetype] = (c[n.archetype] ?? 0) + 1;
-      expect(c).toEqual({subway: 23, office: 4, mall: 4, skyways: 4, market: 2, bunker: 2, reactor: 1});
+      expect(c).toEqual({subway: 19, office: 4, mall: 4, skyways: 4, market: 2, bunker: 2, terminal: 4, reactor: 1});
       expect(net.nodes.length).toBe(NETWORK_SIZE.ordinary + NETWORK_SIZE.reactor);
     }
   });
@@ -171,12 +173,19 @@ describe('determinism', () => {
     // re-pinned (task studio-bunker-level-20261109-072224-01): two Bunker nodes appended last to the ordinary mix is an intended change of
     // the archetype draw (and the names) only — with the pre-Bunker weights the same seed still yields the earlier pin exactly (a28e3851),
     // and the Skyways / market nodes, graph, ids and Reactor are where they were (two Subway nodes became the Bunkers).
+    // re-pinned (task studio-station-city-level-20261128-205735-01, lane REG): four Grand Terminal nodes appended last to the ordinary mix
+    // is an intended change of the archetype draw (and the names) only — with the pre-terminal weights the same seed still yields the
+    // earlier pin exactly (5a55cd15), and the Office / Mall / Skyways / market / Bunker nodes, ids and Reactor are where they were (four
+    // Subway nodes became the terminals). One of them, st-38, was the pre-terminal draw's Maintenance Route (a relocated Subway terminus):
+    // a terminal is no candidate, so the bypass relocates another Subway terminus (st-34) — its service track is the only graph change.
     const net = generateNetwork(20261102);
     expect({nodes: net.nodes.length, edges: net.edges.length, lines: net.lines.length, start: net.start, reactor: net.reactor,
-      fingerprint: hashString(JSON.stringify(net)).toString(16)}).toEqual({nodes: 40, edges: 41, lines: 6, start: 'st-00', reactor: 'st-06', fingerprint: '5a55cd15'});
+      fingerprint: hashString(JSON.stringify(net)).toString(16)}).toEqual({nodes: 40, edges: 41, lines: 6, start: 'st-00', reactor: 'st-06', fingerprint: 'be496417'});
     expect(net.nodes.filter(n => n.archetype === 'skyways').map(n => n.id)).toEqual(['st-12', 'st-28', 'st-29', 'st-35']);
     expect(net.nodes.filter(n => n.archetype === 'market').map(n => n.id)).toEqual(['st-11', 'st-25']);
     expect(net.nodes.filter(n => n.archetype === 'bunker').map(n => n.id)).toEqual(['st-05', 'st-16']);
+    expect(net.nodes.filter(n => n.archetype === 'terminal').map(n => n.id)).toEqual(['st-13', 'st-26', 'st-38', 'st-39']);
+    expect(hashString(JSON.stringify(generateNetwork(20261102, {weights: PRE_TERMINAL_WEIGHTS}))).toString(16)).toBe('5a55cd15');
     expect(hashString(JSON.stringify(generateNetwork(20261102, {weights: PRE_BUNKER_WEIGHTS}))).toString(16)).toBe('a28e3851');
     expect(hashString(JSON.stringify(generateNetwork(20261102, {weights: PRE_MARKET_WEIGHTS}))).toString(16)).toBe('a617fdcb');
     expect(hashString(JSON.stringify(generateNetwork(20261102, {weights: PRE_SKYWAYS_WEIGHTS}))).toString(16)).toBe('612733f3');
@@ -203,9 +212,10 @@ describe('determinism', () => {
     expect(ordinaryCounts(w)).toEqual({subway: 23, office: 8, mall: 8});
     const net = generateNetwork(77, {weights: w});
     expect(validateNetwork(net, {weights: w})).toEqual([]);
-    expect(validateNetwork(net).some(e => /subway nodes|office nodes/.test(e))).toBe(true); // (the current census is 23 Subway too since the Bunker: its Office count bites)
+    expect(validateNetwork(net).some(e => /subway nodes|office nodes/.test(e))).toBe(true); // (the pre-terminal census is 23 Subway too: its Office count bites)
     expect(() => generateNetwork(77, {weights: {office: 1}})).toThrow(/Subway/);
-    expect(ordinaryCounts(ORDINARY_WEIGHTS, 10)).toEqual({subway: 6, office: 1, mall: 1, skyways: 1, market: 1, bunker: 0}); // (6 + 1 + 1 + 1 + 0.5 + 0.5: the tie goes by key order)
+    expect(ordinaryCounts(PRE_TERMINAL_WEIGHTS, 10)).toEqual({subway: 6, office: 1, mall: 1, skyways: 1, market: 1, bunker: 0}); // (6 + 1 + 1 + 1 + 0.5 + 0.5: the tie goes by key order)
+    expect(ordinaryCounts(ORDINARY_WEIGHTS, 10)).toEqual({subway: 5, office: 1, mall: 1, skyways: 1, market: 1, bunker: 0, terminal: 1}); // (5 + 1 + 1 + 1 + 0.5 + 0.5 + 1: the tie by key order)
   });
 
   it('the last-resort layout is a valid network too', () => {

@@ -72,7 +72,7 @@ describe('campaign run: one persistent world per station', () => {
     const rolls: string[] = [];
     const run = createRun({seeds: SEEDS, start: {level: 'subway', section: 'main'}, levels: LEVELS, rollGear: (_s, l) => { rolls.push(l); return {main: []}; }});
     expect(run.campaign).toBeNull();
-    expect(rolls.sort()).toEqual(['bunker', 'mall', 'market', 'office', 'reactor', 'skyways', 'subway']); // (+ bunker: task studio-bunker-level-20261109-072224-01)
+    expect(rolls.sort()).toEqual(['bunker', 'mall', 'market', 'office', 'reactor', 'skyways', 'subway', 'terminal']); // (+ bunker: task studio-bunker-level-20261109-072224-01; + terminal: task studio-station-city-level-20261128-205735-01)
     expect(run.sectionId).toBe('subway:main');
     expect(run.scopeOf()).toBe('subway');
   });

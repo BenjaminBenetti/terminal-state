@@ -23,7 +23,7 @@ describe('the Reactor registration', () => {
     expect(LEVELS.reactor.entry).toBe('main');
     expect(LEVELS.reactor.name).toBe('Reactor');
     for (const l of LEVEL_IDS) if (l !== 'reactor') expect(travelTargets(l)).toContain('reactor');
-    expect(travelTargets('reactor')).toEqual(['subway', 'office', 'mall', 'market', 'bunker', 'skyways']); // (+ bunker: task studio-bunker-level-20261109-072224-01)
+    expect(travelTargets('reactor')).toEqual(['subway', 'office', 'mall', 'market', 'bunker', 'terminal', 'skyways']); // (+ bunker: task studio-bunker-level-20261109-072224-01; + terminal: task studio-station-city-level-20261128-205735-01)
     expect(sectionLabel({level: 'reactor', section: 'main'})).toBe('Station and pit');
     expect(clearLabel({level: 'reactor', section: 'main'})).toBe('Pit clear');
     expect(validateLevelRegistry()).toEqual([]);
