@@ -179,7 +179,10 @@ describe('train equipment: an unfinished hold is dropped', () => {
     it(`${EQUIPMENT[kind].name}: no drag / carry, no tap, the ring cleared, E still down does nothing — on the aim / range / input / state changes; another part and an owner already active do not drop it`, () => {
       // (re-pin, task studio-surface-run-opus-rebuild-20261116-020827-01, lane CARGO: the last dolly kind WITH a console face — the upgrade
       // kit 'armor-kit' sorts last now, and its plate stack stands ~0.3 m further back on the nose plate, out of the aim step's reach)
-      const faced = dollyKinds.filter(k => !EQUIPMENT[k].upgrade), other = faced[faced.length - 1];
+      // (re-pin, task studio-surface-military-base-20261128-204709-01, lane CRATE: the last dolly DEVICE — a unit that plugs in, with a
+      // console face: the wheeled ammo crate 'ammo-crate' sorts last now, and its low crate (0.49 m on the nose plate) sits under this
+      // aim line past eq-1; the pick is the same unit as before the crate, the scanner)
+      const faced = dollyKinds.filter(k => !EQUIPMENT[k].upgrade && EQUIPMENT[k].plug), other = faced[faced.length - 1];
       const w = world(kind, [stationRec(other, 2, 4.55, 0, 3)]), {h, eq, u} = w, u2 = eq.unit('eq-2')!;
       let taps = 0;
       (eq.uses as Record<string, EquipmentUse>)[kind] = {prompt: () => null, tap: () => { taps++; return true; }};

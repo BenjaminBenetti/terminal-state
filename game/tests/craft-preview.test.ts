@@ -125,7 +125,9 @@ describe('recipe previews: the object is the real unit — or nothing', () => {
     const {look} = models({modules: false, lockbox: false, truck: false});
     for (const k of M.equipment.EQUIPMENT_KINDS) {
       const def = M.equipment.EQUIPMENT[k];
-      expect(look.build(def).standIn, k).toBe(true);
+      // (re-pin, task studio-surface-military-base-20261128-204709-01, lane CRATE: the wheeled ammo crate's load is AUTHORED — world/
+      // ammoCrateLook.ts, no model key — so its load is never a stand-in; with the hand truck's models missing it still gives no preview)
+      expect(look.build(def).standIn, k).toBe(M.look.equipmentModelKey(def) != null);
       expect(M.preview.previewObject(look, def), k).toBeNull();
     }
   });
@@ -207,7 +209,10 @@ describe('recipe previews: through the inventory\'s icon pass and cache', () => 
     expect(previews.ids).toEqual(ids());
     // every craftable kind has a recipe, so every one a preview (re-pin, lane CARGO: not the found upgrade kit — no recipe of its own)
     expect(previews.ids).toEqual(M.equipment.EQUIPMENT_KINDS.filter(craftable).map(k => `equipment:${k}`));
-    expect(M.equipment.EQUIPMENT_KINDS.filter(k => !craftable(k)).every(k => M.equipment.EQUIPMENT[k].upgrade !== null)).toBe(true);
+    // (re-pin, task studio-surface-military-base-20261128-204709-01, lane CRATE: a kind without a recipe is a FOUND kind — the upgrade kit as
+    // before and the Military Base's wheeled ammo crate; craftable + found partition the kinds)
+    expect(M.equipment.EQUIPMENT_KINDS.filter(k => !craftable(k)).every(k => M.equipment.EQUIPMENT[k].found)).toBe(true);
+    expect(M.equipment.EQUIPMENT_KINDS.filter(k => craftable(k)).some(k => M.equipment.EQUIPMENT[k].found)).toBe(false);
     expect(previews.missing()).toEqual(ids());
     const {renderer, log} = recorder();
     const changed: string[][] = [];

@@ -40,6 +40,10 @@ function station() {
 
 const plugKinds = EQUIPMENT_KINDS.filter(k => EQUIPMENT[k].plug);
 const dollyKinds = EQUIPMENT_KINDS.filter(k => EQUIPMENT[k].move === 'dolly');
+// (re-pin, task studio-surface-military-base-20261128-204709-01, lane CRATE: the hand-truck kinds whose load is a MODEL from the prop
+// library — the wheeled ammo crate, kind 'ammo-crate', is an authored crate (world/ammoCrateLook.ts) with no model key: never a stand-in,
+// nothing arrives later; its own look is pinned in tests/ammo-crate.test.ts)
+const modelDollyKinds = dollyKinds.filter(k => equipmentModelKey(EQUIPMENT[k]) != null);
 
 /** Every material under some roots (hidden objects too). */
 function materialsOf(roots: readonly THREE.Object3D[]): Set<THREE.Material> {
@@ -178,12 +182,14 @@ describe('train equipment: the warm-up pool', () => {
     run(h, 0.3);
     const before = eq.units().map(u => ({u, group: u.view.group, x: u.body.x, z: u.body.z}));
     const S = equipmentMaterials();
-    for (const u of eq.units()) if (u.def.move === 'dolly') expect(u.view.standIn, u.kind).toBe(true);
+    for (const u of eq.units()) if (modelDollyKinds.includes(u.kind)) expect(u.view.standIn, u.kind).toBe(true);
+    for (const u of eq.units()) if (u.def.move === 'dolly' && !modelDollyKinds.includes(u.kind)) expect(u.view.standIn, u.kind).toBe(false);
     expect(materialsOf([eq.group]).has(S.standIn)).toBe(true);
     const proto0 = h.pools['train-equipment']()[0];
     // the prop library now has every module (the Lockbox's own model is the train's and is not faked here)
     const lib = new Map<string, {scene: THREE.Object3D}>(), cooked = new Map<string, THREE.Material>();
-    for (const k of dollyKinds) {
+    expect(modelDollyKinds.length).toBeGreaterThan(0);
+    for (const k of modelDollyKinds) {
       const key = equipmentModelKey(EQUIPMENT[k]);
       expect(key, k).toBeTruthy();
       const mat = new THREE.MeshStandardMaterial({color: 0x335544});
@@ -200,7 +206,7 @@ describe('train equipment: the warm-up pool', () => {
       expect(eq.unit(u.uid) === u).toBe(true);
       expect(u.view.group === b.group).toBe(true); // the unit's own frame stays: only its body is rebuilt
       expect([u.body.x, u.body.z]).toEqual([b.x, b.z]);
-      if (u.def.move !== 'dolly') continue;
+      if (!modelDollyKinds.includes(u.kind)) continue;
       expect(u.view.standIn, u.kind).toBe(false);
       const mod = u.view.group.getObjectByName(`train-equipment-module:${u.kind}`)!;
       expect(mod, u.kind).toBeTruthy();
@@ -221,7 +227,7 @@ describe('train equipment: the warm-up pool', () => {
     for (const m of cooked.values()) expect(warm.has(m), m.name).toBe(true);
     expect([...materialsOf([eq.group, eq.fixtures.group])].filter(m => !warm.has(m)).map(m => m.name)).toEqual([]);
     // a unit made afterwards has the model from the start
-    const u = eq.craft(dollyKinds[0])!;
+    const u = eq.craft(modelDollyKinds[0])!;
     expect(u.view.standIn).toBe(false);
   });
 });
