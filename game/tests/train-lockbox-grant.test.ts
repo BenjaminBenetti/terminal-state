@@ -10,6 +10,7 @@ import {VARIETY_GUN_IDS} from '../src/weapons/varietyIds';
 import {Inventory} from '../src/items/inventory';
 import {BACKPACK_SLOTS} from '../src/items/gear';
 import {DEV_GRANT_SEQUENCE, SequenceMatcher, devGrantBundle, digitOfCode, grantAllOrNothing, grantText, planGrant} from '../src/items/devGrant';
+import {isBaseOnlyItem} from '../src/items/baseArmsItems'; // task studio-surface-military-base-20261128-204709-01 (lane ARMS)
 import {LOCKBOX_SLOTS, TrainLockbox} from '../src/run/trainLockbox';
 import {PlayerTrainRecord} from '../src/run/playerTrain';
 import {starterInventory} from '../src/run/starter';
@@ -43,7 +44,9 @@ describe('the gear drop bundle (registry-derived)', () => {
       // (task filter-tension-airtank-20261104-072836: the bundle stays exactly as it was — the new Airtank Backpack is not in it)
       // (re-pin, task studio-flamethrower-fire-20261114-031614-01: nor the flamethrower — a stream weapon — or its fuel tank: bench / Market only. The pinned
       // bundle above is exactly what it was)
-      const want = (d.kind === 'weapon' && !!WEAPONS[d.weaponId!] && !WEAPONS[d.weaponId!].melee && !WEAPONS[d.weaponId!].stream) || (d.kind === 'gear' && !!d.gear && d.id !== 'airtank_backpack' && d.id !== 'fuel_tank') || d.kind === 'ammo';
+      // (re-pin, task studio-surface-military-base-20261128-204709-01, lane ARMS: nor the Military Base's base-only guns or their .50 AE rounds —
+      // found only at the base. The pinned bundle above is exactly what it was)
+      const want = !isBaseOnlyItem(d.id) && ((d.kind === 'weapon' && !!WEAPONS[d.weaponId!] && !WEAPONS[d.weaponId!].melee && !WEAPONS[d.weaponId!].stream) || (d.kind === 'gear' && !!d.gear && d.id !== 'airtank_backpack' && d.id !== 'fuel_tank') || d.kind === 'ammo');
       expect([d.id, devGrantBundle().some(l => l.itemId === d.id)]).toEqual([d.id, want]);
     }
     expect(devGrantBundle().some(l => l.itemId === 'knife')).toBe(false); // melee: not a gun, not gear
