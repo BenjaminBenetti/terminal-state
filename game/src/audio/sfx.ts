@@ -1837,6 +1837,17 @@ export class Sfx {
     this.play(v, IMPACT_CUE[surface], {delay: Math.random() * 0.008, jitter: 0.08});
   }
   /**
+   * Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): an armored zombie's plate / helmet breaking off (combat/armorHit.ts) —
+   * a LOUD clang: the sheet-metal hit layered over the metal impact, a little lower, louder and heard further than a bullet impact; it
+   * skips the impact token bucket (at most two per armored zombie, never lost among a burst's impacts).
+   */
+  armorClang(x: number, y: number, z: number): void {
+    if (!this.live) return;
+    const v = this.voice({at: {x, y, z}, ref: 3, rolloff: 1, send: 0.55, pri: 1, maxDist: 60, gain: 1.45});
+    this.play(v, 'impactSheetMetal', {jitter: 0.05, rate: 0.84});
+    this.play(v, 'impactMetal', {delay: 0.014, jitter: 0.05, rate: 0.9, gain: 0.8});
+  }
+  /**
    * Iteration 12 (AUDIO, user #5): player-confirmed enemy hit — the impactFlesh clip as a FOREGROUND listener-relative layer
    * (see HIT_CONFIRM for the routing and why iteration 11 was inaudible). Same level at 2 m and 90 m; only the stereo pan
    * (±HIT_CONFIRM.pan) depends on where the hit is. `enemy` (the actor) de-duplicates within one shot: one confirm per enemy
