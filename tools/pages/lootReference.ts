@@ -177,6 +177,10 @@ export const LEVEL_ADAPTER: Readonly<Record<LevelId, {
   // (gen/mall/supplies.ts placeMallSupplies over the station + shelter storeys) and the station weapon finds (gen/weaponFinds.ts); no
   // annex (trackExtensions 'none'), no rewards
   bunker: {floor: 'mall', weapons: 'station', pistolBoxes: false, rewards: [], rewardFinds: [], storeys: false, floorMoved: false, annex: false},
+  // Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — the Bunker's paths: the per-storey mall floor
+  // program (gen/mall/supplies.ts placeMallSupplies over every storey) and the station weapon finds (gen/weaponFinds.ts); no annex
+  // (trackExtensions 'none'), no rewards
+  terminal: {floor: 'mall', weapons: 'station', pistolBoxes: false, rewards: [], rewardFinds: [], storeys: false, floorMoved: false, annex: false},
 };
 
 /**
@@ -211,6 +215,7 @@ export const LOOT_TABLES_EXPORT_ROLES: Readonly<Record<string, string>> = {
   MALL_OVERRIDES: 'levels (profiles: mall overrides)', MALL_PROFILE: 'levels (profiles: mall)',
   REACTOR_OVERRIDES: 'levels (profiles: reactor overrides)', REACTOR_PROFILE: 'levels (profiles: reactor)', // task reactor-build-20261101
   MARKET_PROFILE: 'levels (profiles: market — no free loot)', // task studio-survivor-market-20261108-005807-01
+  TERMINAL_PROFILE: 'levels (profiles: terminal — the base tables, no overrides)', // task studio-station-city-level-20261128-205735-01
   // task studio-base-salvage-20261108-073314-01: the shared ADDITIVE base salvage (the BASE_*_SALVAGE row lists are tables: auto-detected)
   // and the market's one salvage place (its workshop storage)
   BASE_SALVAGE: 'economy.salvage (base levels, additive) + holder base-salvage lots',

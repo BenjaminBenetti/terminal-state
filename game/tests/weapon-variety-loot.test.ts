@@ -503,7 +503,7 @@ describe('weapon variety: game.ts wiring (source order)', () => {
 // ---------------------------------------------------------------------------------------
 describe('weapon variety: census over real generated layouts of every level (the user\'s slot hierarchy + matching ammo)', () => {
   it('the weapon find count and every other pickup identical; one standard ammo bundle per find before and after; gun stores never melee; every leaf reachable', () => {
-    const SEEDS: Record<LevelId, number[]> = {subway: [11, 222, 3333, 9120, 41, 77, 5, 61, 17, 29, 101, 202, 303, 404, 505, 606], office: [11, 222, 3333, 9120], mall: [5, 61, 11, 222, 3333, 9120, 41, 77, 3, 13, 17, 29, 47, 101, 202, 303, 404, 505, 606, 707, 808, 909, 1234, 4321], market: [7], bunker: [11, 222, 3333, 17, 5, 61, 41, 77, 101, 202, 303, 404], skyways: [3, 47, 11], reactor: [13, 29, 222]};
+    const SEEDS: Record<LevelId, number[]> = {subway: [11, 222, 3333, 9120, 41, 77, 5, 61, 17, 29, 101, 202, 303, 404, 505, 606], office: [11, 222, 3333, 9120], mall: [5, 61, 11, 222, 3333, 9120, 41, 77, 3, 13, 17, 29, 47, 101, 202, 303, 404, 505, 606, 707, 808, 909, 1234, 4321], market: [7], bunker: [11, 222, 3333, 17, 5, 61, 41, 77, 101, 202, 303, 404], terminal: [11, 222, 17, 5], skyways: [3, 47, 11], reactor: [13, 29, 222]};
     const census: Record<string, unknown> = {};
     /** The stacks of a first spawn WITHOUT any plan (the generator's own baseline finds). */
     const plain = (layout: StationLayout, level: string) => layout.pickups.map((p, i) => ({itemId: pantryPickupItem(layout, i, level), count: p.count, mag: ITEMS[p.itemId]?.kind === 'weapon' ? WEAPONS[p.itemId].magazine : undefined, reward: p.reward}));

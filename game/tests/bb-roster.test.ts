@@ -379,7 +379,7 @@ describe('BB roster: saves (the roster version pin)', () => {
 
   it('a campaign: stations built at versions 2, 1 and 0 regenerate without BB, exactly as built; a new station gets its BBs and keeps them', () => {
     const SEED = seedsWith(true, 1)[0];
-    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
+    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, terminal: 8, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
     const key = (station: string) => ({level: 'subway' as const, section: 'main', station});
     const v2Key = key('st-v2'), v1Key = key('st-v1'), v0Key = key('st-v0'), newKey = key('st-new');
     run.memory(v2Key).visits = 2; run.setLaneStore(ROSTER_LANE, {v: 2}, v2Key); run.memory(v2Key).killed = [0, 5, 9];

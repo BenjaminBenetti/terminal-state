@@ -184,7 +184,7 @@ describe('natural food half: game.ts wiring (source order)', () => {
 
 describe('natural food half: census over real generated layouts of every level', () => {
   it('food and drink units each ~0.5 of before (expected exactly 0.5 per find), every edible covered, non-food untouched', () => {
-    const SEEDS: Record<LevelId, number[]> = {subway: [11, 222, 3333, 9120], office: [11, 222, 3333], mall: [5, 61], market: [7], bunker: [17], skyways: [3, 47], reactor: [13, 29]};
+    const SEEDS: Record<LevelId, number[]> = {subway: [11, 222, 3333, 9120], office: [11, 222, 3333], mall: [5, 61], market: [7], bunker: [17], terminal: [19], skyways: [3, 47], reactor: [13, 29]};
     type Tally = {lots: number; units: number; keptLots: number; keptUnits: number};
     const zero = (): Tally => ({lots: 0, units: 0, keptLots: 0, keptUnits: 0});
     const add = (t: Tally, n: number, kept: boolean) => { t.lots++; t.units += n; if (kept) { t.keptLots++; t.keptUnits += n; } };

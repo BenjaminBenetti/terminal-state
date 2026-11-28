@@ -889,6 +889,26 @@ dressings, salvage parts and the odd weapon find, spread over six storeys) and a
 cabinets, crates, shelving), most of them stocked by their room's purpose through the base tables and many left empty by those tables'
 own empty chances. The finite food / drink and fuel plans apply as on every base-table level.
 
+## The Grand Terminal (`terminal`)
+
+<!-- Task studio-station-city-level-20261128-205735-01 (lane REG). Overview: docs/terminal.md. -->
+
+`PROFILES.terminal` (`TERMINAL_PROFILE`) = today's shared `BASE_TABLES` with **no overrides**, like Skyways and the Bunker. Every
+holder stocks by its room's purpose / theme through the base tables: the finite food / drink plan, the additive `BASE_SALVAGE` lot in
+service / tech / medical places and the station fuel plan (`world/fuelStations.ts`, unchanged). There is no merchant stock and no
+currency loot.
+
+- **Floor program:** the Mall's `placeMallSupplies` per storey (storey 0 `pit`, the rest `ring`; `LEVEL_ADAPTER.terminal.floor =
+  'mall'`).
+- **Weapon finds:** the station rule (`placeWeaponFinds`).
+- **Rewards:** none. The terminal places no reward table or find reward of its own.
+- **Gas masks / filters:** the Subway's roll (`MASK_LOOT.levels.terminal`: 0-1 masks, 0-2 filters). The terminal has no gas of its
+  own.
+- **Pantry:** `items/pantryVariety.ts` `LEVEL_PANTRY.terminal` is travel and food-alley stock. That is rice crackers, pickles, pudding
+  cups, fruit purée, butter cookies, jerky, trail mix, corned beef, sardines, smoked sausage, wax cheese, iced tea, iced coffee, ginger soda, juice
+  boxes, UHT milk and sports drinks. Rice crackers are weighted ×1.8, as on Skyways and the Market.
+- **Census:** none yet. The first generator slice builds only the platform storey.
+
 ## Verify
 
 - `tests/loot-golden.test.ts` hashes current behaviour:

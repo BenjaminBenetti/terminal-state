@@ -128,7 +128,7 @@ describe('sprinters: real levels through the registry (the roster pass at versio
 
 describe('sprinters: saves (the roster version pin)', () => {
   it('a station recorded at version 1 (or visited before the roster) regenerates exactly as before; a never-entered one gets sprinters, never rerolled', () => {
-    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
+    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, terminal: 8, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
     const v1Key = {level: 'subway' as const, section: 'main', station: 'st-v1'}, v0Key = {level: 'subway' as const, section: 'main', station: 'st-v0'};
     const newKey = {level: 'subway' as const, section: 'main', station: 'st-new'};
     run.memory(v1Key).visits = 3; run.setLaneStore(ROSTER_LANE, {v: 1}, v1Key); run.memory(v1Key).killed = [1, 4];

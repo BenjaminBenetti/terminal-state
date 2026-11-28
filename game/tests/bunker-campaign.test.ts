@@ -3,9 +3,12 @@
 // (the market's 25 / 4 / 4 / 4 / 2, the pre-market 27 / 4 / 4 / 4, the pre-Skyways 31 / 4 / 4) stay valid and are never regenerated or
 // retrofitted (a save keeps its own network copy); a save written before the Bunker existed (no seeds.bunker) still loads with a
 // deterministic default seed; a Bunker station records its layout version (lane 'bunker.layout' v1) for future generator changes.
+// Task studio-station-city-level-20261128-205735-01 (lane REG): the Grand Terminal then took 10 % more of the Subway's share, appended
+// after the Bunker (19 / 4 / 4 / 4 / 2 / 2 / 4 today; tests/terminal-campaign.test.ts): the Bunker's own census is PRE_TERMINAL_WEIGHTS
+// (what every network drawn by the Bunker's build holds) and the Bunker keeps its 5 % / 2 nodes in today's draw.
 import {describe, expect, it} from 'vitest';
 import {generateNetwork, ordinaryCounts, validateNetwork} from '../src/campaign/network';
-import {NETWORK_SIZE, ORDINARY_WEIGHTS, PRE_BUNKER_WEIGHTS, PRE_MARKET_WEIGHTS, PRE_SKYWAYS_WEIGHTS} from '../src/campaign/types';
+import {NETWORK_SIZE, ORDINARY_WEIGHTS, PRE_BUNKER_WEIGHTS, PRE_MARKET_WEIGHTS, PRE_SKYWAYS_WEIGHTS, PRE_TERMINAL_WEIGHTS} from '../src/campaign/types';
 import {hashString} from '../src/core/rng';
 import {stationKind} from '../src/ui/paperMap';
 import {stationFuelPlan} from '../src/fuel/fuel';
@@ -22,10 +25,14 @@ const count = (n: {nodes: {archetype: string}[]}) => n.nodes.reduce<Record<strin
 
 describe('the Bunker in the campaign network', () => {
   it('the weights: 5 % appended last, all of it from the Subway (60 / 10 / 10 / 10 / 5 / 5); largest remainder 23 / 4 / 4 / 4 / 2 / 2', () => {
-    expect(ORDINARY_WEIGHTS).toEqual({subway: 0.6, office: 0.1, mall: 0.1, skyways: 0.1, market: 0.05, bunker: 0.05});
-    expect(Object.keys(ORDINARY_WEIGHTS).at(-1)).toBe('bunker'); // appended last: the earlier archetypes' placement draws are unchanged
+    // (the Bunker's census, drawn until the Grand Terminal: PRE_TERMINAL_WEIGHTS; today's draw keeps the Bunker's 5 % and its key order)
+    expect(PRE_TERMINAL_WEIGHTS).toEqual({subway: 0.6, office: 0.1, mall: 0.1, skyways: 0.1, market: 0.05, bunker: 0.05});
+    expect(Object.keys(PRE_TERMINAL_WEIGHTS).at(-1)).toBe('bunker'); // appended last: the earlier archetypes' placement draws are unchanged
+    expect(Object.keys(ORDINARY_WEIGHTS).slice(0, 6)).toEqual(Object.keys(PRE_TERMINAL_WEIGHTS)); // (the terminal appended after it)
+    expect(ORDINARY_WEIGHTS.bunker).toBe(0.05);
+    expect(ordinaryCounts().bunker).toBe(2);
     expect(PRE_BUNKER_WEIGHTS).toEqual({subway: 0.65, office: 0.1, mall: 0.1, skyways: 0.1, market: 0.05});
-    const now = ordinaryCounts(), before = ordinaryCounts(PRE_BUNKER_WEIGHTS);
+    const now = ordinaryCounts(PRE_TERMINAL_WEIGHTS), before = ordinaryCounts(PRE_BUNKER_WEIGHTS);
     expect(now).toEqual({subway: 23, office: 4, mall: 4, skyways: 4, market: 2, bunker: 2});
     expect(before).toEqual({subway: 25, office: 4, mall: 4, skyways: 4, market: 2});
     expect([now.office, now.mall, now.skyways, now.market]).toEqual([before.office, before.mall, before.skyways, before.market]);
@@ -33,11 +40,14 @@ describe('the Bunker in the campaign network', () => {
     expect(Object.values(now).reduce((a, b) => a + b, 0)).toBe(NETWORK_SIZE.ordinary);
   });
 
-  it('new networks: 2 Bunker nodes (never the start), their map kind, the common fuel plan; 23 / 4 / 4 / 4 / 2 / 2 + 1 Reactor', () => {
+  it('new networks: 2 Bunker nodes (never the start), their map kind, the common fuel plan; 23 / 4 / 4 / 4 / 2 / 2 + 1 Reactor (19 / … / 2 / 4 since the terminal)', () => {
     for (const s of SEEDS) {
       const net = generateNetwork(s);
       expect([s, validateNetwork(net)]).toEqual([s, []]);
-      expect(count(net)).toEqual({subway: 23, office: 4, mall: 4, skyways: 4, market: 2, bunker: 2, reactor: 1});
+      expect(count(net)).toEqual({subway: 19, office: 4, mall: 4, skyways: 4, market: 2, bunker: 2, terminal: 4, reactor: 1});
+      const drawn = generateNetwork(s, {weights: PRE_TERMINAL_WEIGHTS}); // (what the Bunker's build drew)
+      expect([s, validateNetwork(drawn)]).toEqual([s, []]);
+      expect(count(drawn)).toEqual({subway: 23, office: 4, mall: 4, skyways: 4, market: 2, bunker: 2, reactor: 1});
       expect(net.nodes.length).toBe(NETWORK_SIZE.ordinary + NETWORK_SIZE.reactor);
       expect(net.nodes.find(n => n.id === net.start)!.archetype).toBe('subway');
       for (const b of net.nodes.filter(n => n.archetype === 'bunker')) {
@@ -51,7 +61,8 @@ describe('the Bunker in the campaign network', () => {
 
   it('appended last: for a network seed every Office / Mall / Skyways / Market node of the pre-Bunker draw keeps its station, two Subway nodes became Bunkers', () => {
     for (const s of SEEDS.slice(0, 12)) {
-      const now = generateNetwork(s), old = generateNetwork(s, {weights: PRE_BUNKER_WEIGHTS});
+      // (the Bunker's draw = PRE_TERMINAL_WEIGHTS; the terminal's own appended-last check: tests/terminal-campaign.test.ts)
+      const now = generateNetwork(s, {weights: PRE_TERMINAL_WEIGHTS}), old = generateNetwork(s, {weights: PRE_BUNKER_WEIGHTS});
       const arch = (n: typeof now, id: string) => n.nodes.find(x => x.id === id)?.archetype;
       // the graph (ids, positions, lines) is the same board; the archetypes differ only where a Subway became a Bunker
       expect(now.nodes.map(n => n.id)).toEqual(old.nodes.map(n => n.id));
