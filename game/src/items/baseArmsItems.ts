@@ -37,7 +37,7 @@ export const BASE_ARMS_ITEMS: Readonly<Record<string, ItemDef>> = {
   [BASE_HANDCANNON_ID]: G(BASE_HANDCANNON_ID, 'Magistrate — "Final ruling"', 'Magistrate',
     'Heavy .50 Action Express hand cannon with a 7-round magazine. Every round hits harder than any other single shot and drives through body armour — and it kicks like a mule. Loads only .50 AE rounds.'),
   [BASE_AMMO_50_ID]: {id: BASE_AMMO_50_ID, name: '.50 AE rounds (.50 Action Express)', short: '.50 AE', kind: 'ammo', stackMax: AMMO_50AE_STACK, icon: 'ammo50ae', caliber: '.50AE',
-    description: `Heavy .50 Action Express pistol cartridges in a military-marked box. They load the Magistrate hand cannon only. ${ISSUE}`},
+    description: `Heavy .50 Action Express pistol cartridges in a small stencilled ammo can. They load the Magistrate hand cannon only. ${ISSUE}`},
 };
 
 /**
@@ -48,18 +48,18 @@ export const BASE_FIND_AMMO: Readonly<Record<BaseWeaponId, readonly [itemId: str
   [BASE_LMG_ID]: ['ammo_556', 100], [BASE_SHOTGUN_ID]: ['ammo_12ga', 10], [BASE_HANDCANNON_ID]: [BASE_AMMO_50_ID, 14],
 };
 
-/** Impact class of each as a loose item (damage/materials.ts ITEM_CLASS): steel guns; the .50 box is the 9mm carton's card. */
+/** Impact class of each as a loose item (damage/materials.ts ITEM_CLASS): steel guns; the .50 rounds come in a small steel can (the 5.56 can's). */
 export const BASE_ARMS_CLASS: Readonly<Record<string, DamageClass>> = {
-  [BASE_LMG_ID]: 'steel', [BASE_SHOTGUN_ID]: 'steel', [BASE_HANDCANNON_ID]: 'steel', [BASE_AMMO_50_ID]: 'cardboard',
+  [BASE_LMG_ID]: 'steel', [BASE_SHOTGUN_ID]: 'steel', [BASE_HANDCANNON_ID]: 'steel', [BASE_AMMO_50_ID]: 'sheetMetal',
 };
 
 /**
  * Rigid body of each as a loose item (damage/materials.ts ITEM_PHYSICS): real masses (kg) on a box collider like every gun — a loaded
- * belt-fed LMG ~8.2 (the heaviest loose weapon), a sawed-off semi-auto ~2.9, a .50 hand cannon ~2.0; a full .50 AE box ~0.45.
+ * belt-fed LMG ~8.2 (the heaviest loose weapon), a sawed-off semi-auto ~2.9, a .50 hand cannon ~2.0; a small steel can of .50 AE ~0.75.
  */
 export const BASE_ARMS_PHYSICS: Readonly<Record<string, ItemPhysics>> = {
   [BASE_LMG_ID]: {mass: 8.2, shape: 'box', mat: 'heavy'}, [BASE_SHOTGUN_ID]: {mass: 2.9, shape: 'box', mat: 'heavy'},
-  [BASE_HANDCANNON_ID]: {mass: 2.0, shape: 'box', mat: 'heavy'}, [BASE_AMMO_50_ID]: {mass: 0.45, shape: 'box', mat: 'soft'},
+  [BASE_HANDCANNON_ID]: {mass: 2.0, shape: 'box', mat: 'heavy'}, [BASE_AMMO_50_ID]: {mass: 0.75, shape: 'box', mat: 'metal'},
 };
 
 /** Design sizes (m) lying on its side (length x height x width) until the cooked model's bounds exist. */
@@ -78,11 +78,12 @@ function lyingDims(id: BaseWeaponId): ItemDims {
 }
 
 /**
- * Resting sizes (m): each gun lying on its side = its cooked model's bounds (else the design size above); the .50 AE box = the 9mm carton's
- * measured runtime size (items.ts ITEM_DIMS.ammo_9mm: its model is that carton, a distinct tint and label — world/pickups.ts), standing
- * upright ('flat': never laid down), < 0.176 m tall like every ammo box.
+ * Resting sizes (m): each gun lying on its side = its cooked model's bounds (else the design size above); the .50 AE can = 0.8 of the 5.56
+ * can's measured runtime size (items.ts ITEM_DIMS.ammo_556 0.1645 x 0.175 x 0.0762: its model is that can fitted smaller, a distinct tint
+ * and label — world/baseAmmoModel.ts; ammo dims read w = X, h = Y, d = Z), standing upright ('flat': never laid down), < 0.176 m tall like
+ * every ammo box.
  */
 export const BASE_ARMS_DIMS: Readonly<Record<string, ItemDims>> = {
   ...Object.fromEntries(BASE_WEAPON_IDS.map(id => [id, lyingDims(id)])),
-  [BASE_AMMO_50_ID]: {w: 0.1126, d: 0.13, h: 0.1326, shape: 'flat'},
+  [BASE_AMMO_50_ID]: {w: 0.1316, d: 0.061, h: 0.14, shape: 'flat'},
 };
