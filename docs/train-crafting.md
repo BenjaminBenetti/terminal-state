@@ -310,6 +310,26 @@ Meshy T2.5 derivatives of Codex design images, `world/grenadeModels.ts`).
   moving) and `install(id)`. The craft takes the 10 scrap metal first and then calls `install`; if that returns false the craft
   refunds the scrap.
 
+## Ammo crate (found at a Military Base)
+
+- **What it is.** An olive steel ammunition crate strapped to the fuel dolly's hand truck: an ordinary dolly unit (`'ammo-crate'`
+  in `craft/equipment.ts EQUIPMENT`, 85 kg). It has no recipe and no plug. It is found only, as a version-3 Surface district's
+  Military Base crates (`SurfaceInfo.base.crates`: two at the armory, one at the motor pool).
+- **Moving it.** It moves like a device: hold **E** to grab it, walk to drag, **R** turns it, **E** lets go. Walking into it
+  pushes it, and it stops bullets. It can be secured on a truck's bed point and taken off again, ride the cargo lift, and pass
+  the connector tubes like any other dolly unit. Wheeled into the parked car, it is the train's.
+- **What it holds.** Twelve slots of ammunition only. Every `kind: 'ammo'` item is accepted by category, including later calibers
+  (`slotKind: 'ammo'`). Tap **E** to open its store view ("Ammo crate · Ammunition only · finite, never restocked"). Ammunition
+  can be taken out and put back in. Anything else is refused with "Only ammunition goes in the ammo crate." The bench never draws
+  from it, and nothing uses its rounds up.
+- **Finite.** Its rounds are rolled once, on the district's first build, from a named table (`items/lootTables.ts
+  AMMO_CRATE_LOOT`, see `docs/loot-tables.md` "Military Base ammo crates"). Nothing refills it: not a revisit, not an emptied
+  crate, not a save, Continue or Retry.
+- **Look.** It is built in code from boxes (`world/ammoCrateLook.ts`): a body with ribs, corner brackets, a hinged lid
+  (`ammo-crate-lid`, opens 78°), two straps and latches. It uses the existing tiling `paintedPanel`, `paintedSteel` and `plastic`
+  sets, tinted (olive 0x666b4c, steel 0x8a8f94, strap 0x1d1e1b). No new image or model. The lid opens with the store view, like
+  the chest's.
+
 ## Travel and saves
 
 Equipment follows the game's common cargo rule: what stands wholly inside the parked car belongs to the train; everything else
@@ -321,6 +341,7 @@ belongs to the station it was left in. One mechanism covers every kind; the code
 | Unit number, kind, position | train record (`equipment`) or the station's lane (`train-equipment.here`) | rides in the car to the next station | restored exactly |
 | Chest contents | with the unit (ordinary item stacks) | ride along | restored exactly, never refilled |
 | Sentry rounds | with the unit (ordinary 5.56 stacks in its four slots) | ride along | restored exactly |
+| Ammo crate rounds | with the unit (ordinary ammunition stacks in its twelve slots); seeded once behind the district's `surface.cargo` marker | ride along (truck bed, lift, connector, car) | restored exactly, never refilled; Retry to before the district's first build seeds the same crate again (same uid, same rounds) |
 | Which socket a device is on | with the unit (train only) | kept; working again on arrival | restored when still in reach |
 | Scanner snapshot, turret pose | not saved | cleared at each station | cleared |
 | Scanner mode | with the unit (`display`, only when not All) | rides along | restored exactly; an older record loads on All |
@@ -348,6 +369,9 @@ belongs to the station it was left in. One mechanism covers every kind; the code
   `game/public/assets/derivatives/train-equipment.json`.
 - The chest reuses the Lockbox model at 0.8 scale. The devices reuse the fuel dolly's hand truck. Sockets, lamps and cables are
   plain geometry with plain materials; the cable reuses the fuel hose.
+- The ammo crate reuses the hand truck too. Its crate is box geometry in the existing `paintedPanel`, `paintedSteel` and
+  `plastic` sets (`world/ammoCrateLook.ts`). No new model, image or texture. `tests/ammo-crate-look.test.ts` checks that it
+  clears the truck's wheels and uprights, shut and open.
 - The turret may only fire over the real roof. `tools/asset-pipeline/train/measure-train-roof.mjs` measures the cooked car shell
   and writes `game/src/assets/trainRoof.generated.ts`. Re-run it if the shell model changes (`--check` compares).
 - Sounds are existing cues. No new audio.
@@ -355,7 +379,7 @@ belongs to the station it was left in. One mechanism covers every kind; the code
 
 ## Known limits of this pass
 
-- Devices are crafted only. None spawns as loot.
+- Devices are crafted only. None spawns as loot. (The armour kit and the ammo crate are found, never crafted.)
 - Enemies walk through equipment standing on the floor, as they do through fuel carts.
 - A train door closes through a unit left in the doorway (the departure itself is refused).
 - A carried chest can poke into a wall you stand against.
@@ -372,7 +396,8 @@ belongs to the station it was left in. One mechanism covers every kind; the code
 | Atomic craft | `craft/crafting.ts` |
 | Bench and recipe list | `world/craftBench.ts`, `ui/craftView.ts`, `world/craftPreview.ts` |
 | Units, plugs, cargo, saves | `world/trainEquipment.ts`, `world/trainEquipmentModel.ts` |
-| Store view of a chest or a sentry | `world/equipmentChestStore.ts`, `ui/lockboxView.ts` |
+| Store view of a chest, a sentry or an ammo crate | `world/equipmentChestStore.ts`, `ui/lockboxView.ts` |
+| Ammo crate (look, tables, seeding) | `world/ammoCrateLook.ts`, `items/lootTables.ts AMMO_CRATE_LOOT`, `world/surface/cargoSeed.ts seedBaseCrates`, `world/surface/cargo.ts` |
 | Sentry | `craft/sentry.ts`, `world/sentryTurret.ts`, `world/sentryTurretView.ts` |
 | Scanner | `craft/scanner.ts`, `world/itemScanner.ts`, `ui/scannerView.ts` |
 | Train armour (record, kit, colliders, contact damage) | `run/trainUpgrades.ts`, `world/trainArmor.ts`, `world/trainArmorLayout.ts`, `assets/trainArmor.generated.ts`, `assets/trainArmorKit.generated.ts` |

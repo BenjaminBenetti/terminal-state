@@ -865,6 +865,32 @@ they sit outside the two audits; their classification is recorded here.
     stack from the nose plate (0.07 m) to 0.92 m, at the zombie's hip. It stands grounded on the truck's two wheels (2 contacts, span
     0.49 m), as the devices do. The drag footprint is the dolly's (radius 0.36 m, height 1.25 m).
   - Tests: `tests/surface-cargo-kit.test.ts`; the recoverables and the truck: `tests/surface-cargo-{seed,mount,crossing,save}.test.ts`.
+- **Wheeled ammo crate** (task studio-surface-military-base-20261128-204709-01, lane CRATE; found at a version-3 district's Military
+  Base, never crafted; `craft/equipment.ts` kind `ammo-crate`; look `world/ammoCrateLook.ts`; `docs/train-crafting.md` "Ammo crate"):
+  an olive steel ammunition crate strapped to the fuel dolly's hand truck. The crate is box geometry in the existing tiling
+  `paintedPanel` / `paintedSteel` / `plastic` sets, tinted (the processing exemption: no new model, image or texture).
+  - Storage opens (rule 1): a tap of [E] swings its hinged lid up 78° (`ammo-crate-lid`) and opens the shared store view over its
+    12 slots ("Ammo crate · Ammunition only · finite, never restocked"). Its slots take ammunition only, any caliber, by category
+    (`slotKind: 'ammo'`). Anything else is refused with the reason.
+  - Contents: ammunition "by deliberate rule". The named tables `AMMO_CRATE_LOOT` are `base-armory-crate` (4–6 boxes) and
+    `base-motorpool-crate` (3–5 boxes), with box sizes from `AMMO_CRATE_BOX` (`items/lootTables.ts`, `docs/loot-tables.md`). They
+    are rolled once on the district's first build on each crate's own stream, behind the district's seeded marker
+    (`world/surface/cargoSeed.ts seedBaseCrates`). Finite, remembered with the unit, never refilled. The bench never draws from it.
+  - Physics (rule 2): movable, exactly like the devices. Hold [E] to grab and drag it ([R] turns it), walk into it to push it, and a
+    bullet stops on it with a shove by its 85 kg. It rides lifts, can be secured on the truck's bed points, and crosses with the
+    player while grabbed. One sleeping kinematic body on the fuel cart's controller. The drag footprint is the dolly's (radius
+    0.36 m, height 1.25 m); every crate box corner lies inside that radius.
+  - No baked clutter (rule 4): the ribs, corner brackets, hinge knuckles, straps and latches are the crate's permanent parts. The
+    rounds are stacks in its slots, never meshes.
+  - Scale (rule 5): `CRATE_PICTURES=<dir> vitest run tests/ammo-crate-look.preview.test.ts` renders it through
+    `scale-check.mjs renderSheet` at its runtime transform on the truck, viewed beside zombie lastshift (1.78 m, runtime scale 1).
+    W × H × D overall is 0.568 × 1.20 × 0.573 m; the truck's handle is the 1.20 m. The crate (with brackets and straps) is
+    0.568 × 0.494 × 0.428 m, and its sheet-steel body 0.50 × 0.46 × 0.32 m. It sits on the nose plate (0.073 m), its lid top at
+    0.567 m (knee to thigh on the zombie), 0.857 m with the lid open. It stands grounded on the truck's two wheels (2 contacts at
+    x ±0.213 m, span 0.486 m). `tests/ammo-crate-look.test.ts` checks that it clears the truck's wheels and uprights, shut, half
+    open and open.
+  - Tests: `tests/ammo-crate-look.test.ts`, `tests/ammo-crate-seed.test.ts`, `tests/ammo-crate-truck.test.ts`,
+    `tests/ammo-crate-journey-{subway,office,mall}.test.ts`.
 - **Limits:** at most 24 crafted units in the car and 48 left in one station (`craft/equipment.ts EQUIPMENT_LIMITS`); a craft or a
   departure beyond them is refused. Enemies walk through units on the floor, as they do through fuel carts.
 - **Tests:** `tests/train-equipment-*.test.ts`, `tests/equipment-chest-store.test.ts`, `tests/sentry-ammo.test.ts`,

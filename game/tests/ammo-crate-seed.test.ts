@@ -39,7 +39,11 @@ import {ammoCrateSlots, baseCrateRecord, baseCrateSalt, depotPick, seedBaseCrate
 import {SURFACE_CARGO_LANE, surfaceCargoOf} from '../src/world/surface/cargoStore';
 import {installEquipmentChestStore, storeViewOptions} from '../src/world/equipmentChestStore';
 import {DISTRICT, STATION, cross, districtRoom, fakeSurface, recordUids} from './helpers/surfaceCargoHost';
-import {stand} from './helpers/trainEquipmentHost';
+import {holdE, lookAtUnit, stand} from './helpers/trainEquipmentHost';
+import {frame, run, teardown} from './helpers/fuelCartsHost';
+import {CART_LOOK} from '../src/world/fuelCartModel';
+import {surfaceCrossers} from '../src/world/surface/crossing';
+import {EQUIPMENT_TEXT} from '../src/world/trainEquipment';
 import {Harness, LEVELS_STUB, SEEDS, fixtureCampaign, sid} from './helpers/saveFixture';
 
 installCanvasShim(false);
@@ -314,6 +318,58 @@ describe('the crates through the build order (the flat room as the district)', (
     const lane = stationEquipmentOf(h.run.laneStore(STATION_EQUIPMENT_LANE, DISTRICT));
     expect(total(lane.find(u => u.uid === 'eq-1')!.slots)).toBe(all - was.count);
     expect(surfaceCargoOf(h.run.laneStore(SURFACE_CARGO_LANE, DISTRICT))).toMatchObject({v: 2, seeded: 1, depot: []});
+  });
+});
+
+describe('a grabbed crate at the crossing (the cargo participant)', () => {
+  /** The motor-pool crate (eq-3: room behind its handle in the flat room). */
+  const MP = 'eq-3';
+  function grabbed() {
+    const w = districtRoom({crates: CRATES, seed: 77});
+    const crate = w.eq.unit(MP)!, b = crate.body;
+    stand(w.h, b.x - Math.sin(b.yaw) * 1.2, b.z - Math.cos(b.yaw) * 1.2, b.yaw + Math.PI, 0);
+    frame(w.h);
+    lookAtUnit(w.h, crate, 0, CART_LOOK.handle.y, CART_LOOK.handle.z);
+    frame(w.h);
+    holdE(w.h);
+    expect(w.eq.grab?.unit).toBe(crate);
+    run(w.h, 0.2);
+    return {...w, crate, crosser: surfaceCrossers(w.h).find(c => c.name === 'cargo')!, rounds: contents(liveSlots(w.eq, MP))};
+  }
+
+  it('refused at a full destination (the reason); departed then aborted after the world went: in the district\'s lane exactly, its rounds kept', () => {
+    const w = grabbed(), {eq, h, crosser} = w;
+    const full = Array.from({length: EQUIPMENT_LIMITS.station}, (_, i) => ({uid: `eq-${100 + i}`, kind: 'radar' as const, x: 2, y: 0, z: 2, yaw: 0, level: 0}));
+    h.run.setLaneStore(STATION_EQUIPMENT_LANE, {v: 1, here: full}, STATION);
+    expect(crosser.refuse!(DISTRICT, STATION)).toBe(EQUIPMENT_TEXT.crossFull(DEF.the, EQUIPMENT_LIMITS.station, EQUIPMENT_LIMITS.station));
+    expect([eq.grab?.unit.uid, eq.inTransit]).toEqual([MP, null]); // (refused: nothing departed, still grabbed)
+    h.run.setLaneStore(STATION_EQUIPMENT_LANE, undefined, STATION);
+    crosser.depart(DISTRICT, STATION);
+    const rec = eq.inTransit!;
+    expect([rec.uid, contents(rec.slots)]).toEqual([MP, w.rounds]);
+    teardown(h);
+    crosser.abort!(DISTRICT);
+    expect(eq.inTransit).toBeNull();
+    expect(stationEquipmentOf(h.run.laneStore(STATION_EQUIPMENT_LANE, DISTRICT)).find(r => r.uid === MP)).toEqual(rec);
+    expect(recordUids(w)).toEqual(['eq-1', 'eq-2', 'eq-3']);
+    w.enter(DISTRICT, true);
+    frame(h);
+    expect([eq.unit(MP)!.mode, contents(liveSlots(eq, MP))]).toEqual(['world', w.rounds]);
+    expect(w.cargo.counts.seededCrates).toBe(3); // (the entry after the abort: never seeded again)
+  });
+
+  it('departed and arrived in the station: in front of the arrival pose, grabbed, the same uid and rounds; listed there at once', () => {
+    const w = grabbed(), {eq, h, crosser} = w;
+    crosser.depart(DISTRICT, STATION);
+    expect(eq.aboard().map(r => r.uid)).toEqual([MP]); // (the train's while between the worlds)
+    teardown(h);
+    w.enter(STATION, false);
+    stand(h, 2, 4.5, Math.PI, 0);
+    crosser.arrive(STATION);
+    const u = eq.unit(MP)!;
+    expect([u.mode, eq.grab?.unit === u, eq.inTransit, contents(liveSlots(eq, MP))]).toEqual(['world', true, null, w.rounds]);
+    expect(stationEquipmentOf(h.run.laneStore(STATION_EQUIPMENT_LANE, STATION)).map(r => r.uid)).toEqual([MP]);
+    expect(recordUids(w)).toEqual(['eq-1', 'eq-2', 'eq-3']);
   });
 });
 

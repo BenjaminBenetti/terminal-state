@@ -533,6 +533,30 @@ A new caliber needs:
 
 Generic rows pick it up automatically. Weapon finds keep their matching box (`WEAPON_FIND_AMMO`, an explicit exception).
 
+### Military Base ammo crates (Surface district version 3)
+
+A version-3 Surface district's Military Base lists its wheeled ammo crates (`SurfaceInfo.base.crates`: a pose and a table name).
+Each one becomes an ordinary `'ammo-crate'` train unit when the district is first built (`world/surface/cargoSeed.ts`
+`seedBaseCrates`, called from `SurfaceCargo.seed`). Its contents are rolled once from a named table:
+
+| Table (`AMMO_CRATE_LOOT`) | Rows (weight) | Lots | empty / exact / salvage |
+|---|---|---|---|
+| `base-armory-crate` (`BASE_ARMORY_CRATE`) | `ammo_556` 3, `ammo_12ga` 2, `ammo_9mm` 1.5, `ammo_50ae` 1.5 | 4–6 | 0 / yes / no |
+| `base-motorpool-crate` (`BASE_MOTORPOOL_CRATE`) | `ammo_556` 3, `ammo_12ga` 1.5, `ammo_9mm` 1, `ammo_50ae` 0.5 | 3–5 | 0 / yes / no |
+
+- **One lot is one box.** `AMMO_CRATE_BOX` sets the rounds: 5.56 20–30, 12-gauge 8–12, 9mm 15–24, .50 6–10. An item without
+  an entry uses `AMMO_CRATE_BOX_FALLBACK` (6–12). Boxes of one item merge into a stack up to its `stackMax`, then a new stack.
+  The worst case fits the crate's 12 slots.
+- **Own stream.** Each crate rolls on `hashString('surface-base-crate:<index>:<table>', districtSeed)`. No other stream moves,
+  and the same district always rolls the same crates. Each lot always draws its item and then its count, even for an item this
+  build does not define (`ammo_50ae` before the base guns exist). That item is then skipped, so the other lots never shift.
+- **Ammunition only.** A non-ammo row would be skipped. The crate's slots also accept only `kind: 'ammo'` items
+  (`craft/equipment.ts` `slotKind: 'ammo'`). The bench never draws from them and no consumer uses them up.
+- **Finite.** The rounds are seeded once, behind the same `surface.cargo` marker as the depot. Rounds taken out are gone. A
+  revisit, an emptied crate, a crate taken away, a reload or Continue never reseed or refill it. Retry goes back to the arrival
+  snapshot. If the district was not seeded then, its first build happens again with the same uids and rounds.
+- Districts of versions 1 and 2 have no base and seed exactly as before.
+
 ## Crafting materials
 
 <!-- Task office-props-physics-scale-20261030 (lane RACK) -->
