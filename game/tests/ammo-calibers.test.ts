@@ -14,7 +14,7 @@ import {describe, expect, it} from 'vitest';
 import {coreView} from '../src/gen/trackExt/index'; // Track 2 (lane CONTENT): the core level's ammo
 import {NodeIO} from '@gltf-transform/core';
 import {
-  AMMO_ITEM_IDS, CALIBER_IDS, LEGACY_AMMO_IDS, ammoItemFor, ammoText, caliberOfItem, canonicalItemId, genericAmmo,
+  AMMO_ITEM_IDS, BASE_AMMO_ITEM_IDS, CALIBER_IDS, LEGACY_AMMO_IDS, ammoItemFor, ammoText, caliberOfItem, canonicalItemId, genericAmmo,
 } from '../src/items/calibers';
 import {ITEMS, ITEM_DIMS, itemDef} from '../src/items/items';
 import {BACKPACK_SLOTS} from '../src/items/gear';
@@ -61,8 +61,11 @@ describe('calibers: an ammo item IS a caliber, weapons declare the caliber they 
       expect(d).toMatchObject({kind: 'ammo', caliber: c});
       expect(caliberOfItem(d.id)).toBe(c);
     }
-    // every ammo item is a caliber item; the old gun-specific ids are gone from the catalogue (they only migrate)
-    expect(Object.values(ITEMS).filter(d => d.kind === 'ammo').map(d => d.id).sort()).toEqual([...AMMO_ITEM_IDS].sort());
+    // every ammo item is a caliber item; the old gun-specific ids are gone from the catalogue (they only migrate). Task
+    // studio-surface-military-base-20261128-204709-01 (lane ARMS): plus the Military Base's base-only .50 AE (a caliber item too, never generic:
+    // CALIBER_IDS / AMMO_ITEM_IDS stay the three — base-arms.test.ts)
+    expect(Object.values(ITEMS).filter(d => d.kind === 'ammo').map(d => d.id).sort()).toEqual([...AMMO_ITEM_IDS, ...BASE_AMMO_ITEM_IDS].sort());
+    for (const d of Object.values(ITEMS)) if (d.kind === 'ammo') expect(caliberOfItem(d.id), d.id).toBe(d.caliber);
     for (const id of LEGACY) expect(ITEMS[id], id).toBeUndefined();
     // stack limits unchanged by the mapping (120 / 120 / 32)
     expect([ITEMS.ammo_9mm.stackMax, ITEMS.ammo_556.stackMax, ITEMS.ammo_12ga.stackMax]).toEqual([120, 120, 32]);
@@ -177,7 +180,7 @@ describe('labels: caliber everywhere the player reads ammo', () => {
     for (const c of CALIBER_IDS) {
       const svg = ICONS[itemDef(ammoItemFor(c)).icon];
       expect(svg).toContain('<svg');
-      expect(svg).toContain({'9x19mm': '9mm', '5.56x45mm': '5.56', '12ga': '12ga'}[c]);
+      expect(svg).toContain(({'9x19mm': '9mm', '5.56x45mm': '5.56', '12ga': '12ga'} as Record<string, string>)[c]);
     }
     for (const id of AMMO_ITEM_IDS) expect(ITEMS[id].description).toMatch(/Loads any/);
   });
