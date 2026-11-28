@@ -23,7 +23,7 @@ unchanged; a tuning change will move it.
 | Stack sizes | `BOX_COUNT`, `BIG_BOX_HOLDERS`, `HANDFUL`, `HANDFUL_FALLBACK` |
 | Loose floor finds | `FLOOR_ECONOMY`, `SUBWAY_FLOOR`, `OFFICE_FLOOR` (with `OFFICE_FLOOR_TILT`), `PUBLIC_FLOOR_WEIGHTS` (where finds land) |
 | Rare gear | `GEAR_LOOT` (mean / cap / weights) |
-| Curated rewards (the Office roof cache) | `REWARD_TABLES`, `ROOF_CACHE`, `ROOF_CACHE_KEY`, `rewardTable()`; `LootTables.rewards` |
+| Curated rewards (the Office roof cache, the Grand Terminal's locker cache) | `REWARD_TABLES`, `ROOF_CACHE`, `ROOF_CACHE_KEY`, `TERMINAL_LOCKER_CACHE`, `TERMINAL_LOCKER_CACHE_KEY`, `rewardTable()`; `LootTables.rewards` |
 | Curated find rewards (the Office roof find: a gun + its own ammo, or gear) | `REWARD_FINDS`, `ROOF_FIND`, `ROOF_FIND_KEY`, `rewardFind()`; `LootTables.rewardFinds` |
 | Service annexes (Track 2): stash, picked-over storage, per-annex floor program | `ANNEX_STASH_KEY` / `ANNEX_STASH` (`ANNEX_STASH_ROWS`), `ANNEX_PICKED_KEY` / `ANNEX_PICKED` (`ANNEX_PICKED_ROWS`), `ANNEX_FLOOR` (`LootTables.floor.annex`) |
 | Service annexes: survivor caches deeper in (round 2) | `ANNEX_CACHE_KEY`; per container `ANNEX_CACHE_PANTRY` / `ANNEX_CACHE_KIT` / `ANNEX_CACHE_CRATE` (`ANNEX_CACHE_*_ROWS`); `LootSpec.salvage: false` |
@@ -399,6 +399,27 @@ User feedback (2026-10-30): "I got just a med kit in this run ... It should have
 - **Tuning.** Item weight overrides reach its rows. To drop it, replace `tables.rewardFinds` with `{}`. It appears in the
   loot reference as `reward-find:roof-find`.
 - **Tests.** `tests/office-roof-reward.test.ts` (roof find blocks) and `tests/loot-reference.test.ts`.
+
+### Grand Terminal locker cache
+
+<!-- Task studio-station-city-level-20261128-205735-01 (lane FEAT). -->
+
+One door of the Grand Terminal's Coin Lockers holds the unclaimed-luggage cache.
+
+- **Where it is.** `world/terminal/terminalPlaces.ts` `cacheLocker` picks one door of the Coin Lockers' staff-locker banks by the
+  layout seed. Every door carries a number plate; the clerk's log in the Lost & Found names the cache's number and code, and a luggage
+  tag on the floor names the number.
+- **How it is keyed.** Its table is `TERMINAL_LOCKER_CACHE` in `REWARD_TABLES` (key `TERMINAL_LOCKER_CACHE_KEY`,
+  `'terminal-locker-cache'`), holder `staffLockers`. `rollLockerCache` in `world/terminal/terminalFeatures.ts` (the section's
+  `holders` hook, before the shelf filler and the section memory) replaces that ONE compartment's lots with the reward, rolled with
+  `rollHolderLots` on its own stream (index 90000 + the holder index) and re-numbered from lot id offset 800. The bank's other two
+  doors and every other locker keep their ordinary roll.
+- **Value.** Three picks, every one guaranteed: a first-aid kit (2 in 3) or a trauma kit, one box of generic ammo, and a flare, a
+  battery or a leg splint. All of it packs into one locker compartment.
+- **The exception.** Like the roof cache: no scarcity cut, no re-theming, no limb conversion; every rolled lot is placed.
+- **Finite and remembered.** The same lots every build of the station (seeded once); run memory keeps what was taken. The locker
+  stays locked until the log has been read (the lane record `terminal.feat`), then opens like any locker.
+- **Tests.** `tests/terminal-feat-places.test.ts` (fit, seeding) and `tests/terminal-feat-runtime.test.ts` (lock, contents, record).
 
 ## Service annexes (Track 2)
 
