@@ -26,7 +26,7 @@ import type {Level, LevelLink} from '../levels';
 import {deriveRails, registerApertures} from '../levelGen';
 import type {StairFlight} from '../traversal';
 import type {SectionGenContext} from '../../levels/types';
-import {districtVersionOf, surfaceFeatures, surfaceSeed, type SurfaceHost} from './surfaceRun';
+import {generatorDistrictVersion, surfaceFeatures, surfaceSeed, type SurfaceHost} from './surfaceRun';
 import type {SRect, SurfaceBlock, SurfaceBuilding, SurfaceInfo, SurfaceRecoverable} from './surfaceTypes';
 import type {InteriorPlanner} from './rooms/api';
 import {planInterior} from './rooms/index';
@@ -156,7 +156,9 @@ export function generateSurfaceDistrict(host: SurfaceHost, ctx: SectionGenContex
   const rng = new Rng(seed);
   // (task studio-surface-run-field-followup-20261116-211729-01) the district's version = its host's record (1 when absent): every v2 stage
   // is gated on surfaceFeatures(version) and a v1 district stays byte-identical (tests/surface-v1-compat.test.ts)
-  const version = districtVersionOf(ctx.surfaceVersion);
+  // (task studio-surface-military-base-20261128-204709-01) + the DISTRICT version: SectionGenContext.districtVersion when the game passes it
+  // (its own record / the realization rule), else exactly the host-derived rule above (every direct call and pinned fixture unchanged)
+  const version = generatorDistrictVersion(ctx);
 
   // --- 1-2. frame and block plans ---------------------------------------------------------------------------------------------
   // (task studio-surface-run-field-followup-20261116-211729-01, lane FOG) v2: the fog-pressure boundary instead of the cordon wall — the
