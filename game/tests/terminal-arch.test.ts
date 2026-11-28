@@ -204,7 +204,10 @@ describe('terminal arch (seed 1, built once)', () => {
 
   it('uses a bounded, shared material set and keeps glass at constant opacity', () => {
     const set = new Set<THREE.Material>();
-    for (const m of meshes(w, /^terminal-/)) set.add(m.material as THREE.Material);
+    // (the architecture's own meshes: lane FEAT's prop overlays and mechanisms, also named terminal-*, have their own bound in
+    // terminal-feat-props.test.ts; task studio-station-city-level-meshy-continuation-20261128-232504-01, lane integration)
+    const FEAT = /^terminal-(feat|crestdoor|valve|log|tag|locker|bell|read|waterclock|tm[A-Z])/;
+    for (const m of meshes(w, /^terminal-/)) if (!FEAT.test(m.name)) set.add(m.material as THREE.Material);
     expect(set.size).toBeLessThanOrEqual(14);
     for (const m of set) {
       if (!m.transparent) continue;

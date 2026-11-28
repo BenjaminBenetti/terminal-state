@@ -186,8 +186,8 @@ export const LEVEL_ADAPTER: Readonly<Record<LevelId, {
   bunker: {floor: 'mall', weapons: 'station', pistolBoxes: false, rewards: [], rewardFinds: [], storeys: false, floorMoved: false, annex: false},
   // Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — the Bunker's paths: the per-storey mall floor
   // program (gen/mall/supplies.ts placeMallSupplies over every storey) and the station weapon finds (gen/weaponFinds.ts); no annex
-  // (trackExtensions 'none'), no rewards
-  terminal: {floor: 'mall', weapons: 'station', pistolBoxes: false, rewards: [], rewardFinds: [], storeys: false, floorMoved: false, annex: false},
+  // (trackExtensions 'none'); its one curated reward is the Coin Lockers' cache (world/terminal/terminalFeatures.ts, lane FEAT)
+  terminal: {floor: 'mall', weapons: 'station', pistolBoxes: false, rewards: [LT.TERMINAL_LOCKER_CACHE_KEY], rewardFinds: [], storeys: false, floorMoved: false, annex: false},
 };
 
 /**
