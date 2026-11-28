@@ -930,3 +930,40 @@ PropDef box, which is each model's own real size, so the scale is 1). Nothing lo
   - the maintenance storey's water plant: in the pump hall the pipe bank, two pumps, p7 water pump skids and valve manifolds; in water
     treatment, treatment tanks (`waterHeaterTank`), an air filtration unit, a pump skid and a manifold.
 - `REACTOR_X_KIT.storageCask` is not reused: a 4.6 m nuclear dry-storage cask has no plausible place in a shelter's water plant.
+
+### Grand Terminal hero props (task studio-station-city-level-20261128-205735-01)
+`gen/terminal/dress.ts` furnishes the terminal's signature spaces (the station dresser is held out of them). It reuses EXISTING
+kinds first, and those keep their own classification: `staffLockers` (the Coin Lockers, openable with their finite contents),
+`officeShelf`, `storageTote`, `cardboardBoxFlaps`, `bin`, `mallBench`, `cafeBistroTable` / `cafeChair`, `planterTree`,
+`skyDPottedPalm`, `skyDFigTree`, `skyArchBenchPlanter`, `skyDPlantBench`, `skyDWheelbarrow`, `roofHvac`, `waterTower` and
+`satelliteDish`.
+
+The NEW kinds are code-drawn box parts in the existing shape / purpose materials (`gen/terminal/kinds.ts` `TERMINAL_KIND_SPECS`,
+spread into both audits and `PROP_DAMAGE` through the destination registry, drawn by `world/skywaysDestinations.ts`). There is no
+model, and none of them reads as storage. Scale-check sheets (2026-11-28, beside `lastshift`) are in the task's QA artifacts
+(`qa-artifacts/terminal-scale/`); the records are `TERMINAL_KIND_SCALE`.
+
+| Kind | Openables audit | Physics audit | Scale check W×H×D (contact) |
+|---|---|---|---|
+| `tmMeetingClock` | `exception` (`equipment`): the movement is sealed behind its four dials | static `anchored` (~2 t column on a granite plinth) | 1.60 × 5.40 × 1.60 m; plinth grounded (4 corners); dials 0.86 m at 4.48 m |
+| `tmBellFrame` | `none` (`equipment`) | static `anchored` (timber frame on footings, ~600 kg bell) | 3.00 × 4.20 × 1.50 m; two footings; lever handle 1.08 m |
+| `tmWaterClock` | `none` (`equipment`): works plumbed behind the stone, the valve in the pump cupboard | static `built-in` (stone basin and back wall) | 3.20 × 4.60 × 1.20 m; basin grounded, against the court wall |
+| `tmStoneLantern` | `none` | static `too heavy` (~350 kg granite) | 0.80 × 1.85 × 0.80 m; grounded |
+| `tmGardenRock` | `none` | static `too heavy` (half a tonne and more) | 1.40 × 0.80 × 1.00 m (variant 0); bedded |
+| `tmBambooScreen` | `none` | static `anchored` (lashed to set posts) | 2.00 × 1.80 × 0.14 m; two posts |
+| `tmTsukubai` | `none` | static `too heavy` (~250 kg stone basin) | 0.90 × 0.50 × 0.90 m; grounded |
+| `tmRaisedBed` | `none` (an open soil bed) | static `built-in` (~800 kg of soil) | 2.40 × 0.55 × 1.00 m frame (crops to 0.7 m, tomatoes to 1.5 m); grounded |
+| `tmTrellis` | `none` | static `anchored` | 2.00 × 2.20 × 0.30 m; posts on a footing |
+| `tmWindTurbine` | `none` (`equipment`) | static `anchored` (mast bolted to a footing) | 1.00 × 5.60 × 1.00 m; rotor 1.7 m at 4.72 m (underside 3.9 m) |
+| `tmRillChannel` | `none` | static `built-in` (part of the terrace paving) | 3.00 × 0.16 × 0.60 m; flush, stepped across; gaps every few metres |
+| `tmRoofShrine` | `none`: a sealed altar box with no door or opening, and an open gate | static `built-in` | 2.40 × 3.10 × 2.40 m; base and gate posts grounded; gate opening 1.75 m |
+| `tmDepartureBoard` | `none` (`equipment`, a sealed display) | static `anchored` (~250 kg, two legs bolted) | 2.60 × 2.80 × 0.30 m; two feet |
+| `tmMessageBoard` | `none` (notes pinned flat) | static `anchored` (two set posts) | 2.20 × 2.05 × 0.55 m; two posts; board centre 1.2 m |
+| `tmPaperLantern` | `none` | static `mounted` (hung on the alley's wire) | 0.40 × 0.72 × 0.40 m; hung, underside ≥ 2.3 m |
+
+- Placement goes through the placement kit: door zones, stair approaches, run landings, aperture setbacks and connectivity are kept,
+  each storey stays fully reachable, and walking rings are kept round the islands. The lanterns are never hung within 0.9 m of a
+  fixture or 1.2 m of a hung sign.
+- No baked loose clutter: the crops and climbers are the beds' and trellis's planting, and the notes are printed on the board.
+- Tests: `tests/terminal-gen.test.ts`. It covers the classification in every table, grounded parts inside their footprints, the
+  placements per seed, the hold, and keeping off doorways and run landings.

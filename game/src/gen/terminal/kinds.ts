@@ -117,7 +117,7 @@ function waterClockParts(): DestDrawnPart[] {
     box('concrete', [3.2, 0.5, 1.2], [0, 0.25, 0]),
     box('glass', [2.96, 0.02, 0.96], [0, 0.47, 0.04]),
     box('concrete', [3.2, 4.1, 0.26], [0, 2.55, -0.47]),
-    box('concrete', [3.4, 0.16, 0.42], [0, 4.52, -0.4]),
+    box('concrete', [3.2, 0.16, 0.42], [0, 4.52, -0.39]),
   ];
   // three glass vessels stepping down to the basin (steel rims, spouts between them)
   const vessels: V3[] = [[0.95, 3.55, -0.08], [0, 2.6, -0.08], [-0.95, 1.65, -0.08]];
@@ -145,7 +145,7 @@ function stoneLanternParts(): DestDrawnPart[] {
 
 function gardenRockParts(variant: number): DestDrawnPart[] {
   const v = variant % 3;
-  if (v === 1) return [box('concrete', [0.9, 0.62, 0.7], [-0.2, 0.31, 0], undefined, 0.3), box('concrete', [0.6, 0.36, 0.5], [0.42, 0.18, 0.12], undefined, -0.5)];
+  if (v === 1) return [box('concrete', [0.9, 0.62, 0.7], [-0.2, 0.31, 0], undefined, 0.3), box('concrete', [0.6, 0.36, 0.5], [0.33, 0.18, 0.12], undefined, -0.5)];
   if (v === 2) return [box('concrete', [0.6, 0.78, 0.55], [0, 0.39, 0], 0.08, 0.6), box('concrete', [0.9, 0.26, 0.6], [0.1, 0.13, 0.12], undefined, 0.2)];
   return [box('concrete', [1.1, 0.48, 0.8], [0, 0.24, 0], undefined, 0.2), box('concrete', [0.6, 0.34, 0.5], [0.1, 0.62, -0.05], 0.12, -0.4)];
 }
@@ -159,8 +159,7 @@ function bambooScreenParts(): DestDrawnPart[] {
 
 function tsukubaiParts(): DestDrawnPart[] {
   return [box('concrete', [0.8, 0.42, 0.8], [0, 0.21, 0]), box('glass', [0.44, 0.02, 0.44], [0, 0.41, 0]), box('concrete', [0.5, 0.06, 0.5], [0, 0.45, 0]),
-    box('paintYellow', [0.06, 0.06, 0.52], [0.0, 0.66, -0.2], -0.25), box('paintYellow', [0.06, 0.4, 0.06], [0.0, 0.45, -0.47]),
-    box('concrete', [0.3, 0.12, 0.3], [0.5, 0.06, 0.3])];
+    box('paintYellow', [0.06, 0.06, 0.52], [0.0, 0.66, -0.2], -0.25), box('paintYellow', [0.06, 0.4, 0.06], [0.0, 0.45, -0.47])];
 }
 
 /** Crops by variant: 0 leafy rows, 1 staked tomatoes, 2 flowers (pollinators), 3 gone to seed. */
@@ -190,13 +189,15 @@ function trellisParts(): DestDrawnPart[] {
 }
 
 function windTurbineParts(): DestDrawnPart[] {
-  const out: DestDrawnPart[] = [box('concrete', [0.9, 0.25, 0.9], [0, 0.125, 0]), box('steelBright', [0.14, 4.7, 0.14], [0, 2.6, 0]),
-    box('steelBright', [0.3, 0.3, 0.7], [0, 5.05, -0.05]), box('steelBright', [0.04, 0.5, 0.4], [0, 5.15, -0.5])];
+  const hub = 4.72;
+  const out: DestDrawnPart[] = [box('concrete', [0.9, 0.25, 0.9], [0, 0.125, 0]), box('steelBright', [0.14, 4.4, 0.14], [0, 2.45, 0]),
+    box('steelBright', [0.3, 0.3, 0.7], [0, hub, -0.05]), box('steelBright', [0.04, 0.5, 0.36], [0, hub + 0.1, -0.44])];
+  // the rotor (high over head height: it may overhang the mast's footprint)
   for (let k = 0; k < 3; k++) {
     const a = 0.3 + k * (2 * Math.PI / 3);
-    out.push(box('paintWhite', [0.03, 1.05, 0.14], [r3(Math.sin(a) * 0.55), r3(5.05 + Math.cos(a) * 0.55), 0.34], a, Math.PI / 2));
+    out.push(box('paintWhite', [0.03, 0.8, 0.14], [r3(Math.sin(a) * 0.44), r3(hub + Math.cos(a) * 0.44), 0.34], a, Math.PI / 2));
   }
-  out.push(box('steelDark', [0.16, 0.16, 0.12], [0, 5.05, 0.34]));
+  out.push(box('steelDark', [0.16, 0.16, 0.12], [0, hub, 0.34]));
   return out;
 }
 
@@ -209,7 +210,7 @@ function roofShrineParts(): DestDrawnPart[] {
   const out: DestDrawnPart[] = [box('concrete', [2.0, 0.3, 1.5], [0, 0.15, -0.4]), box('concrete', [1.2, 0.1, 0.5], [0, 0.05, 0.75])];
   // the shrine house: a closed timber box on the base (no opening), its gabled roof as two pitched boards and a ridge
   out.push(box('wood', [1.3, 1.0, 1.0], [0, 0.8, -0.45]), box('black', [1.0, 0.7, 0.02], [0, 0.82, 0.06]),
-    box('steelDark', [1.7, 0.06, 0.9], [0, 1.52, -0.2], -0.45), box('steelDark', [1.7, 0.06, 0.9], [0, 1.52, -0.7], 0.45), box('steelDark', [1.74, 0.08, 0.1], [0, 1.73, -0.45]));
+    box('steelDark', [1.7, 0.06, 0.62], [0, 1.43, -0.2], 0.45), box('steelDark', [1.7, 0.06, 0.62], [0, 1.43, -0.7], -0.45), box('steelDark', [1.74, 0.08, 0.1], [0, 1.62, -0.45]));
   // the vermilion gate before it: two posts, the tie beam and the upturned lintel
   for (const sx of [-1, 1]) out.push(box('paintRed', [0.16, 2.8, 0.16], [sx * 0.95, 1.4, 0.95]), box('black', [0.22, 0.2, 0.22], [sx * 0.95, 0.1, 0.95]));
   out.push(box('paintRed', [2.1, 0.12, 0.14], [0, 2.4, 0.95]), box('paintRed', [2.4, 0.14, 0.2], [0, 2.82, 0.95]), box('black', [2.5, 0.08, 0.24], [0, 2.93, 0.95]));
@@ -302,7 +303,7 @@ export const TERMINAL_KIND_SCALE: Readonly<Record<TerminalKind, string>> = {
   tmTsukubai: '0.90 x 0.50 x 0.90 m; on the gravel; a low basin to stoop at, the spout above it',
   tmRaisedBed: '2.40 x 0.55 x 1.00 m frame on the deck (crops to 0.7 m, staked tomatoes to 1.5 m); a work-height bed for kneeling',
   tmTrellis: '2.00 x 2.20 x 0.30 m; posts on its footing; a little over head height',
-  tmWindTurbine: '1.00 x 5.60 x 1.00 m mast on its footing; rotor 1.1 m across at 5.05 m',
+  tmWindTurbine: '1.00 x 5.60 x 1.00 m mast on its footing; rotor 1.7 m across at 4.72 m (its underside 3.9 m: over head height)',
   tmRillChannel: '3.00 x 0.16 x 0.60 m; flush on the terrace paving; ankle-high kerbs, stepped across',
   tmRoofShrine: '2.40 x 3.10 x 2.40 m; base and gate posts on the roof; the gate 2.8 m, its opening 1.75 m wide',
   tmDepartureBoard: '2.60 x 2.80 x 0.30 m; two feet on the deck; the board\'s underside at 1.6 m (walk-under height not needed: it stands aside)',
