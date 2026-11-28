@@ -52,6 +52,14 @@ export interface SkySpec {
   /** Per cell: 1 = under the glazing (the roof outline). */
   glazed: Uint8Array;
   radiance?: number; glazing?: number; tint?: readonly [number, number, number]; reach?: number; azimuths?: number; march?: number;
+  /**
+   * Task studio-station-city-level-20261128-205735-01 (lane ARCH): per-cell escape heights (absolute y) in place of `roofY` for the glazed
+   * cells (the Grand Terminal's vaulted canopy, its court skylight and its open roofs: world/terminalSkylight.ts). Absent: `roofY` everywhere
+   * (the mall: unchanged, byte for byte).
+   */
+  top?: Float32Array;
+  /** (lane ARCH, terminal) Per-cell transmittance of the glazed cells x `glazing` (absent: 1; open sky = 1 / glazing). */
+  trans?: Float32Array;
 }
 
 export interface SkyTarget {
@@ -96,12 +104,16 @@ export function bakeSkylight(t: SkyTarget, spec: SkySpec): SkyStats {
   const tl = 0.2126 * tr + 0.7152 * tg + 0.0722 * tb;
   const reach = spec.reach ?? SKY.reach, NA = Math.max(4, spec.azimuths ?? SKY.azimuths), maxS = spec.march ?? SKY.march;
   const roofY = spec.roofY;
+  // (lane ARCH, terminal: per-cell escape heights / transmittance; absent = roofY / 1 everywhere, the mall's bake unchanged)
+  const topA = spec.top ?? null, trA = spec.trans ?? null;
+  const topOf = (i: number): number => (topA ? topA[i] : roofY);
   // sky columns: under the glazing with a band rising to the springing line; skyBand = that band's index
   const skyBand = new Int32Array(n).fill(-1);
-  let skyCols = 0;
+  let skyCols = 0, minTop = Infinity;
   for (let i = 0; i < n; i++) {
     if (!spec.glazed[i]) continue;
-    for (let b = bands.start[i]; b < bands.start[i + 1]; b++) if (bands.c[b] >= roofY - 0.5) { skyBand[i] = b; skyCols++; break; }
+    const ti = topOf(i);
+    for (let b = bands.start[i]; b < bands.start[i + 1]; b++) if (bands.c[b] >= ti - 0.5) { skyBand[i] = b; skyCols++; if (ti < minTop) minTop = ti; break; }
   }
   const stats: SkyStats = {ms: 0, skyCols, receivers: 0, voxels: 0, marches: 0, steps: 0, maxE: 0};
   if (!skyCols) return stats;
@@ -137,8 +149,9 @@ export function bakeSkylight(t: SkyTarget, spec: SkySpec): SkyStats {
     const cx = ci % W, cy = (ci - cx) / W;
     // zenith cap: straight up out of a sky column whose roof band holds the point
     const sb = skyBand[ci];
-    if (sb >= 0 && py >= bands.f[sb] - 0.1 && py <= bands.c[sb] + 0.1) { e += L * capOmega; dy += L * capOmega; }
-    const rise = roofY - py;
+    if (sb >= 0 && py >= bands.f[sb] - 0.1 && py <= bands.c[sb] + 0.1) { const Lc = trA ? L * trA[ci] : L; e += Lc * capOmega; dy += Lc * capOmega; }
+    // (the march's early-out bound: the lowest escape height of any sky column; = roofY without per-cell tops)
+    const rise = (topA ? minTop : roofY) - py;
     for (let j = 0; j < NA; j++) {
       stats.marches++;
       const ux = cosA[j], uz = sinA[j];
@@ -169,13 +182,14 @@ export function bakeSkylight(t: SkyTarget, spec: SkySpec): SkyStats {
         if (sIn > 1e-6) tlo = Math.max(tlo, (bands.f[best] - 0.08 - py) / sIn);
         if (skyBand[c2] === best && sOut > 1e-6) {
           // escape: slopes reaching the springing line before leaving this column
-          const tEsc = Math.max(tlo, rise / sOut);
+          const tEsc = Math.max(tlo, (topA ? topA[c2] - py : rise) / sOut);
           if (tEsc < thi) {
             const thA = Math.atan(tEsc), thB = Math.atan(thi);
             const sa = Math.sin(thA), sb2 = Math.sin(thB);
             const om = dphi * (sb2 - sa);
             const hor = dphi * ((thB / 2 + Math.sin(2 * thB) / 4) - (thA / 2 + Math.sin(2 * thA) / 4));
-            e += L * om; dx += L * hor * ux; dz += L * hor * uz; dy += L * dphi * (sb2 * sb2 - sa * sa) / 2;
+            const Lc = trA ? L * trA[c2] : L;
+            e += Lc * om; dx += Lc * hor * ux; dz += Lc * hor * uz; dy += Lc * dphi * (sb2 * sb2 - sa * sa) / 2;
             thi = tEsc;
           }
         } else if (sOut > 1e-6) {

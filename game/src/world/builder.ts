@@ -79,6 +79,7 @@ import {surfaceSkyVolumes} from './surface/roofAccessView'; // (task studio-surf
 /** The culler's sky volumes of a district (v2 roofs), only when there are any (a v1 district's options stay exactly as they were). */
 const surfaceSky = (layout: StationLayout): {sky?: ReturnType<typeof surfaceSkyVolumes>} => { const sky = surfaceSkyVolumes(layout); return sky.length ? {sky} : {}; };
 import {BunkerArch} from './bunkerArch'; // task studio-bunker-level-20261109-072224-01: the Bunker's finishes (the Reactor's arch materials) + the shelter hero models
+import {TerminalArch} from './terminalArch'; // task studio-station-city-level-20261128-205735-01 (lane ARCH): the Grand Terminal's canopy, gables, glass and exterior
 import {CORPSE_DEN_MODEL_FOR} from '../gen/market/v4/denKinds'; // task studio-corpse-market-shop-20261114-031614-01: the Market den's chute / booth instanced through MODEL_FOR
 import {BUNKER_MODEL_FOR, isBunkerObjectiveKind} from '../gen/bunker/bunkerKinds'; // task studio-bunker-level-20261109-072224-01: objective kinds drawn by world/bunker; the model-backed flavour kinds instanced through MODEL_FOR
 import {TRACK_SLEEPER} from './railTiesModel'; // task studio-market-rework-20261108-074144-01 (lane TRADE): the sleeper's size, shared with the Rail Ties model
@@ -205,6 +206,8 @@ export interface BuiltWorld {
   surfaceArch?: SurfaceArch;
   /** Task studio-subway-station-variety-20261117-043926-01: a version-2 Subway station's identity finishes (world/subwayArch.ts); version-2 Subway layouts only. */
   subwayArch?: SubwayArch;
+  /** Task studio-station-city-level-20261128-205735-01 (lane ARCH): the Grand Terminal's arch (world/terminalArch.ts); terminal layouts only. */
+  terminalArch?: TerminalArch;
   /** Task reactor-expansion-20261101 (lane CONTROLS): the arch-owned finish key under a structural hit (world/finishAt.ts; null: none). */
   finishAt?: FinishAt | null;
   /** Task studio-perf-ao-train-continuity-20261110-022206-01: the static ride gates (world/ridePortalView.ts); null / absent: none. */
@@ -300,7 +303,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
   // task static-batching-warmup-20261105 (world/staticCohorts.ts): coarse cohorts for cheap models where the culler has no atrium / slab
   // occlusion (the mall / Reactor keep fine chunks: their per-box occlusion is what removes draws there; task studio-skywalk-variety-
   // 20261107-231448-01, lane PERF: + the Skyways, occlusion-culled now)
-  const coarseCohorts = !layout.mall && !(layout as {reactor?: unknown}).reactor && !layout.skyways && !layout.surface; // (+ a Surface Run district, lane LOOK follow-up 2: occlusion-culled)
+  const coarseCohorts = !layout.mall && !(layout as {reactor?: unknown}).reactor && !layout.skyways && !layout.surface && !layout.terminal; // (+ a Surface Run district, lane LOOK follow-up 2: occlusion-culled; + the Grand Terminal, lane ARCH: atrium + slab occlusion)
   const instanceModel = (gr: THREE.Group, gltf: GLTF, placements: THREE.Matrix4[], fit: {w: number; h: number; d: number; anchor: 'bottom' | 'top'}, name: string) =>
     addInstancedModel(gr, gltf, placements, fit, name, levelAt, coarseCohorts);
   const group = new THREE.Group();
@@ -371,9 +374,10 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
   if (layout.surface && !(office || mall || reactor || sky || mkt || bunk)) yield* surfaceLookPlanSteps(layout); // (lane LOOK: the district's look plan, ~0.5 s, in slices)
   const surf = office || mall || reactor || sky || mkt || bunk ? null : SurfaceArch.for(layout, mats, levels); // task studio-surface-run-opus-rebuild-20261116-020827-01 (lane LOOK): null without layout.surface
   const sub = office || mall || reactor || sky || mkt || bunk || surf ? null : SubwayArch.for(layout, mats, levels); // task studio-subway-station-variety-20261117-043926-01: null without layout.identity (version-1 Subway stations, every other level)
+  const term = office || mall || reactor || sky || mkt || bunk || surf || sub ? null : TerminalArch.for(layout, mats, levels); // task studio-station-city-level-20261128-205735-01 (lane ARCH): null without layout.terminal
   // Track 2 playtest revision (lane ART): + the annexes' board-formed wall finish (world/trackExt/wallFinish.ts), created on first use.
-  const scaleOf = (k: string): {u: number; v: number} => office?.scale(k) ?? mall?.scale(k) ?? reactor?.scale(k) ?? sky?.scale(k) ?? mkt?.scale(k) ?? bunk?.scale(k) ?? surf?.scale(k) ?? sub?.scale(k) ?? (k === ANNEX_WALL ? {u: BOARD_SPAN, v: BOARD_SPAN} : mats.scale[k as MatKey]); // (+ reactor: lane ARCH; + sky: lane VIEW)
-  const matOf = (k: string): THREE.Material => office?.material(k) ?? mall?.material(k) ?? reactor?.material(k) ?? sky?.material(k) ?? mkt?.material(k) ?? bunk?.material(k) ?? surf?.material(k) ?? sub?.material(k) ?? (k === ANNEX_WALL ? annexWallMaterial(mats) : mats.get(k as MatKey)); // (+ reactor: lane ARCH; + sky: lane VIEW)
+  const scaleOf = (k: string): {u: number; v: number} => office?.scale(k) ?? mall?.scale(k) ?? reactor?.scale(k) ?? sky?.scale(k) ?? mkt?.scale(k) ?? bunk?.scale(k) ?? surf?.scale(k) ?? sub?.scale(k) ?? term?.scale(k) ?? (k === ANNEX_WALL ? {u: BOARD_SPAN, v: BOARD_SPAN} : mats.scale[k as MatKey]); // (+ reactor: lane ARCH; + sky: lane VIEW; + term: terminal lane ARCH)
+  const matOf = (k: string): THREE.Material => office?.material(k) ?? mall?.material(k) ?? reactor?.material(k) ?? sky?.material(k) ?? mkt?.material(k) ?? bunk?.material(k) ?? surf?.material(k) ?? sub?.material(k) ?? term?.material(k) ?? (k === ANNEX_WALL ? annexWallMaterial(mats) : mats.get(k as MatKey)); // (+ reactor: lane ARCH; + sky: lane VIEW; + term: terminal lane ARCH)
 
   yield 'world.walls';
   // --- Walls: union-of-open-columns faces, merged per straight run and level band ----------
@@ -384,7 +388,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
   const cutFaces: BuiltFace[] = cutSkywaysWindows(cutOfficeWindows(extracted, layout), layout);
   yield 'world.faces.remap';
   // Task office-overhaul-20261030 (lane ARCH): office storey walls get office finishes (drywall, accent, wet-room tile, core, roof).
-  const remapped: BuiltFace[] = office ? office.remapFaces(cutFaces, mats.tileLowerHeight) : mall ? mall.remapFaces(cutFaces, mats.tileLowerHeight) : reactor ? reactor.remapFaces(cutFaces) : sky ? sky.remapFaces(cutFaces, mats.tileLowerHeight) : mkt ? mkt.remapFaces(cutFaces) : bunk ? bunk.remapFaces(cutFaces) : surf ? surf.remapFaces(cutFaces) : sub ? sub.remapFaces(cutFaces) : cutFaces; // (+ reactor: lane ARCH; + sky: lane VIEW)
+  const remapped: BuiltFace[] = office ? office.remapFaces(cutFaces, mats.tileLowerHeight) : mall ? mall.remapFaces(cutFaces, mats.tileLowerHeight) : reactor ? reactor.remapFaces(cutFaces) : sky ? sky.remapFaces(cutFaces, mats.tileLowerHeight) : mkt ? mkt.remapFaces(cutFaces) : bunk ? bunk.remapFaces(cutFaces) : surf ? surf.remapFaces(cutFaces) : sub ? sub.remapFaces(cutFaces) : term ? term.remapFaces(cutFaces) : cutFaces; // (+ reactor: lane ARCH; + sky: lane VIEW; + term: the terminal's gable bases, lane ARCH)
   // Track 2 (VIS): where a track tunnel continues a bed, its smooth shell replaces the grid geometry inside the corridor
   // (no stair-stepped walls, bed end-face stubs or door reveals inside the shell; world/trackExt/view.ts). Null = unchanged.
   yield 'world.faces.clip';
@@ -502,7 +506,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
       const f = g.floorOf(i);
       for (let k = 0; k < cols.count(i); k++) { const M = cols.level(i, k); if (M !== L && Math.abs(cellCeilAt(levels[M].grid, i) - f) < 0.02) return null; }
       // Task office-overhaul-20261030 (lane ARCH): office storey floors (carpet tiles, vinyl, tile, stone, concrete, roof deck ...).
-      const of = office ? office.floorKey(L, i) : mall ? mall.floorKey(L, i) : (reactor ?? sky ?? mkt ?? bunk ?? surf ?? sub)?.floorKey(L, i); // task track3 (lane ARCH): + the mall's floors (reactor-build: + the Reactor's; skyways lane VIEW: + the Skyways')
+      const of = office ? office.floorKey(L, i) : mall ? mall.floorKey(L, i) : (reactor ?? sky ?? mkt ?? bunk ?? surf ?? sub ?? term)?.floorKey(L, i); // task track3 (lane ARCH): + the mall's floors (reactor-build: + the Reactor's; skyways lane VIEW: + the Skyways')
       if (of) return of;
       const dm = doorFloor.get(L * n0 + i);
       if (dm) return dm;
@@ -539,7 +543,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
     // The opening head d.height above a door standing at its storey's base (iteration 08: level 0 at y 0; task
     // office-seamless-20261029: any storey's baseY in a tower world), else the carved cell ceiling.
     const atBase = L === 0 ? df === 0 : storeyDoors && Math.abs(df - levels[L].baseY) < 1e-4;
-    const dk = office?.doorCeilKey(L, a, b) ?? mall?.doorCeilKey(L, a, b) ?? reactor?.doorCeilKey(L, a, b) ?? sky?.doorCeilKey(L, a, b) ?? mkt?.doorCeilKey(L, a, b) ?? bunk?.doorCeilKey(L, a, b) ?? surf?.doorCeilKey(L, a, b) ?? sub?.doorCeilKey(L, a, b) ?? (b.publicSpace ? 'ceiling' : 'ceilingService'), dy = atBase ? df + d.height : g.ceil[i]; // (+ reactor: lane ARCH; + sky: lane VIEW)
+    const dk = office?.doorCeilKey(L, a, b) ?? mall?.doorCeilKey(L, a, b) ?? reactor?.doorCeilKey(L, a, b) ?? sky?.doorCeilKey(L, a, b) ?? mkt?.doorCeilKey(L, a, b) ?? bunk?.doorCeilKey(L, a, b) ?? surf?.doorCeilKey(L, a, b) ?? sub?.doorCeilKey(L, a, b) ?? term?.doorCeilKey(L, a, b) ?? (b.publicSpace ? 'ceiling' : 'ceilingService'), dy = atBase ? df + d.height : g.ceil[i]; // (+ reactor: lane ARCH; + sky: lane VIEW)
     // Track 2 (VIS): a tunnel door's cells inside the shell take the shell ceiling; the rest keep the door head.
     let owned = false;
     if (ext) for (let y = d.y; y < d.y + d.h && !owned; y++) for (let x = d.x; x < d.x + d.w; x++) if (ext.ownsCell(L, y * g0.w + x)) { owned = true; break; }
@@ -554,7 +558,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
     // Task track3-eaton-centre-20261031 (lane ARCH): the mall's ceilings; none over the void (the glass vault), track bed included.
     // (task studio-survivor-market-crevice-20261116-074419, lane ARCH: + the market crevice's chasm / track-bed ceilings and the run's cell /
     // height for its rooms and bridge decks — versions 1-4 answer exactly as before)
-    const oc = r.voidCell ? (mall?.ceilKey(r.level, -1, r.row * g0.w + r.x0, r.y) ?? reactor?.ceilKey(r.level, -1, r.row * g0.w + r.x0, r.y) ?? mkt?.voidCeilKey(r.level, r.row * g0.w + r.x0, r.y) ?? sub?.ceilKey(r.level, -1) ?? null) : office?.ceilKey(r.level, r.area, r.row * g0.w + r.x0) ?? mall?.ceilKey(r.level, r.area, r.row * g0.w + r.x0, r.y) ?? reactor?.ceilKey(r.level, r.area, r.row * g0.w + r.x0, r.y) ?? sky?.ceilKey(r.level, r.area, r.row * g0.w + r.x0, r.y) ?? mkt?.ceilKey(r.level, r.area, r.row * g0.w + r.x0, r.y) ?? bunk?.ceilKey(r.level, r.area) ?? surf?.ceilKey(r.level, r.area, r.row * g0.w + r.x0) ?? sub?.ceilKey(r.level, r.area) ?? null; // (+ reactor: lane ARCH; + sky: lane VIEW, none inside an atrium opening)
+    const oc = r.voidCell ? (mall?.ceilKey(r.level, -1, r.row * g0.w + r.x0, r.y) ?? reactor?.ceilKey(r.level, -1, r.row * g0.w + r.x0, r.y) ?? mkt?.voidCeilKey(r.level, r.row * g0.w + r.x0, r.y) ?? sub?.ceilKey(r.level, -1) ?? term?.ceilKey(r.level, -1, r.row * g0.w + r.x0, r.y) ?? null) : office?.ceilKey(r.level, r.area, r.row * g0.w + r.x0) ?? mall?.ceilKey(r.level, r.area, r.row * g0.w + r.x0, r.y) ?? reactor?.ceilKey(r.level, r.area, r.row * g0.w + r.x0, r.y) ?? sky?.ceilKey(r.level, r.area, r.row * g0.w + r.x0, r.y) ?? mkt?.ceilKey(r.level, r.area, r.row * g0.w + r.x0, r.y) ?? bunk?.ceilKey(r.level, r.area) ?? surf?.ceilKey(r.level, r.area, r.row * g0.w + r.x0) ?? sub?.ceilKey(r.level, r.area) ?? term?.ceilKey(r.level, r.area, r.row * g0.w + r.x0, r.y) ?? null; // (+ reactor: lane ARCH; + sky: lane VIEW, none inside an atrium opening; + term: none under the terminal's canopy / lantern / open sky)
     if (oc === false) { drawnCeils.push(levels[r.level].id, r.x0 * CELL, r.row * CELL, r.x1 * CELL, (r.row + 1) * CELL, r.y, -1); continue; }
     const ck = oc ?? (r.voidCell || !a || a.publicSpace ? 'ceiling' : 'ceilingService');
     // Task mall-roof-stairwell-fix-20261117 (user: "a massive hole in the roof ... above a stairwell"): the mall's ceiling over a band two
@@ -626,6 +630,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
     for (const [x, end] of [[t.x0 + 0.01, 'x0'], [t.x1 - 0.01, 'x1']] as const) {
       if (ext?.continued.has(`${ti}:${end}`)) continue; // Track 2 (VIS): a tunnel continues this bed end
       if (gateEnds.has(`${ti}:${end}`)) continue;
+      if (term?.ownsBedEnd(ti, end)) continue; // (task studio-station-city-level-20261128-205735-01, lane ARCH: a terminal bed end stands in a glazed gable: closed by a steel shutter, TerminalArch)
       const plane = new THREE.Mesh(new THREE.PlaneGeometry(t.z1 - t.z0, t.ceil - trenchY), voidMat);
       plane.position.set(x, (t.ceil + trenchY) / 2, (t.z0 + t.z1) / 2);
       plane.rotation.y = x < (t.x0 + t.x1) / 2 ? Math.PI / 2 : -Math.PI / 2;
@@ -633,7 +638,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
       group.add(plane);
     }
   }
-  const rideGates = buildRideGates(group, layout, mats); // task studio-perf-ao-train-continuity-20261110-022206-01
+  const rideGates = buildRideGates(group, layout, mats, term ? {faceTop: term.gateFaceTop} : undefined); // task studio-perf-ao-train-continuity-20261110-022206-01 (+ the terminal's gable base caps the headwall: lane ARCH)
   yield 'world.trackExt';
   // Track 2 (VIS): tunnel shells (walls, ceiling, ballast, track, caps), annex door frames + plates, graffiti clues.
   // (round 2, R3) the generated genset model (ANNEX_GENSET, lazy: game.ts sectionModelKeys) replaces the procedural genset body
@@ -675,7 +680,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
     const fm = office?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a])
       ?? mall?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a])
       ?? reactor?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a])
-      ?? sky?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a]) ?? mkt?.doorTrimKey() ?? bunk?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a]) ?? surf?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a]) ?? sub?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a]) ?? 'steel'; // task track3 (lane ARCH) (+ reactor-build: lane ARCH; + sky: lane VIEW)
+      ?? sky?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a]) ?? mkt?.doorTrimKey() ?? bunk?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a]) ?? surf?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a]) ?? sub?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a]) ?? term?.doorTrimKey((d as {level?: number}).level ?? levelOf(layout.areas[d.a]), layout.areas[d.a]) ?? 'steel'; // task track3 (lane ARCH) (+ reactor-build: lane ARCH; + sky: lane VIEW)
     // Task studio-bunker-rework-20261109-205115-01: a THICK opening (both spans > 1 cell: the 2-row vault / Reactor bulkhead lanes) runs
     // along the wall its two areas share — areas apart in Z = a wall along X — and its jambs / head span its whole depth. (Before, it
     // was framed as a wall along Z through its first column: two steel slabs and a bar standing across the lane, walked through.)
@@ -764,7 +769,8 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
   const rails: RailRun[] = mall || reactor ? [...levelsOf(layout as Parameters<typeof levelsOf>[0]).rails] as RailRun[] : stationRails(layout, levels, cols);
   // (task office-overhaul-20261030, lane STRUCT: collision-only rails — escalator balustrades, roof fixtures — draw their own geometry)
   // (task track3-eaton-centre-20261031, lane ARCH: the mall's ring rails are drawn as glass balustrades by MallArch.buildAtrium)
-  for (const r of rails) if (!(r as {hidden?: boolean}).hidden && !mall?.ownsRail(r) && !reactor?.ownsRail(r)) for (const geo of railGeometry(r)) trimList(r.kind === 'parapet' ? 'platformFace' : 'steel', geo.userData.cx, geo.userData.cz, r.level).push(geo);
+  // (task studio-station-city-level-20261128-205735-01, lane ARCH: the terminal's flat railings are TerminalArch's glass balustrades)
+  for (const r of rails) if (!(r as {hidden?: boolean}).hidden && !mall?.ownsRail(r) && !reactor?.ownsRail(r) && !term?.ownsRail(r)) for (const geo of railGeometry(r)) trimList(r.kind === 'parapet' ? 'platformFace' : 'steel', geo.userData.cx, geo.userData.cz, r.level).push(geo);
 
   yield 'world.sleepers';
   let instances = instancesFromTraversal;
@@ -832,7 +838,8 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
       // tracks, concourses — each level's station storey) are riveted built-up steel H-columns in 'columnPaint' (world/stationColumns.ts)
       const own = list.filter(p => isLevelOwnColumn(layout, p));
       // (task studio-subway-rework-m2-finishing-20261117-111246-01: a version-2+ station's columns in its scheme's paint, world/subwayArch.ts)
-      instances += buildStationColumns(group, own.length ? list.filter(p => !own.includes(p)) : list, sub?.columnMaterial(mats.get('columnPaint')) ?? mats.get('columnPaint'));
+      const station = own.length ? list.filter(p => !own.includes(p)) : list;
+      instances += buildStationColumns(group, term ? term.clipColumns(station) : station, sub?.columnMaterial(mats.get('columnPaint')) ?? mats.get('columnPaint')); // (task studio-station-city-level-20261128-205735-01, lane ARCH: the terminal's end at its canopy soffit)
       if (own.length) {
         // A level's own colonnade (the Bunker vault hall, under its own capitals and beams): the unit-height box scaled per instance in
         // the brushed-steel cladding, as before (task studio-graphics-gpu-materials-toggle-20261114-212239-01, 'pillar')
@@ -899,7 +906,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
 
   yield 'world.signs';
   // --- Signs (instanced: shared plates, one face mesh per distinct text) --------------------
-  instances += buildSigns(group, layout, mats, models.sign, addBox);
+  instances += buildSigns(group, layout, mats, models.sign, addBox, term ? (x, y, z, c) => term.rodTop(x, y, z, c) : undefined);
   yield 'world.levelKit';
   // Task track3-eaton-centre-20261031 (lane ARCH): the mall atrium — glass vault + steel arches, glass balustrades, columns, the
   // glass shaft tower, shopfront / blade / level signage, banners, escalator soffits (world/mallArch.ts).
@@ -915,6 +922,8 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
   if (bunk) bunk.build(group, models); // task studio-bunker-level-20261109-072224-01: the shelter's hero props (REACTOR_X_KIT models)
   yield 'world.levelKit.surface';
   if (surf) yield* surf.buildSteps(group); // task studio-surface-run-opus-rebuild-20261116-020827-01 (lane LOOK): facades, shopfronts, roofs, the tent
+  yield 'world.levelKit.terminal';
+  if (term) yield* term.buildSteps(group, rails, models, gateEnds); // task studio-station-city-level-20261128-205735-01 (lane ARCH): canopy, gables, glass, lantern, exterior
 
   yield 'world.levelKit.subway';
   // Task studio-subway-architecture-materials-rework-20261117-072826-01: a version-2+ station's architectural relief — bases, caps, band
@@ -972,14 +981,15 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
     : layout.skyways ? {slabs: {see: skywaysOcclusionSee(layout), windows: skywaysWindowSpans(layout)}}
     // (task studio-surface-upper-storey-culling-20261119-025201-01: + AIR's live spans as window tiles — the street storey seen from an upstairs room)
     : layout.surface ? {slabs: {see: surfaceOcclusionSee(layout), windows: surfaceWindowSpans(layout), keepPortalRule: true, ...surfaceSky(layout)}} // (lane LOOK follow-up 2: a Surface Run district — interiors behind its facades; world/surface/lookOcclusion.ts)
-    : mkt ? {atrium: mkt.atrium} : undefined); // (task studio-survivor-market-20261108-005807-01: the open shed as atrium tiles, no slabs)
+    : mkt ? {atrium: mkt.atrium} // (task studio-survivor-market-20261108-005807-01: the open shed as atrium tiles, no slabs)
+    : term ? term.cullerOptions() : undefined); // (task studio-station-city-level-20261128-205735-01, lane ARCH: the hall / court void / roof stairs as atrium tiles + slab occlusion)
   culler.register(group);
   return {group, fixtures, tubes, stats: {meshes, triangles: Math.round(triangles), instances, levels: levels.length, archMeshes}, wallFaces: treatFaces, rails, levelAt, culler,
-    ...(office ? {officeArch: office} : {}), ...(mall ? {mallArch: mall} : {}), ...(trackExt ? {trackExt} : {}), ...(reactor ? {reactorArch: reactor} : {}), ...(sky ? {skywaysArch: sky} : {}), ...(mkt ? {marketArch: mkt} : {}), ...(bunk ? {bunkerArch: bunk} : {}), ...(surf ? {surfaceArch: surf} : {}), ...(sub ? {subwayArch: sub} : {}),
+    ...(office ? {officeArch: office} : {}), ...(mall ? {mallArch: mall} : {}), ...(trackExt ? {trackExt} : {}), ...(reactor ? {reactorArch: reactor} : {}), ...(sky ? {skywaysArch: sky} : {}), ...(mkt ? {marketArch: mkt} : {}), ...(bunk ? {bunkerArch: bunk} : {}), ...(surf ? {surfaceArch: surf} : {}), ...(sub ? {subwayArch: sub} : {}), ...(term ? {terminalArch: term} : {}),
     ...(rideGates ? {rideGates} : {}),
     drawn: {keys: drawnKeys, floors: drawnFloors, ceils: drawnCeils, faces, // task studio-baked-lighting-reflections-20261114-050258-01
       material: k => (k.startsWith('shop:') ? shapeMaterial(mats, k.slice(5)) : matOf(k.includes('|') ? splitFinishKey(k).base : k))},
-    finishAt: finishResolver(levels, faces, office ?? mall ?? reactor ?? sky ?? mkt ?? bunk ?? surf ?? sub ?? null)}; // task reactor-expansion-20261101 (lane CONTROLS): bullet impacts take the drawn finish (+ sky: lane VIEW)
+    finishAt: finishResolver(levels, faces, office ?? mall ?? reactor ?? sky ?? mkt ?? bunk ?? surf ?? sub ?? term ?? null)}; // task reactor-expansion-20261101 (lane CONTROLS): bullet impacts take the drawn finish (+ sky: lane VIEW)
 }
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -1100,7 +1110,8 @@ function signTexture(s: SignPlacement, w: number, h: number, pal: PlatePalette |
 }
 
 function buildSigns(group: THREE.Group, layout: StationLayout, mats: WorldMaterials, signModel: GLTF | undefined,
-  addBox: (mat: MatKey, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, rotY?: number) => void): number {
+  addBox: (mat: MatKey, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, rotY?: number) => void,
+  rodTop?: (x: number, y: number, z: number, ceil: number) => number): number { // (task studio-station-city-level-20261128-205735-01, lane ARCH: the terminal's drop rods end at the real ceiling / canopy soffit)
   const plates: THREE.Matrix4[] = [];
   const stationFrames: THREE.Matrix4[] = [];
   const faces = new Map<THREE.Texture, THREE.Matrix4[]>();
@@ -1153,10 +1164,10 @@ function buildSigns(group: THREE.Group, layout: StationLayout, mats: WorldMateri
     if (s.hang) {
       // Two drop rods to the ceiling.
       const ceil = layout.areas[s.area]?.ceil ?? s.y + 1;
-      const rod = ceil - (s.y + h / 2);
-      if (rod > 0.05) {
-        const ax = Math.cos(s.rot) * w * 0.38, az = -Math.sin(s.rot) * w * 0.38;
-        for (const k of [-1, 1]) addBox('steel', s.x + ax * k, s.y + h / 2 + rod / 2, s.z + az * k, 0.015, rod, 0.015);
+      const ax = Math.cos(s.rot) * w * 0.38, az = -Math.sin(s.rot) * w * 0.38;
+      for (const k of [-1, 1]) {
+        const rx = s.x + ax * k, rz = s.z + az * k, rod = (rodTop ? rodTop(rx, s.y, rz, ceil) : ceil) - (s.y + h / 2);
+        if (rod > 0.05) addBox('steel', rx, s.y + h / 2 + rod / 2, rz, 0.015, rod, 0.015);
       }
     }
   }
