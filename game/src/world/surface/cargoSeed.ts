@@ -21,7 +21,7 @@
 // (world/surface/cargo.ts: the marker decides, nothing is rerolled; depotRecoverables says what a depot holds for the map).
 
 import {Rng, hashString} from '../../core/rng';
-import {EQUIPMENT, freshEquipment, recoverableKind, type EquipmentJSON} from '../../craft/equipment';
+import {EQUIPMENT, freshEquipment, isGeneralStore, recoverableKind, type EquipmentJSON} from '../../craft/equipment';
 import type {SurfaceInfo, SurfaceRecoverable} from '../../gen/surface/surfaceTypes';
 import {BASE_WORKSHOP_SALVAGE, BOX_COUNT, TENANT_SUPPLY, type LootSpec} from '../../items/lootTables';
 import {stackToJSON, type ItemStack, type StackJSON} from '../../items/inventory';
@@ -96,7 +96,7 @@ function recoverableRecord(r: SurfaceRecoverable, i: number, deps: SeedDeps): Eq
   const rec = freshEquipment(kind, deps.nextUid(), {x: r4(p.x), y: r4(p.y), z: r4(p.z), yaw: r4(p.yaw)});
   rec.level = Math.max(0, Math.min(63, Math.floor(p.level)));
   // a storage chest holds the depot's salvage; a feed / a device / a kit is recovered empty
-  if (def.slots && !def.slotItem) rec.slots = depotChestSlots(new Rng(hashString(`surface-cargo-depot:${i}:${kind}`, deps.seed)), def.slots, deps.makeStack);
+  if (isGeneralStore(def)) rec.slots = depotChestSlots(new Rng(hashString(`surface-cargo-depot:${i}:${kind}`, deps.seed)), def.slots, deps.makeStack);
   return rec;
 }
 

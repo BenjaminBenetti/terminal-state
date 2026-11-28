@@ -120,7 +120,8 @@ import {HoldGesture, foreignOwners} from '../core/holdGesture';
 import {moveCircle, type PropIndex} from '../core/physics';
 import {
   EQUIPMENT, EQUIPMENT_KINDS, EQUIPMENT_LIMITS, STATION_EQUIPMENT_LANE, copyEquipment, equipmentDisplay, equipmentProblem, equipmentRounds, equipmentSeqOf,
-  isEquipmentKind, freshEquipment, stationEquipmentOf, type EquipmentDef, type EquipmentJSON, type EquipmentKind, type StationEquipmentJSON, type TrainEquipment,
+  isEquipmentKind, isGeneralStore, freshEquipment, slotKindTakes, stationEquipmentOf, SLOT_KIND_TEXT, type EquipmentDef, type EquipmentJSON, type EquipmentKind,
+  type StationEquipmentJSON, type TrainEquipment,
 } from '../craft/equipment';
 import type {EquipmentStore, EquipmentSystemLike, EquipmentUnit, EquipmentUse} from '../craft/equipmentApi';
 import {PLUG, craftSpots, plugInReach} from '../craft/trainFixtures';
@@ -417,8 +418,8 @@ export class LiveUnit implements EquipmentUnit {
     this.seq = equipmentSeqOf(uid);
     this.display = equipmentDisplay(def, undefined);
     this.store = def.slots > 0 ? new TrainLockbox(def.slots) : null;
-    // (a feed: its slots take only its own item, whatever moves the stacks)
-    if (this.store && def.slotItem) setStoreRule(this.store.slots, feedRule(def));
+    // (a feed: its slots take only its own item, whatever moves the stacks; lane CRATE: a category store — the ammo crate — only its category)
+    if (this.store && (def.slotItem || def.slotKind)) setStoreRule(this.store.slots, slotRule(def));
     this.body = {x: at.x, y: at.y, z: at.z, yaw: at.yaw, vx: 0, vz: 0, level: at.level, units: 0, kg: def.kg, r: def.radius, h: def.height};
     if (def.move === 'carry') this.body.decel = EQUIP.slideDecel;
   }
@@ -686,8 +687,8 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
     const p = this.parkedPlacement(), out: EquipmentStore[] = [];
     if (!this.worldLive || !p) return out;
     for (const u of this.units()) {
-      // (general storage only: a feed's slots hold its rounds, never bench materials)
-      if (u.mode !== 'world' || !u.store || u.def.slotItem || !this.insideCar(u, p)) continue;
+      // (general storage only: a feed's slots hold its rounds, never bench materials; lane CRATE: nor does an ammo crate's)
+      if (u.mode !== 'world' || !u.store || !isGeneralStore(u.def) || !this.insideCar(u, p)) continue;
       out.push({uid: u.uid, slots: u.store.slots, touch: () => u.touchStore()});
     }
     return out;
@@ -2415,6 +2416,18 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
 export function feedRule(def: EquipmentDef): StoreRule {
   const item = def.slotItem!, text = `Only ${itemDef(item).name} go in ${def.the}.`;
   return {accepts: id => (id === item ? null : text)};
+}
+
+/**
+ * A kind's store rule: a feed's (feedRule: only its item) or (lane CRATE) a category store's — only items of its category (craft/
+ * equipment.ts slotKindTakes: every ammunition item for the ammo crate, by category). Null: general storage takes everything.
+ */
+export function slotRule(def: EquipmentDef): StoreRule | null {
+  if (def.slotItem) return feedRule(def);
+  const k = def.slotKind;
+  if (!k) return null;
+  const text = SLOT_KIND_TEXT[k].refuse(def.the);
+  return {accepts: id => (slotKindTakes(k, id) ? null : text)};
 }
 
 /** A lid's eased open fraction (smoothstep, like the Lockbox's). */
