@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "assets/CREDITS.md",
-      "bytes": 102747,
-      "sha256": "d31e2a4f98fac5e549f589bbc148856eb4b07f08b93ec2b47887d58f3588bfae"
+      "bytes": 104160,
+      "sha256": "e2566eb18459f2d8fcaa3c398c477a52a53eb8d0d1609fc1e841f26ee319addc"
     },
     {
       "path": "assets/audio/NOTICE.md",
@@ -3224,9 +3224,24 @@
       "sha256": "b6703fcbaf5fce1ce404bdfa9ddf68f9f64937f7c0ce6d34e51b7ff76667d4db"
     },
     {
+      "path": "assets/derivatives/weapon-barrage.json",
+      "bytes": 14919,
+      "sha256": "4dcacc698d03e8dde34ae669f9bb6bb3fb1a064f84c3c7ace146a1578d226a81"
+    },
+    {
+      "path": "assets/derivatives/weapon-breacher.json",
+      "bytes": 10184,
+      "sha256": "31b5bc216adc331044088473ad0d66a8a27f09d98ec4651e36fbe4916f04422b"
+    },
+    {
       "path": "assets/derivatives/weapon-flamethrower.json",
       "bytes": 10404,
       "sha256": "02a93765405f85972c30ffccae89c79416cbb8c40b4cd7099934e537b218905d"
+    },
+    {
+      "path": "assets/derivatives/weapon-magistrate.json",
+      "bytes": 6275,
+      "sha256": "f9f12fda8439fc4f99674c7637f29e107c1d94771e2fd9dcd83065f4507f2b5b"
     },
     {
       "path": "assets/derivatives/weapon-putter.json",
@@ -5759,6 +5774,16 @@
       "sha256": "2bfc85c2d8d99a8a785b4406809d8b237db1661f96895f7c145e5680ee4758e3"
     },
     {
+      "path": "assets/models/weapon-barrage.glb",
+      "bytes": 2446756,
+      "sha256": "87c2f95453b1523fd1ce90f605e2db7a9d350460f44b9548969ae21fe2145057"
+    },
+    {
+      "path": "assets/models/weapon-breacher.glb",
+      "bytes": 1934956,
+      "sha256": "3ffa238aadbe448c2673d2a28b9c8ef7dcaad9f11ddc613d9803bc0c8fc22741"
+    },
+    {
       "path": "assets/models/weapon-coach-gun.glb",
       "bytes": 3173172,
       "sha256": "fd9a3e400a67c6ffe34602a1b84dc51fa0821b5ab899a0f61ff30829729e123b"
@@ -5792,6 +5817,11 @@
       "path": "assets/models/weapon-machete.glb",
       "bytes": 777728,
       "sha256": "6da5276e9e86ee217e94f7669f6261140b1aaac21bf815a075f5561f4eafa2e2"
+    },
+    {
+      "path": "assets/models/weapon-magistrate.glb",
+      "bytes": 4490652,
+      "sha256": "1c16fffc8c07fd442502fdb16abdf314049b14d898b7692b58ab7e2ff27a62ad"
     },
     {
       "path": "assets/models/weapon-overwatch.glb",

@@ -495,11 +495,11 @@ async function buildBarrage() {
   ops.push({op: 'kitbash', why: 'a red-dot sight on the receiver rail (the scope is gone): the Stub\'s own sight islands, moved rigidly', source: 'stub', ...sp.rec, by: dS.map(r5),
     rail: {x: railX, topY: r5(railTop), probes: RAIL_Z, rule: 'the top hit of a ray along Y through the rail at x -0.007 (the Overwatch\'s sight line) at each probe z; the sight\'s base set on the highest, sunk 0.5 mm'}});
   // 4. the feed box: the 5.56 can, a quarter turn (its stencilled faces to the gun's sides), scaled, its top centre at the magazine well
-  //    (moved 18.3 mm forward so its rear stays ahead of the trigger guard, where the magazine's rear was); the Overwatch's own magazine
-  //    is dropped
+  //    (moved 26.5 mm forward so its rear stays ahead of the trigger guard, where the magazine's rear was); the Overwatch's own magazine
+  //    is dropped. Scale 0.7: a 100-round box ~0.115 m long and ~0.12 m deep, its bottom level with the grip's
   const feed = can.meshes['ammo-556-t25'];
   if (!ow.pivots.Magazine) fail('the Overwatch has no Magazine node');
-  const CAN = {scale: 0.6, topSink: 0.01, well: ow.pivots.Magazine, forward: 0.0183};
+  const CAN = {scale: 0.7, topSink: 0.01, well: ow.pivots.Magazine, forward: 0.0265};
   xform(feed, p => [p[2], p[1], -p[0]], n => [n[2], n[1], -n[0]]);
   scaleAll(feed, CAN.scale);
   const fb = bounds(feed);
