@@ -112,6 +112,21 @@ describe('Grand Terminal generator', () => {
     }
   });
 
+  it('signs the way: run plates at the mouths, the signature spaces named at their doors, hung plates under real ceilings', () => {
+    for (const s of SEEDS) {
+      const L = layoutOf(s), info = L.signs.filter(q => q.kind === 'info');
+      const runs = info.filter(q => /^(UP|DOWN) · /.test(q.text));
+      expect(runs.length, `seed ${s}: run plates`).toBeGreaterThanOrEqual(8);
+      for (const name of ['HILL COURT', 'FOOD ALLEY', 'COIN LOCKERS', 'BELL COURT']) expect(info.some(q => q.text === name), `seed ${s}: ${name}`).toBe(true);
+      for (const q of [...runs, ...info.filter(x => x.hang && x.text === 'HILL COURT')]) {
+        const a = L.areas[q.area], g = L.levels[q.level ?? 0].grid, [cx, cy] = g.cellOf(q.x, q.z), floor = g.floorOf(g.idx(cx, cy));
+        expect(a.ceil - floor, `seed ${s}: '${q.text}' hangs under a near ceiling`).toBeLessThanOrEqual(7.0);
+        expect(q.y, `seed ${s}: '${q.text}' over head height`).toBeGreaterThan(floor + 2.2);
+        expect(q.y).toBeLessThan(a.ceil);
+      }
+    }
+  });
+
   it('keeps the station dresser out of the held spaces and every hero prop off door cells and run landings', () => {
     const ALLOWED = new Set<string>([...TERMINAL_KINDS, 'mallBench', 'planterTree', 'skyDPottedPalm', 'bin', 'cafeBistroTable', 'cafeChair', 'skyDFigTree', 'skyArchBenchPlanter']);
     for (const s of SEEDS) {
