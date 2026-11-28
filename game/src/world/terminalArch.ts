@@ -24,9 +24,9 @@ import {CELL, FLOOR, VOID} from '../gen/grid';
 import type {Level, RailRun} from '../gen/levels';
 import type {BuildSteps} from '../core/pacedBuild';
 import type {WorldMaterials} from './materials';
-import type {BuiltFace} from './levelGeometry';
+import {cellCeil, type BuiltFace} from './levelGeometry';
 import type {SeeRect} from './levelCulling';
-import {CANOPY_DIM, GABLE, buildCanopy, buildGables, canopyPlan, skinY, type CanopyPlan, type CanopyStats, type GableStats} from './terminalCanopy';
+import {CANOPY_DIM, GABLE, buildCanopy, buildGables, canopyPlan, facetSkinY, skinY, type CanopyPlan, type CanopyStats, type GableStats} from './terminalCanopy';
 import {TERMINAL_ORDER, terminalMaterials, type TerminalMaterials} from './terminalMaterials';
 import {TMesh, TMeshSet} from './terminalMesh';
 import {buildTerminalExterior, type ExteriorStats} from './terminalExterior';
@@ -144,18 +144,65 @@ export class TerminalArch {
     return null;
   }
 
-  /** The hall's gable end faces: a concrete base to GABLE.baseY, nothing above (the glazed curtain wall stands there). */
+  /**
+   * The hall's gable end faces: a concrete base to GABLE.baseY, nothing above (the glazed curtain wall stands there). Inside the hall,
+   * the band's wall faces that lie wholly over the canopy skin (the stepped vault ceiling's risers, the trench bands' flat tops) drop:
+   * they would stand through the roof (seen from the terraces) and over the glass strips.
+   */
   remapFaces<F extends BuiltFace>(faces: F[]): F[] {
     const h = this.info.hall, top = GABLE.baseY, out: F[] = [];
     for (const f of faces) {
       const alongX = Math.abs(f.z0 - f.z1) < 1e-9;
       const zm = (f.z0 + f.z1) / 2;
       const gable = !alongX && !f.slope && zm > h.z0 && zm < h.z1 && ((Math.abs(f.x0 - h.gableW) < 1e-3 && f.nx > 0) || (Math.abs(f.x0 - h.gableE) < 1e-3 && f.nx < 0));
-      if (!gable) { out.push(f); continue; }
+      if (!gable) { if (!this.overCanopy(f)) out.push(f); continue; }
       if (f.y0 >= top - 0.02) continue;
       out.push({...f, finish: 'concrete', y1: Math.min(f.y1, top), openings: f.openings.map(o => ({...o, top: Math.min(o.top, top)}))});
     }
     return out;
+  }
+
+  /** A face strictly inside the hall whose bottom is at / over the drawn canopy skin at its lowest point (the springing side). */
+  private overCanopy(f: BuiltFace): boolean {
+    const h = this.info.hall, xm = (f.x0 + f.x1) / 2, zm = (f.z0 + f.z1) / 2;
+    const y0 = f.slope ? Math.min(f.y0, f.slope.b0, f.slope.b1) : f.y0; // (a sloped face's bottom edge: its lower end)
+    if (y0 < h.springY - 0.6 || xm <= h.x0 + 1e-3 || xm >= h.x1 - 1e-3 || zm <= h.z0 + 1e-3 || zm >= h.z1 - 1e-3) return false;
+    const s = Math.min(facetSkinY(this.plan, Math.max(h.z0, Math.min(f.z0, f.z1))), facetSkinY(this.plan, Math.min(h.z1, Math.max(f.z0, f.z1))));
+    return y0 >= s - 0.3;
+  }
+
+  /** The drawn canopy soffit over (x, z) at its lower side within `r` m in z (+Infinity outside the hall). */
+  private soffitAt(x: number, z: number, r = 0): number {
+    const h = this.info.hall;
+    if (x <= h.x0 || x >= h.x1 || z <= h.z0 || z >= h.z1) return Infinity;
+    return Math.min(facetSkinY(this.plan, Math.max(h.z0, z - r)), facetSkinY(this.plan, Math.min(h.z1, z + r))) - 0.02;
+  }
+
+  /**
+   * The station columns end at the ceiling over them: a bridge's / the plaza's deck (they carry it, never stand through it) or the
+   * canopy's drawn soffit (never through the roof). Columns elsewhere are unchanged.
+   */
+  clipColumns<P extends {x: number; y: number; z: number; h: number}>(list: readonly P[]): P[] {
+    return list.map(p => {
+      const top = Math.min(this.rodTop(p.x, p.y + 0.1, p.z, p.y + p.h), this.soffitAt(p.x, p.z, 0.35));
+      return p.y + p.h > top && top > p.y + 1 ? {...p, h: top - p.y} : p;
+    });
+  }
+
+  /**
+   * A hanging sign's drop-rod top at (x, z) for a sign at height y (the builder's area ceiling `ceil`): the cell ceiling the sign hangs
+   * in (a bridge deck over a platform, not the hall's), never over the canopy soffit.
+   */
+  rodTop(x: number, y: number, z: number, ceil: number): number {
+    const i = Math.floor(z / CELL) * this.W + Math.floor(x / CELL);
+    let top = ceil;
+    for (const lv of this.levels) {
+      const g = lv.grid;
+      if (i < 0 || i >= g.cells.length || g.cells[i] !== FLOOR) continue;
+      const f = g.floorOf(i), c = cellCeil(g, i);
+      if (f <= y + 0.05 && c > y) { top = Math.min(top, c); break; }
+    }
+    return Math.min(top, this.soffitAt(x, z));
   }
 
   /** Flat railing runs are drawn as the arch's glass balustrades (the Sky Walk's as its tube walls); sloped / parapet runs stay the builder's. */

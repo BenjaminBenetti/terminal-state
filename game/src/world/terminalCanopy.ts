@@ -285,6 +285,21 @@ export function buildCanopy(p: CanopyPlan, set: TMeshSet): CanopyStats {
   return stats;
 }
 
+/**
+ * The DRAWN skin's height over world z: the facet (segment k..k+1 of the seg-sided arch) under z, linearly between its boundary points
+ * (the facets sag below the ellipse between them; things that meet the soffit end here). -Infinity outside the hall.
+ */
+export function facetSkinY(p: CanopyPlan, z: number): number {
+  if (z < p.z0 || z > p.z1) return -Infinity;
+  for (let k = 0; k < p.seg; k++) {
+    const a = archPoint(p, thOf(p, k)), b = archPoint(p, thOf(p, k + 1));
+    if (z > b.z && k < p.seg - 1) continue;
+    const t = b.z - a.z > 1e-9 ? Math.min(1, Math.max(0, (z - a.z) / (b.z - a.z))) : 0;
+    return a.y + (b.y - a.y) * t - CANOPY_DIM.skinDrop;
+  }
+  return -Infinity;
+}
+
 /** The skin's height over world z (the glass line): the vault ellipse minus SKIN_DROP. */
 export function skinY(p: Pick<CanopyPlan, 'z0' | 'z1' | 'spring' | 'rise'>, z: number): number {
   return vaultY({z0: p.z0, z1: p.z1, springY: p.spring, apexY: p.spring + p.rise}, z) - CANOPY_DIM.skinDrop;

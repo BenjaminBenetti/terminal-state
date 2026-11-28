@@ -14,7 +14,7 @@ import {BUNKER_SPAWN_PROFILE} from '../src/ai/spawnTables';
 import {BASELINE_PROFILE} from '../src/items/lootTables';
 import type {StationLayout} from '../src/gen/station';
 import {CELL} from '../src/gen/grid';
-import {CANOPY_DIM, GABLE, canopyGlazedMask, canopyPlan, vaultY} from '../src/world/terminalCanopy';
+import {CANOPY_DIM, GABLE, canopyGlazedMask, canopyPlan, facetSkinY, vaultY} from '../src/world/terminalCanopy';
 import {TERMINAL_SKYLINE, TERMINAL_SKYLINE_KEYS, skylinePlan, terminalModelKeysFor} from '../src/world/terminalExterior';
 import {TERMINAL_SKY} from '../src/world/terminalMaterials';
 import {TERMINAL_DAYLIGHT, terminalSkyColumns, terminalSkyField} from '../src/world/terminalSkylight';
@@ -119,6 +119,66 @@ describe('terminal arch (seed 1, built once)', () => {
     w.group.traverse(o => { if (o.userData.bedEndVoid) voids++; });
     expect(voids).toBe(0);
     for (const m of meshes(w, /^ride-gate-wall-/)) { m.geometry.computeBoundingBox(); expect(m.geometry.boundingBox!.max.y).toBeLessThanOrEqual(GABLE.baseY + 0.01); }
+  });
+
+  it('stands nothing through the canopy: no band wall over the skin inside the hall, the station columns end at its soffit', () => {
+    const h = L.terminal!.hall, p = canopyPlan(L)!;
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+    let over = 0, walls = 0;
+    for (const m of meshes(w, /^arch-/)) {
+      const g = m.geometry, P = g.attributes.position as THREE.BufferAttribute, idx = g.index!;
+      for (let t = 0; t < idx.count; t += 3) {
+        a.fromBufferAttribute(P, idx.getX(t)); b.fromBufferAttribute(P, idx.getX(t + 1)); c.fromBufferAttribute(P, idx.getX(t + 2));
+        n.copy(b).sub(a).cross(c.clone().sub(a)).normalize();
+        if (Math.abs(n.y) > 0.1) continue;
+        const cx = (a.x + b.x + c.x) / 3, cz = (a.z + b.z + c.z) / 3;
+        if (cx <= h.x0 + 0.01 || cx >= h.x1 - 0.01 || cz <= h.z0 + 0.01 || cz >= h.z1 - 0.01) continue;
+        walls++;
+        if (Math.min(a.y, b.y, c.y) > facetSkinY(p, cz) + 0.05) over++;
+      }
+    }
+    expect(walls).toBeGreaterThan(100);
+    expect(over).toBe(0);
+    // nothing of the station's (columns, sign drop rods, walls) stands over the skin inside the hall
+    const v3 = new THREE.Vector3(), m4 = new THREE.Matrix4(), im4 = new THREE.Matrix4();
+    let cols = 0, poke = 0;
+    w.group.updateMatrixWorld(true);
+    w.group.traverse(o => {
+      const me = o as THREE.Mesh;
+      if (!me.isMesh || me.name.startsWith('terminal-')) return;
+      const P = me.geometry.attributes.position as THREE.BufferAttribute, inst = (me as THREE.InstancedMesh).isInstancedMesh ? me as THREE.InstancedMesh : null;
+      for (let k = 0; k < (inst ? inst.count : 1); k++) {
+        if (inst) { inst.getMatrixAt(k, im4); m4.multiplyMatrices(me.matrixWorld, im4); } else m4.copy(me.matrixWorld);
+        let inHall = false;
+        for (let i = 0; i < P.count; i++) {
+          v3.fromBufferAttribute(P, i).applyMatrix4(m4);
+          if (v3.x <= h.x0 + 0.05 || v3.x >= h.x1 - 0.05 || v3.z <= h.z0 + 0.05 || v3.z >= h.z1 - 0.05) continue;
+          inHall = true;
+          if (v3.y > facetSkinY(p, v3.z) + 0.15) poke++;
+        }
+        if (inHall && me.name.startsWith('prop-column')) cols++;
+      }
+    });
+    expect(poke).toBe(0);
+    expect(cols).toBeGreaterThan(0);
+    // the columns under a bridge / the plaza carry its deck: none stands through one
+    const box = new THREE.Box3();
+    let through = 0, under = 0;
+    for (const im of meshes(w, /^prop-column/) as THREE.InstancedMesh[]) {
+      im.geometry.computeBoundingBox();
+      for (let k = 0; k < im.count; k++) {
+        im.getMatrixAt(k, im4);
+        box.copy(im.geometry.boundingBox!).applyMatrix4(m4.multiplyMatrices(im.matrixWorld, im4));
+        const x = (box.min.x + box.max.x) / 2, z = (box.min.z + box.max.z) / 2;
+        for (const b of L.terminal!.bridges) {
+          if (x <= b.x0 || x >= b.x1 || z <= b.z0 || z >= b.z1 || box.min.y >= b.y) continue;
+          under++;
+          if (box.max.y > b.y + 0.01) through++;
+        }
+      }
+    }
+    expect(under).toBeGreaterThan(0);
+    expect(through).toBe(0);
   });
 
   it('owns every flat railing run (gallery faces, bridges, the plaza well) and draws each as a glass balustrade', () => {

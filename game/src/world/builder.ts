@@ -838,7 +838,8 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
       // tracks, concourses — each level's station storey) are riveted built-up steel H-columns in 'columnPaint' (world/stationColumns.ts)
       const own = list.filter(p => isLevelOwnColumn(layout, p));
       // (task studio-subway-rework-m2-finishing-20261117-111246-01: a version-2+ station's columns in its scheme's paint, world/subwayArch.ts)
-      instances += buildStationColumns(group, own.length ? list.filter(p => !own.includes(p)) : list, sub?.columnMaterial(mats.get('columnPaint')) ?? mats.get('columnPaint'));
+      const station = own.length ? list.filter(p => !own.includes(p)) : list;
+      instances += buildStationColumns(group, term ? term.clipColumns(station) : station, sub?.columnMaterial(mats.get('columnPaint')) ?? mats.get('columnPaint')); // (task studio-station-city-level-20261128-205735-01, lane ARCH: the terminal's end at its canopy soffit)
       if (own.length) {
         // A level's own colonnade (the Bunker vault hall, under its own capitals and beams): the unit-height box scaled per instance in
         // the brushed-steel cladding, as before (task studio-graphics-gpu-materials-toggle-20261114-212239-01, 'pillar')
@@ -905,7 +906,7 @@ export function* buildWorldSteps(layout: StationLayout, mats: WorldMaterials, mo
 
   yield 'world.signs';
   // --- Signs (instanced: shared plates, one face mesh per distinct text) --------------------
-  instances += buildSigns(group, layout, mats, models.sign, addBox);
+  instances += buildSigns(group, layout, mats, models.sign, addBox, term ? (x, y, z, c) => term.rodTop(x, y, z, c) : undefined);
   yield 'world.levelKit';
   // Task track3-eaton-centre-20261031 (lane ARCH): the mall atrium — glass vault + steel arches, glass balustrades, columns, the
   // glass shaft tower, shopfront / blade / level signage, banners, escalator soffits (world/mallArch.ts).
@@ -1109,7 +1110,8 @@ function signTexture(s: SignPlacement, w: number, h: number, pal: PlatePalette |
 }
 
 function buildSigns(group: THREE.Group, layout: StationLayout, mats: WorldMaterials, signModel: GLTF | undefined,
-  addBox: (mat: MatKey, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, rotY?: number) => void): number {
+  addBox: (mat: MatKey, cx: number, cy: number, cz: number, sx: number, sy: number, sz: number, rotY?: number) => void,
+  rodTop?: (x: number, y: number, z: number, ceil: number) => number): number { // (task studio-station-city-level-20261128-205735-01, lane ARCH: the terminal's drop rods end at the real ceiling / canopy soffit)
   const plates: THREE.Matrix4[] = [];
   const stationFrames: THREE.Matrix4[] = [];
   const faces = new Map<THREE.Texture, THREE.Matrix4[]>();
@@ -1162,10 +1164,10 @@ function buildSigns(group: THREE.Group, layout: StationLayout, mats: WorldMateri
     if (s.hang) {
       // Two drop rods to the ceiling.
       const ceil = layout.areas[s.area]?.ceil ?? s.y + 1;
-      const rod = ceil - (s.y + h / 2);
-      if (rod > 0.05) {
-        const ax = Math.cos(s.rot) * w * 0.38, az = -Math.sin(s.rot) * w * 0.38;
-        for (const k of [-1, 1]) addBox('steel', s.x + ax * k, s.y + h / 2 + rod / 2, s.z + az * k, 0.015, rod, 0.015);
+      const ax = Math.cos(s.rot) * w * 0.38, az = -Math.sin(s.rot) * w * 0.38;
+      for (const k of [-1, 1]) {
+        const rx = s.x + ax * k, rz = s.z + az * k, rod = (rodTop ? rodTop(rx, s.y, rz, ceil) : ceil) - (s.y + h / 2);
+        if (rod > 0.05) addBox('steel', rx, s.y + h / 2 + rod / 2, rz, 0.015, rod, 0.015);
       }
     }
   }
