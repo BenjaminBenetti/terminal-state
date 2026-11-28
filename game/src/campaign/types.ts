@@ -3,7 +3,7 @@
 // player's own train. Every network node is its OWN persistent world.
 //
 // Identity: a StationId names ONE node (one world, one seed, its own loot / enemies / objectives / dead state); its `archetype`
-// (a LevelId: 'subway' | 'office' | 'mall' | 'market' | 'bunker' | 'skyways' | 'reactor') only says WHICH generator builds it. Two Subway nodes are two different
+// (a LevelId: 'subway' | 'office' | 'mall' | 'market' | 'bunker' | 'terminal' | 'skyways' | 'reactor') only says WHICH generator builds it. Two Subway nodes are two different
 // worlds. Section memory / lane stores are keyed by the station (`sectionId({level, section, station})` = `${station}:${section}`).
 //
 // Seeds: the network has its own `seed` (graph layout, names, archetypes) and every node a `levelSeed` derived from it by a
@@ -26,8 +26,20 @@ export type StationId = string;
  * 5 % out of the Subway's share, APPENDED LAST — 60 / 10 / 10 / 10 / 5 / 5: of the 39 ordinary nodes 23 Subway (incl. the start), 4 Office,
  * 4 Mall, 4 Skyways, 2 Market, 2 Bunker (largest remainder; the market / bunker tie goes by key order). Appended last, the special-node
  * placement draws of the earlier archetypes are unchanged for a network seed: two of its Subway nodes become Bunkers.
+ * Task studio-station-city-level-20261128-205735-01 (lane REG; user: 10 percentage points of the network allocation, taken from the
+ * Subway ONLY): + the Grand Terminal 10 % out of the Subway's share, APPENDED LAST — 50 / 10 / 10 / 10 / 5 / 5 / 10: of the 39 ordinary
+ * nodes 19 Subway (incl. the start), 4 Office, 4 Mall, 4 Skyways, 2 Market, 2 Bunker, 4 Terminal (largest remainder; the non-Subway
+ * shares unchanged). Appended last, the special-node placement draws of the earlier archetypes are unchanged for a network seed whose
+ * board is accepted under both censuses: four of its Subway nodes become Grand Terminals.
  */
-export const ORDINARY_WEIGHTS: Readonly<Record<Exclude<LevelId, 'reactor'>, number>> = {subway: 0.6, office: 0.1, mall: 0.1, skyways: 0.1, market: 0.05, bunker: 0.05};
+export const ORDINARY_WEIGHTS: Readonly<Record<Exclude<LevelId, 'reactor'>, number>> = {subway: 0.5, office: 0.1, mall: 0.1, skyways: 0.1, market: 0.05, bunker: 0.05, terminal: 0.1};
+/**
+ * Task studio-station-city-level-20261128-205735-01 (lane REG): the weights every network generated BEFORE the Grand Terminal was drawn
+ * with (23 / 4 / 4 / 4 / 2 / 2, no terminal). Saved networks are never regenerated (validateNetwork accepts every census below): an
+ * existing campaign keeps its worlds — no visited Subway world turns into a terminal; terminal nodes appear in campaigns started on this
+ * build.
+ */
+export const PRE_TERMINAL_WEIGHTS: Readonly<Partial<Record<Exclude<LevelId, 'reactor'>, number>>> = {subway: 0.6, office: 0.1, mall: 0.1, skyways: 0.1, market: 0.05, bunker: 0.05};
 /**
  * Task studio-bunker-level-20261109-072224-01 (lane LEVEL): the weights every network generated BEFORE the Bunker was drawn with
  * (25 / 4 / 4 / 4 / 2, no bunker). Saved networks are never regenerated (validateNetwork accepts every census below): an existing campaign
@@ -47,7 +59,7 @@ export const PRE_MARKET_WEIGHTS: Readonly<Partial<Record<Exclude<LevelId, 'react
  */
 export const PRE_SKYWAYS_WEIGHTS: Readonly<Partial<Record<Exclude<LevelId, 'reactor'>, number>>> = {subway: 0.8, office: 0.1, mall: 0.1};
 
-/** Network size: ~40 nodes = 39 ordinary (largest remainder of the weights: 23 Subway incl. the start, 4 Office, 4 Mall, 4 Skyways, 2 Market, 2 Bunker) + exactly 1 Reactor. */
+/** Network size: ~40 nodes = 39 ordinary (largest remainder of the weights: 19 Subway incl. the start, 4 Office, 4 Mall, 4 Skyways, 2 Market, 2 Bunker, 4 Terminal) + exactly 1 Reactor. */
 export const NETWORK_SIZE = {ordinary: 39, reactor: 1} as const;
 
 /** A station of the network. */

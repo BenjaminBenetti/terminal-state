@@ -78,6 +78,9 @@ export const LEVEL_ONLY_RULES: readonly LevelOnlyRule[] = [
   // world/marketTextures.ts)
   // task studio-bunker-level-20261109-072224-01: the Bunker's own flavour models (assets/bunkerKit.generated.ts; build-bunker-kit.mjs)
   {level: 'bunker', path: /^(?:\.\/)?assets\/models\/bunker-[A-Za-z0-9_-]+\.glb$/},
+  // task studio-station-city-level-20261128-205735-01 (lane REG): the Grand Terminal's own future models (terminal-*.glb; none yet). The
+  // families it borrows from other levels are added to their owners' `also` lists by the lanes that place them.
+  {level: 'terminal', path: /^(?:\.\/)?assets\/models\/terminal-[A-Za-z0-9_-]+\.glb$/},
   {level: 'market', path: /^(?:\.\/)?assets\/(?:models\/market-[A-Za-z0-9_-]+\.glb|textures\/market\/[A-Za-z0-9_/-]+\.(?:png|jpg|jpeg|webp|ktx2))$/},
   // task studio-surface-run-opus-rebuild-20261116-020827-01: SURFACE RUN — the district's own files (surface-*.glb: the military truck …;
   // textures/surface/**). The district (gen/surface/surfaceRun.ts sectionAssetLevel: asset family 'surface', whatever its host) ALSO

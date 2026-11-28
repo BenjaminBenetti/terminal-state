@@ -5,8 +5,9 @@
 // cola, juice, water — bread and the Skyways ramen food stay as they are), a seeded hash of its STABLE identity (station seed + holder
 // kind / index + lot id; or the layout pickup index) picks a member of the same FAMILY (items/pantryFood.ts), weighted by context: the
 // logical level's palette (which pantry items a level stocks: rice crackers in Skyways / Market / Mall / Office shops, field rations and
-// ration bricks in the Subway / Office / Reactor / Market / Bunker, ...), the holder's loot theme and slot (rations in security / service rooms and
-// lockers, milk and pudding in fridges, iced coffee in vending machines ...). The old item stays one member of its family (KEEP share).
+// ration bricks in the Subway / Office / Reactor / Market / Bunker, rice crackers and pickles in the Grand Terminal's food hall, ...), the
+// holder's loot theme and slot (rations in security / service rooms and lockers, milk and pudding in fridges, iced coffee in vending
+// machines ...). The old item stays one member of its family (KEEP share).
 //
 // What it never does: no table row is re-weighted, no RNG stream is drawn (a pure hash), nothing is added or removed — one lot stays one
 // lot with the same count, position and lot slot, so every non-food lot, every ammo / medicine / material roll and every placement of
@@ -88,6 +89,11 @@ export const LEVEL_PANTRY: Readonly<Record<string, readonly PantryId[]>> = {
   // oats, long-life milk, canned coffee, bottled drinks (no fresh-shop snacks)
   bunker: [RAISINS, HONEY, JERKY, SALTINES, TRAIL_MIX, FIELD_RATION, RATION_BRICK, CORNED_BEEF, SARDINES, PICKLES, WAX_CHEESE, PEANUT_BUTTER,
     ROLLED_OATS, ICED_COFFEE, UHT_MILK, ICED_TEA, SPORTS_DRINK],
+  // the grand terminal (task studio-station-city-level-20261128-205735-01): a rail terminal's food hall, station kiosks and
+  // take-away counters — rice crackers, pickles, pudding cups, iced tea / coffee in the vending rows, juice and long-life milk, the
+  // travellers' snacks (no field rations, no ration bricks)
+  terminal: [RICE_CRACKERS, PICKLES, PUDDING_CUPS, FRUIT_PUREE, BUTTER_COOKIES, JERKY, TRAIL_MIX, SARDINES, SMOKED_SAUSAGE, WAX_CHEESE,
+    ICED_TEA, ICED_COFFEE, GINGER_SODA, JUICE_BOXES, UHT_MILK, SPORTS_DRINK],
 };
 
 /** The pantry items `level` can realize (its palette; every item for an unknown level). */
@@ -154,7 +160,7 @@ function lean(id: PantryId, c: PantryContext): number {
     if (id === TRAIL_MIX) k *= 1.2;
   }
   if (t === 'service' && id === SPORTS_DRINK) k *= 1.5;
-  if ((L === 'skyways' || L === 'market') && id === RICE_CRACKERS) k *= 1.8;
+  if ((L === 'skyways' || L === 'market' || L === 'terminal') && id === RICE_CRACKERS) k *= 1.8; // (+ the terminal's food hall: task studio-station-city-level-20261128-205735-01)
   if (L === 'market') {
     if (id === HONEY) k *= 1.5;
     if (id === WAX_CHEESE || id === SMOKED_SAUSAGE) k *= 1.3;

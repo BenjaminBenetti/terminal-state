@@ -81,7 +81,7 @@ describe('layout version policy and the roll', () => {
   });
 
   it('a campaign station: an old visited mall keeps version 1, a new one records version 2 on its first build (Game.generateSection)', () => {
-    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
+    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, terminal: 8, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
     const oldKey = {level: 'mall' as const, section: 'main', station: 'st-old'}, newKey = {level: 'mall' as const, section: 'main', station: 'st-new'};
     run.memory(oldKey).visits = 2;
     const version = (k: typeof oldKey) => {

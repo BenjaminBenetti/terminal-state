@@ -22,7 +22,10 @@ import type {TrackExtConfig} from '../gen/trackExt/types';
 // compact calm settlement the player's train pulls into for a pit stop (no enemies, clean air, six trader stalls, housing, a kitchen).
 // Task studio-bunker-level-20261109-072224-01 (lane LEVEL): + 'bunker' — THE BUNKER (gen/bunker/index.ts generateBunkerLevel): a buried
 // station at the vault door of a civil-defence shelter descending through real storeys to its central processing core.
-export type LevelId = 'subway' | 'office' | 'mall' | 'market' | 'bunker' | 'skyways' | 'reactor';
+// Task studio-station-city-level-20261128-205735-01 (lane REG): + 'terminal' — THE GRAND TERMINAL (gen/terminal/index.ts
+// generateTerminalLevel): a fictional "terminal city" of the Sorakado chain — a vast glass-roofed train hall with bridge plazas over the
+// open tracks, gate buildings and a roof garden and farm. After the Bunker: Skyways stays second-to-last, the Reactor last.
+export type LevelId = 'subway' | 'office' | 'mall' | 'market' | 'bunker' | 'terminal' | 'skyways' | 'reactor';
 
 /** A section of a logical level: every level is one section, 'main' (one continuous world). */
 export interface SectionKey {

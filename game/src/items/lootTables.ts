@@ -1464,6 +1464,14 @@ export const MARKET_PROFILE: LootProfile = {
 };
 
 /**
+ * Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — today's shared tables, no overrides yet (like
+ * Skyways / the Bunker): its concourses, kiosks, food alley and back-of-house rooms carry existing station purposes, so the holders stock
+ * by theme through BASE_TABLES — the finite food / drink plan, the additive BASE_SALVAGE lot, the station fuel plan. No merchant stock,
+ * no currency loot. The level's own tuning (if any) goes into `overrides` (docs/loot-tables.md, docs/terminal.md).
+ */
+export const TERMINAL_PROFILE: LootProfile = {id: 'terminal', label: 'Grand Terminal', tables: BASE_TABLES, overrides: {}};
+
+/**
  * THE PER-LEVEL PROFILES. Subway / Office / Skyways use the base tables with NO overrides (their basic salvage is BASE_SALVAGE); the mall
  * and the Reactor bring their own salvage (it replaces the base one); the market lets only its workshop's basic salvage through. A new
  * level adds its entry here (Record<LevelId, …> makes that mandatory) and inherits the base salvage by rolling BASE_TABLES; a deeper
@@ -1487,6 +1495,8 @@ export const PROFILES: Readonly<Record<LevelId, LootProfile>> = {
   // holders stock by theme through BASE_TABLES — the finite food / drink plan, the additive BASE_SALVAGE lot, the station fuel plan;
   // ammo only in the armoury by its purpose's rule. No merchant stock, no currency loot.
   bunker: {id: 'bunker', label: 'Bunker', tables: BASE_TABLES, overrides: {}},
+  // Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — today's shared tables, no overrides (TERMINAL_PROFILE).
+  terminal: TERMINAL_PROFILE,
 };
 
 /** The loot profile of a logical level. */
