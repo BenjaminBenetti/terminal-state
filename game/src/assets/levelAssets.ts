@@ -65,6 +65,10 @@ export const LEVEL_ONLY_RULES: readonly LevelOnlyRule[] = [
   // finishes (world/builder.ts BunkerArch), the shelter hero props (REACTOR_X_KIT bunk bed, radio console, air filtration unit, blast
   // door), the auxiliary generator (REACTOR_KIT.generator: the objective's three generators), control consoles / switchgear — a Bunker
   // fetches only the keys its own layout places (selectLevelKeys), never another level's
+  // task studio-station-city-level-20261128-205735-01 (lane ARCH): the Reactor surface's ruined-city models (reactor-city-*.glb: high-rise,
+  // apartment, garage skeleton) also stand in the Grand Terminal's far skyline (world/terminalExterior.ts; still the Reactor's family, the
+  // terminal fetches only these keys) — matched before the general Reactor rule; bunker / surface keep what the general rule allows them
+  {level: 'reactor', also: ['bunker', 'surface', 'terminal'], path: /^(?:\.\/)?assets\/models\/reactor-city-[A-Za-z0-9_-]+\.glb$/},
   {level: 'reactor', also: ['bunker', 'surface'], path: /^(?:\.\/)?assets\/(?:models\/reactor-[A-Za-z0-9_-]+\.glb|textures\/reactor\/[A-Za-z0-9_/-]+\.(?:png|jpg|jpeg|webp|ktx2))$/},
   // task studio-mall-parking-glass-followup-20261117-043548-01: the Skyways street wrecks also stand in the MALL's exterior views (the
   // parking-lot window walls' parked cars, the street exits' road wrecks: world/mallVehicles.ts; still the Skyways family; the Mall fetches

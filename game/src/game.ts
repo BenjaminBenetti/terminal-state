@@ -135,6 +135,8 @@ import {installSkywaysExterior} from './world/skywaysExterior'; // task studio-s
 import {skywalkText} from './gen/skyways/skywalkText'; // task studio-skywalk-variety-20261107-231448-01: player-facing Skyways wording
 import {installOfficeAtmosphere} from './world/officeAtmosphere'; // Task office-overhaul-20261030 (lane ARCH): office textures, roof outdoor fog
 import {installMallAtmosphere} from './world/mallAtmosphere'; // Task track3-eaton-centre-20261031 (lane ARCH): the mall's light haze / far plane
+import {installTerminalAtmosphere} from './world/terminalAtmosphere'; // task studio-station-city-level-20261128-205735-01 (lane ARCH): the Grand Terminal's daylight haze (never green) / far plane / skyline models
+import {installTerminalArchTextures} from './world/terminalArchTextures'; // (lane ARCH) the terminal's Codex floor / canopy-soffit sets
 import {installReactorArch} from './world/reactor/archInstall'; // task reactor-build-20261101 (lane ARCH): Reactor surface sets, deep haze / far plane, kit visuals tick
 import {installReactorCoreLights} from './world/reactor/coreLights'; // task reactor-expansion-20261101 (lane CORE)
 import {REACTOR_MODEL_FILES} from './world/reactor/archAssets'; // task reactor-build-20261101 (lane ARCH): the lead's Reactor GLB kit (level-only)
@@ -1147,6 +1149,8 @@ export class Game {
     this.sectionModelKeys.push(skywaysDestModelKeysFor); // task studio-skyways-destinations-20261106-170011-01 (lane LANDMARKS): the destinations' skyways-d-* models
     this.sectionModelKeys.push(skywaysGardenModelKeysFor); // (task studio-skyways-rework-20261107-054512-01, lane ARCH) the planters' foliage (the office potted plant)
     this.sectionModelKeys.push(marketBridgeModelKeys); // task studio-survivor-market-crevice-20261116-074419 (lane VIEW): the bridge kit, only for a version-5 market with bridges
+    installTerminalAtmosphere(this); // task studio-station-city-level-20261128-205735-01 (lane ARCH): terminal = neutral daylight haze, raised far plane, culler fog distance, skyline model keys (inert elsewhere; after the other atmospheres: its build runs last)
+    installTerminalArchTextures(this); // (lane ARCH) the terminal's Codex floor / canopy-soffit sets behind its loading screen (inert elsewhere)
     this.sectionPreloads.push(layout => preloadOfficeAssets(layout, {models: false})); // Iteration 16 (WORLD-GEN): office textures before the build (models come via propModels)
     // Task studio-baked-lighting-reflections-20261114-050258-01: the station's cached enhanced bake, read before the build (nothing when
     // Enhanced lighting is off or the station is the Reactor: the cache is not even opened)
@@ -1718,7 +1722,7 @@ export class Game {
     this.levelResources.retainOnly(assetLevel, fn => this.retire(fn)); // lane PACKAGE (track3): the previous level's textures now, its owned GPU resources after the warm-up
     // Task track3-eaton-centre-20261031 (lane PERF): the mall's InstancedMeshes share one program per material (render/instancing.ts:
     // three gives every small InstancedMesh its own program; the atrium shows ~740 at once); Subway / Office build as before.
-    setAttributeInstancing(!!this.layout.mall || !!this.layout.reactor); // task reactor-build-20261101 (lane ARCH): + the Reactor's open pit (every tier in view)
+    setAttributeInstancing(!!this.layout.mall || !!this.layout.reactor || !!this.layout.terminal); // task reactor-build-20261101 (lane ARCH): + the Reactor's open pit (every tier in view); + the Grand Terminal's hall (lane ARCH, station-city)
     // (lane PERF) in the mall the level's lazy models AND the boot models drop their decoded images once uploaded (GPU textures and
     // what is drawn unchanged; the colour samplers read exact thumbnails: assets/textureRelease.ts)
     if (this.layout.mall) {

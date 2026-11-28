@@ -232,7 +232,7 @@ class GateLeaves extends THREE.InstancedMesh {
 }
 
 /** Build the static gates of `layout` into `group` (null: the level has none — no car, or a station tunnel continues both ends). */
-export function buildRideGates(group: THREE.Group, layout: StationLayout, mats: WorldMaterials): RideGatesBuilt | null {
+export function buildRideGates(group: THREE.Group, layout: StationLayout, mats: WorldMaterials, opts?: {faceTop?: number}): RideGatesBuilt | null {
   const p = playerTrainPlacement(layout);
   if (!p) return null;
   const r = ridePortals(layout, p), list = [r.front, r.rear].filter(q => q.kind === 'gate');
@@ -246,7 +246,10 @@ export function buildRideGates(group: THREE.Group, layout: StationLayout, mats: 
     // 1. the headwall, in the end wall's own finish
     const ref = endWallOf(group, q);
     const wa = new Acc();
-    headwall(wa, front, q.out, q.face, openings, ref?.uv ?? ((z, y) => [q.out * z / ts.u, (y - q.face.y0) / ts.v]));
+    // (task studio-station-city-level-20261128-205735-01, lane ARCH: `faceTop` stops the headwall at a level's own end-wall top — the Grand
+    // Terminal's gable base, glazed above; absent: the bed's whole end face, as before)
+    const face = opts?.faceTop !== undefined && opts.faceTop < q.face.y1 ? {...q.face, y1: Math.max(q.face.y0 + RIDE_BOX.ceil + 0.5, opts.faceTop)} : q.face;
+    headwall(wa, front, q.out, face, openings, ref?.uv ?? ((z, y) => [q.out * z / ts.u, (y - q.face.y0) / ts.v]));
     const wall = mesh(wa.geometry()!, ref?.material ?? mats.get('tunnel'), `ride-gate-wall-${key}`, p.level);
     // 2. the frames (the reveal from just proud of the headwall back to the end face), hinges, a dummy's lock bar
     const fa = new Acc();
