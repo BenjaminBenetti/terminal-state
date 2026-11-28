@@ -413,6 +413,26 @@ export function carveTerminal(k: Kit, f: TerminalFrame, rng: Rng): TerminalCarve
     k.reserve(gap.h === 1 ? {x: gap.x - 1, y: gap.y, w: gap.w + 2, h: 1} : {x: gap.x, y: gap.y - 1, w: 1, h: gap.h + 2});
     return sf;
   };
+  /** Back-of-house rooms off the wall `s` of hall `P` (storey `lv`) where the rock is free: staff rooms, storage, utility, closets. */
+  function rooms(P: Area, lv: number, s: Side, target: number): number {
+    const pr: Rect = mirror ? {x: W - P.x - P.w, y: P.y, w: P.w, h: P.h} : {x: P.x, y: P.y, w: P.w, h: P.h};
+    const types: [Area['type'], 'room' | 'closet', string, number][] = [['storage', 'room', 'Storage room', 3], ['crew-room', 'room', 'Staff room', 2],
+      ['utility', 'room', 'Utility room', 1.5], ['stock-room', 'room', 'Stock room', 2], ['supply-closet', 'closet', 'Supply closet', 1], ['janitor-closet', 'closet', 'Janitor closet', 1]];
+    let n = 0;
+    for (let t = pr.x + 2; t < pr.x + pr.w - 8 && n < target; t += 3) {
+      const [type, kind, label] = rng.weighted(types.map(q => [q, q[3]] as const));
+      const along = kind === 'closet' ? rng.int(5, 7) : rng.int(9, 14), deep = kind === 'closet' ? rng.int(5, 6) : rng.int(8, 12);
+      if (t + along > pr.x + pr.w - 1) break;
+      const r: Rect = s === 'N' ? {x: t, y: pr.y - 1 - deep, w: along, h: deep} : {x: t, y: pr.y + pr.h + 1, w: along, h: deep};
+      const gap: Rect = s === 'N' ? {x: t + 1, y: pr.y - 1, w: 3, h: 1} : {x: t + 1, y: pr.y + pr.h, w: 3, h: 1};
+      if (!free(r, lv) || !rock(gap, lv) || k.reserved[M(gap).y * W + M(gap).x]) continue;
+      const a = area(r, lv, kind, type, ceilOf(lv, CLEAR.back), label, {publicSpace: false, parent: P.id});
+      door(gap, P, a, CLEAR.door, false, P.publicSpace ? {staff: true} : {});
+      n++;
+      t += along;
+    }
+    return n;
+  }
   // storey 3 north: the Restaurant Street behind the gallery (west of the court), its eateries on the north side
   let restaurantStreet: Area | null = null;
   {
@@ -433,6 +453,27 @@ export function carveTerminal(k: Kit, f: TerminalFrame, rng: Rng): TerminalCarve
       door({x: gx0, y: hy1 + GAL, w: gateW, h: 1}, galS[1], bellCourt, CLEAR.shopfront, true);
     }
   }
+  // the north building's back of house on storeys 1..3: a service corridor behind the deepest units (west and east of the court /
+  // the gardeners' core; storey 3 west is the Restaurant Street's), a staff passage from each corridor's outer end down to the gallery
+  const UNIT_MAX = 16;
+  const svcRows = {y: hy0 - GAL - 1 - UNIT_MAX - 1 - 4, h: 4};
+  const corridors: {lv: number; area: Area}[] = [];
+  const service = (lv: number, x0: number, x1: number, endAt: 'lo' | 'hi') => {
+    if (x1 - x0 < 24) return;
+    const cr: Rect = {x: x0, y: svcRows.y, w: x1 - x0, h: svcRows.h};
+    if (!free(cr, lv)) return;
+    const c = area(cr, lv, 'service', 'service-corridor', ceilOf(lv, CLEAR.back), 'Service corridor', {publicSpace: false});
+    const px = endAt === 'lo' ? x0 : x1 - 3;
+    const pr: Rect = {x: px, y: svcRows.y + svcRows.h, w: 3, h: hy0 - GAL - 1 - (svcRows.y + svcRows.h)};
+    if (!rock(pr, lv)) return;
+    const pa = area(pr, lv, 'service', 'service-corridor', ceilOf(lv, CLEAR.back), 'Service corridor', {publicSpace: false, parent: c.id});
+    door({x: px, y: hy0 - GAL - 1, w: 3, h: 1}, galN[lv], pa, CLEAR.door, false, {staff: true});
+    corridors.push({lv, area: c});
+  };
+  for (const lv of [1, 2, 3]) {
+    if (lv !== 3) service(lv, hx0 + 3, cx0 - 2, 'lo');
+    service(lv, coreR.x + CORE_W + 2, hx1 - 3, 'hi');
+  }
   const RETAIL: readonly ShopUse[] = ['convenience', 'pharmacy', 'phone', 'keys', 'tech', 'florist', 'newsstand'];
   const CAFES: readonly ShopUse[] = ['coffee', 'bakery', 'juice', 'donut', 'newsstand', 'florist'];
   unitOn(galN[1], 1, 'N', hx0 + 2, hx1 - 2, RETAIL, 9);
@@ -440,6 +481,22 @@ export function carveTerminal(k: Kit, f: TerminalFrame, rng: Rng): TerminalCarve
   unitOn(galN[3], 3, 'N', cx1 + 2, hx1 - 2, ['coffee', 'noodles', 'sushi', 'tech'], 4);
   unitOn(galS[1], 1, 'S', hx0 + 2, hx1 - 2, RETAIL, 8);
   unitOn(galS[2], 2, 'S', hx0 + 2, hx1 - 2, CAFES, 8);
+  // back doors from the corridors into the units that reach them; back rooms behind the corridors
+  for (const {lv, area: c} of corridors) {
+    for (const sf of upper) {
+      if (sf.level !== lv || sf.unit < 0 || sf.side !== 'N') continue;
+      const u = k.areas[sf.unit];
+      if (u.y !== svcRows.y + svcRows.h + 1) continue;
+      const d = k.connect(c, u, 3, 2.3, {arch: false, pick: rng.chance(0.5) ? 0.2 : 0.8, extra: {staff: true}});
+      if (d) sf.backDoor = d.id;
+    }
+    rooms(c, lv, 'N', rng.int(2, 4));
+  }
+  // rooms off the public halls' leftover walls (both buildings, every storey)
+  for (const lv of [1, 2, 3]) rooms(galS[lv], lv, 'S', lv === 3 ? 4 : 1);
+  rooms(south, 0, 'S', 2);
+  rooms(north, 0, 'N', 2);
+  if (bellCourt) rooms(bellCourt, 1, 'S', 1);
 
   // --- 8. The north roof (storey 4, open sky) and the roof farm (storey 5) ------------------------------------------------------
   const roofY0 = MARGIN + 2, roofH = hy0 - roofY0;
