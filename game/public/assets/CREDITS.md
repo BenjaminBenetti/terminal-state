@@ -912,3 +912,28 @@ Original textures generated for this project with Codex native image generation 
 - `assets/textures/lift/lift-cab-bumper-board-{color,normal,orm}.jpg` — worn oiled hardwood bumper board, horizontal grain, cart gouges (Codex call 2)
 - `assets/textures/lift/lift-cab-placards-color.jpg` — four cab placards (capacity plate, stand clear of gate, inspection certificate, load evenly) (Codex call 4)
 <!-- END lift-cab-20261118 -->
+
+<!-- BEGIN terminal-textures-20261128 (build-terminal-textures.mjs) -->
+## Grand Terminal: surface textures, poster / noren / chalkboard / locker art, clock dials, crest
+
+Original textures and flat artwork generated for this project with Codex native image generation (the owned Codex CLI's built-in image_gen tool, text-only prompts), one logged call per source (29 accepted calls), under the user's authorization for the Grand Terminal level (task studio-station-city-level-20261128-205735-01). The posters, prints and dials are fictional designs with no text; no real names, logos or artwork were used as inputs. Runtime derivatives by `tools/asset-pipeline/props/build-terminal-textures.mjs` (deterministic processing only: crop, seam feather, resize, normal / ORM maps derived locally, atlas packing, the crest's alpha from its white ground; provenance: `assets/derivatives/terminal-textures-20261128.json`). Provider terms apply; unapproved prototypes, no licence or commercial clearance implied. Raw masters, prompts and the generation log are kept outside Git.
+
+- `assets/textures/terminal/terminal-gravel-{color,normal,orm}.jpg` — pale grey-white crushed granite gravel raked into parallel ripple furrows (top-down, tileable)
+- `assets/textures/terminal/terminal-moss-{color,normal,orm}.jpg` — dense low cushion / star moss groundcover with a few dwarf grass blades (top-down, tileable)
+- `assets/textures/terminal/terminal-soil-{color,normal,orm}.jpg` — freshly tilled dark loamy farm soil with clods, pebbles and straw bits (top-down, tileable)
+- `assets/textures/terminal/terminal-paver-{color,normal,orm}.jpg` — flame-finished pale grey speckled granite paving slab face, no joints (tileable)
+- `assets/textures/terminal/terminal-granite-{color,normal,orm}.jpg` — weathered coarse grey granite face with lichen spots and moss-stained hollows (tileable)
+- `assets/textures/terminal/terminal-decking-{color,normal,orm}.jpg` — weathered silver-grey hardwood deck boards running along u, narrow dark gaps (top-down, tileable)
+- `assets/textures/terminal/terminal-bamboo-{color,normal,orm}.jpg` — garden fence panel of vertical whole bamboo poles with two lashed split-bamboo rails (straight-on; tiles along u)
+- `assets/textures/terminal/terminal-tactile-dot-{color,normal,orm}.jpg` — one 300 mm yellow tactile warning block face, 5 x 5 truncated domes (top-down)
+- `assets/textures/terminal/terminal-tactile-line-{color,normal,orm}.jpg` — one 300 mm yellow tactile guiding block face, 4 raised bars along v with rounded ends (top-down)
+- `assets/textures/terminal/terminal-bronze-{color,normal,orm}.jpg` — aged cast bronze with mottled blue-green verdigris patina (tileable)
+- `assets/textures/terminal/terminal-brass-{color,normal,orm}.jpg` — warm brushed brass, fine horizontal brushing, subtle tarnish (tileable)
+- `assets/textures/terminal/terminal-pewter-{color,normal,orm}.jpg` — cast pewter / dark nickel satin metal with faint mottling (tileable)
+- `assets/textures/terminal/terminal-deck-steel-{color,normal,orm}.jpg` — underside of dark charcoal painted trapezoidal ribbed steel roof deck, ribs along v (tileable)
+- `assets/textures/terminal/terminal-terrazzo-{color,normal,orm}.jpg` — polished pale terrazzo, off-white matrix with small grey / white / ochre chips, no strips (tileable)
+- `assets/textures/terminal/terminal-washi-color.jpg` — thin pale translucent washi paper with long plant fibres (tileable; tinted by code)
+- `assets/textures/terminal/terminal-art.jpg` — atlas: six fictional posters, three noren prints, a blank chalkboard, a blank locker-door face
+- `assets/textures/terminal/terminal-dials.jpg` — the two Meeting Clocks' handless dials (brass round, pewter square)
+- `assets/textures/terminal/terminal-crest.png` — the gardeners' crest: an original leaf inside a gear-tooth ring, one colour (alpha derived)
+<!-- END terminal-textures-20261128 -->

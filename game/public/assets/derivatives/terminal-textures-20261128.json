@@ -1,0 +1,3256 @@
+{
+ "schema": "last-line-derivative/1",
+ "asset": "terminal-textures-20261128",
+ "task": "studio-station-city-level-20261128-205735-01",
+ "lane": "ART",
+ "status": "runtime derivatives (crop / seam feather / resize / derived normal + ORM / atlas packing / alpha from the white ground / JPEG or PNG; deterministic processing only) of ORIGINAL textures and art generated for this project with Codex native image_gen (owned Codex CLI, text-only prompts) under the user's authorization for the Grand Terminal level (Codex initial images, no numerical cap); provider terms apply; unapproved prototype, no licence or commercial clearance implied",
+ "rebuild": "node tools/asset-pipeline/props/build-terminal-textures.mjs",
+ "rawStorage": "reference/tasks/station-city-level-20261128-205735/{gen/codex/codex.jsonl, assets-raw/codex/<ID>-a<n>.png, gen/codex/runs/<ID>-a<n>/prompt.txt} (private, outside Git; independent backup with a sha256 manifest)",
+ "generator": "Codex native image_gen (owned Codex CLI)",
+ "tool": "sharp (libvips) + plain JS via tools/asset-pipeline/props/build-terminal-textures.mjs",
+ "surfaces": {
+  "gravel": {
+   "use": "Stone Garden: the raked gravel beds (karesansui)",
+   "subject": "pale grey-white crushed granite gravel raked into parallel ripple furrows (top-down, tileable)",
+   "cls": "gravel",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_GRAVEL",
+    "attempt": 1,
+    "session": "01a22417-d75a-7d31-a80f-79aacfe6f5a3",
+    "requested": "2026-11-28T21:37:51+00:00",
+    "finished": "2026-11-28T21:38:20+00:00",
+    "seconds": 28.2,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_GRAVEL-a1/prompt.txt",
+    "sha256": "b5992b5020521f96403a205b5e46ea0c853fc298c3de2c7f312fca71e1141ba1"
+   },
+   "source": {
+    "file": "TEX_GRAVEL-a1.png",
+    "sha256": "bd1f3b35f68d8e7c8cba9eb9783f1b2988e30a85e53c5cbc01cfc16395601172",
+    "bytes": 4203074,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 94,
+     "w": 1254,
+     "h": 1120,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.9569,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "lines",
+      "cropStart": 94,
+      "cropSize": 1120,
+      "featherPx": 12,
+      "mmPerPx": 0.9569,
+      "lines": 19,
+      "why": "from the first to the last of 19 dark lines (93.647 -> 1213.858 px): the wrap lies in a line"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 2.322,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.008,
+     "applied": false,
+     "after": 0.007
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.002,
+       0.01,
+       0.0015
+      ],
+      [
+       0.02,
+       0.1,
+       0.006
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.85-0.95 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      120,
+      6,
+      0.4
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 35.7,
+     "meanLR": 18.3,
+     "ratioLR": 1.953,
+     "seamTB": 14.9,
+     "meanTB": 18.7,
+     "ratioTB": 0.796
+    },
+    "after": {
+     "seamLR": 21.8,
+     "meanLR": 18.1,
+     "ratioLR": 1.2,
+     "seamTB": 14.8,
+     "meanTB": 18.5,
+     "ratioTB": 0.798
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 1.2,
+    "v": 1.0718
+   },
+   "meanLinearAlbedo": [
+    0.4252,
+    0.4082,
+    0.3891
+   ],
+   "meanRoughness": 0.899,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-gravel-color.jpg",
+     "bytes": 335951,
+     "sha256": "aa7705d7eb6ea90ccf67df52d942804147b21cd3b197c6c570703e4635b6b490",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-gravel-normal.jpg",
+     "bytes": 537842,
+     "sha256": "c93807dea11c30752834293975768b5b188e1117ced2fa066570f93379bd261b",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-gravel-orm.jpg",
+     "bytes": 358669,
+     "sha256": "0750789b95d7642ea686a58bf1abc53486c0fad1b7a486b60fdedbd2d434b8f1",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "moss": {
+   "use": "Stone Garden / Hill Court: moss islands and planting beds",
+   "subject": "dense low cushion / star moss groundcover with a few dwarf grass blades (top-down, tileable)",
+   "cls": "moss",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_MOSS",
+    "attempt": 1,
+    "session": "01a22418-6b6b-78b1-9af7-462b94806edb",
+    "requested": "2026-11-28T21:38:29+00:00",
+    "finished": "2026-11-28T21:39:01+00:00",
+    "seconds": 31.7,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_MOSS-a1/prompt.txt",
+    "sha256": "7d61039a4a6bd47fc52cf55f87a2507e77f454d50a90a28d20bc1076c2f2b00a"
+   },
+   "source": {
+    "file": "TEX_MOSS-a1.png",
+    "sha256": "c205583e2e2312f71ac626beb507fec6cb41e3255a15947ef51b97e323156f6d",
+    "bytes": 3827893,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.7974,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.7974,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 1.525,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     },
+     "v": {
+      "ratio": 1.453,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.025,
+     "applied": false,
+     "after": 0.024
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.002,
+       0.01,
+       0.0015
+      ],
+      [
+       0.015,
+       0.06,
+       0.004
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.86-0.97 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      120,
+      6,
+      0.45
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 24.3,
+     "meanLR": 18.5,
+     "ratioLR": 1.315,
+     "seamTB": 23.8,
+     "meanTB": 18.7,
+     "ratioTB": 1.277
+    },
+    "after": {
+     "seamLR": 17.5,
+     "meanLR": 18.2,
+     "ratioLR": 0.964,
+     "seamTB": 17.9,
+     "meanTB": 18.3,
+     "ratioTB": 0.976
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 1,
+    "v": 1
+   },
+   "meanLinearAlbedo": [
+    0.0706,
+    0.1548,
+    0.007
+   ],
+   "meanRoughness": 0.915,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-moss-color.jpg",
+     "bytes": 372125,
+     "sha256": "b1b29354bfe705ce5d6aff9cdecb3243e44319432d8d88723f2f4bbcd697856a",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-moss-normal.jpg",
+     "bytes": 575321,
+     "sha256": "e8543f77110e9bba9aa9073cdef76a50d9a13c5250378fe1d0f6bf0f7f5bc930",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-moss-orm.jpg",
+     "bytes": 355964,
+     "sha256": "7884795614974c8247efc82e9901beeb67c804cf96af6b70fadb2c2a4b214904",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "soil": {
+   "use": "Roof Farm: raised beds and the dry paddy basin",
+   "subject": "freshly tilled dark loamy farm soil with clods, pebbles and straw bits (top-down, tileable)",
+   "cls": "soil",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_SOIL",
+    "attempt": 1,
+    "session": "01a22418-6b81-7710-b8dd-e731d12cbafa",
+    "requested": "2026-11-28T21:38:29+00:00",
+    "finished": "2026-11-28T21:38:59+00:00",
+    "seconds": 29.5,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_SOIL-a1/prompt.txt",
+    "sha256": "5bcf6d3e37a0512657708970ad5becd1c9edc4a939bae02b0b24cb8cd8bc2d27"
+   },
+   "source": {
+    "file": "TEX_SOIL-a1.png",
+    "sha256": "354e7cf054046e669cb8365d741befb2a7d0f7f0fafcf56989f62b2988ef524f",
+    "bytes": 4026472,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.9569,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.9569,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 1.279,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     },
+     "v": {
+      "ratio": 1.262,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.027,
+     "applied": false,
+     "after": 0.027
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.002,
+       0.01,
+       0.0015
+      ],
+      [
+       0.015,
+       0.06,
+       0.005
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.9-0.99 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      120,
+      6,
+      0.4
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 16.7,
+     "meanLR": 14.2,
+     "ratioLR": 1.171,
+     "seamTB": 18.9,
+     "meanTB": 15.7,
+     "ratioTB": 1.21
+    },
+    "after": {
+     "seamLR": 13.5,
+     "meanLR": 14,
+     "ratioLR": 0.963,
+     "seamTB": 15.9,
+     "meanTB": 15.4,
+     "ratioTB": 1.031
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 1.2,
+    "v": 1.2
+   },
+   "meanLinearAlbedo": [
+    0.0701,
+    0.0333,
+    0.0202
+   ],
+   "meanRoughness": 0.945,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-soil-color.jpg",
+     "bytes": 321840,
+     "sha256": "fb1682882f58c02cc5b57e19b7fdc1be4434cdf4b19e794d017c620043b4437e",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-soil-normal.jpg",
+     "bytes": 535183,
+     "sha256": "5505323330bf1577a3cf88d5de2c639b6ade9a182510595a13246b1cc5cd0e0a",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-soil-orm.jpg",
+     "bytes": 343032,
+     "sha256": "0e73606b96105d924709de3f84aea45eec4a4cb86a4582740e64810c78606352",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "paver": {
+   "use": "stepping stones, plaza pavers, cube seats",
+   "subject": "flame-finished pale grey speckled granite paving slab face, no joints (tileable)",
+   "cls": "stone",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_PAVER",
+    "attempt": 1,
+    "session": "01a22418-6b44-7601-aefe-38455638a61f",
+    "requested": "2026-11-28T21:38:29+00:00",
+    "finished": "2026-11-28T21:39:08+00:00",
+    "seconds": 38.4,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_PAVER-a1/prompt.txt",
+    "sha256": "dba0ba47ba7e324d2f112f671f671d9beb2b1d97fdd94068eb46db0a1fd92f22"
+   },
+   "source": {
+    "file": "TEX_PAVER-a1.png",
+    "sha256": "d24e54d0ac351cf76dc2e41add2e6dfcbf7d55e3ea85d18bcc4616078ec3e852",
+    "bytes": 4324304,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.4785,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.4785,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 2.159,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     },
+     "v": {
+      "ratio": 1.801,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.007,
+     "applied": false,
+     "after": 0.007
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.001,
+       0.006,
+       0.0003
+      ],
+      [
+       0.006,
+       0.03,
+       0.0008
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.6-0.75 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      200,
+      5,
+      0.5
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 36.5,
+     "meanLR": 19.3,
+     "ratioLR": 1.886,
+     "seamTB": 31.5,
+     "meanTB": 19.9,
+     "ratioTB": 1.582
+    },
+    "after": {
+     "seamLR": 20.1,
+     "meanLR": 19,
+     "ratioLR": 1.059,
+     "seamTB": 19.7,
+     "meanTB": 19.6,
+     "ratioTB": 1.008
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 0.6,
+    "v": 0.6
+   },
+   "meanLinearAlbedo": [
+    0.4359,
+    0.4388,
+    0.4489
+   ],
+   "meanRoughness": 0.673,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-paver-color.jpg",
+     "bytes": 335558,
+     "sha256": "449327c39a576c5c3e6596803e46aa0fcb665ce3ea4662738503770bb4ce3d47",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-paver-normal.jpg",
+     "bytes": 389122,
+     "sha256": "5af1cf0cb7b74fe35a919f14f24a0d2df7a7e57d57f8b2a6b03350aa37049e19",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-paver-orm.jpg",
+     "bytes": 241269,
+     "sha256": "6a2cf075799ca06e32ce4cb8d38b0de392f841767643b7f874c5a10076f99666",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "granite": {
+   "use": "the hand-built stone lantern, water basin, feature stones and footings",
+   "subject": "weathered coarse grey granite face with lichen spots and moss-stained hollows (tileable)",
+   "cls": "granite",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_GRANITE",
+    "attempt": 1,
+    "session": "01a22418-6b85-7b22-81fd-c25c48a46a3e",
+    "requested": "2026-11-28T21:38:29+00:00",
+    "finished": "2026-11-28T21:39:13+00:00",
+    "seconds": 44,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_GRANITE-a1/prompt.txt",
+    "sha256": "5e30559d641d095687b156bda3caa8b049c4ed8581782dd7e9e37da1c5625f22"
+   },
+   "source": {
+    "file": "TEX_GRANITE-a1.png",
+    "sha256": "a111ed6e57c0c7e754a8eae47540db9dd2c2e8914c6a27ca94cf47b6dcdb340e",
+    "bytes": 4452607,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.638,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.638,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 1.564,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     },
+     "v": {
+      "ratio": 1.474,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     }
+    },
+    "lighting": {
+     "eligible": false,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.017,
+     "applied": false,
+     "after": 0.017
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.002,
+       0.012,
+       0.0008
+      ],
+      [
+       0.01,
+       0.05,
+       0.002
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.7-0.9 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      160,
+      6,
+      0.45
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 28.2,
+     "meanLR": 19.9,
+     "ratioLR": 1.416,
+     "seamTB": 28,
+     "meanTB": 21.1,
+     "ratioTB": 1.329
+    },
+    "after": {
+     "seamLR": 19.7,
+     "meanLR": 19.6,
+     "ratioLR": 1.008,
+     "seamTB": 23.1,
+     "meanTB": 20.7,
+     "ratioTB": 1.115
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 0.8,
+    "v": 0.8
+   },
+   "meanLinearAlbedo": [
+    0.2098,
+    0.2082,
+    0.1873
+   ],
+   "meanRoughness": 0.8,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-granite-color.jpg",
+     "bytes": 351333,
+     "sha256": "12085c7e4ae876d07b37e6dbdf19cba03de02f2ad7961914a6bb48654d59b6a5",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-granite-normal.jpg",
+     "bytes": 462257,
+     "sha256": "af10c1af9ac6af97acbabd5301e00ba5bbb3acd470add801c769b1958ef526f1",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-granite-orm.jpg",
+     "bytes": 285594,
+     "sha256": "be99204d4a824d6ed28be5ed24efadc9895e06a447ce741707b2240d0ef64d23",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "decking": {
+   "use": "Rill Terrace deck, bell-frame plinth, timber benches",
+   "subject": "weathered silver-grey hardwood deck boards running along u, narrow dark gaps (top-down, tileable)",
+   "cls": "wood",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_DECKING",
+    "attempt": 1,
+    "session": "01a22418-dfa5-7a71-8a19-781472ff08fa",
+    "requested": "2026-11-28T21:38:59+00:00",
+    "finished": "2026-11-28T21:39:36+00:00",
+    "seconds": 36.4,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_DECKING-a1/prompt.txt",
+    "sha256": "379d3bb537670b0c0c446bebc59b8ab40c225410662e7748d92fcc078bac18f9"
+   },
+   "source": {
+    "file": "TEX_DECKING-a1.png",
+    "sha256": "8c4c0b29a668436b36c9fe58a1050f29c98edb6362932d0a02e7a207afa55592",
+    "bytes": 3593157,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 177,
+     "w": 1254,
+     "h": 944,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.9569,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "lines",
+      "cropStart": 177,
+      "cropSize": 944,
+      "featherPx": 12,
+      "mmPerPx": 0.9569,
+      "lines": 7,
+      "why": "from the first to the last of 7 dark lines (176.994 -> 1121.479 px): the wrap lies in a line"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 2.06,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.027,
+     "applied": false,
+     "after": 0.023
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.001,
+       0.006,
+       0.0003
+      ],
+      [
+       0.008,
+       0.04,
+       0.0015
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.7-0.86 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      160,
+      6,
+      0.4
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 9.7,
+     "meanLR": 6.7,
+     "ratioLR": 1.456,
+     "seamTB": 4.9,
+     "meanTB": 19.1,
+     "ratioTB": 0.256
+    },
+    "after": {
+     "seamLR": 6.3,
+     "meanLR": 6.6,
+     "ratioLR": 0.953,
+     "seamTB": 4.8,
+     "meanTB": 19,
+     "ratioTB": 0.251
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 1.2,
+    "v": 0.9033
+   },
+   "meanLinearAlbedo": [
+    0.3003,
+    0.285,
+    0.2687
+   ],
+   "meanRoughness": 0.772,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-decking-color.jpg",
+     "bytes": 241240,
+     "sha256": "247c308b230f77aa10bcba8a95e9d34454c1c78f5e778f28c5d221a0a928d5f0",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-decking-normal.jpg",
+     "bytes": 248613,
+     "sha256": "8fe4e9b7bca58a0476e8f96d3318a242d94df2515efa38ff818485de93fc637f",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-decking-orm.jpg",
+     "bytes": 148401,
+     "sha256": "dcac7867cdf665b4ab0476f4896f4fbc7bff92e4edb9276d7a05359318100b49",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "bamboo": {
+   "use": "Stone Garden bamboo screen and fences",
+   "subject": "garden fence panel of vertical whole bamboo poles with two lashed split-bamboo rails (straight-on; tiles along u)",
+   "cls": "bamboo",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_BAMBOO",
+    "attempt": 1,
+    "session": "01a22418-e83d-7d63-b0d6-e647ccfae045",
+    "requested": "2026-11-28T21:39:01+00:00",
+    "finished": "2026-11-28T21:39:39+00:00",
+    "seconds": 37.7,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_BAMBOO-a1/prompt.txt",
+    "sha256": "a75293752cb08054a510d26288cc24b11265e7824bf6f553ff2ed3b6a5ec1e73"
+   },
+   "source": {
+    "file": "TEX_BAMBOO-a1.png",
+    "sha256": "15644eae34757b293110a3331b0dd02f8298a2aca193dcbca97927e94a105154",
+    "bytes": 3134230,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 30,
+     "y": 0,
+     "w": 1189,
+     "h": 1254,
+     "u": {
+      "mode": "lines",
+      "cropStart": 30,
+      "cropSize": 1189,
+      "featherPx": 12,
+      "mmPerPx": 1.4354,
+      "lines": 25,
+      "why": "from the first to the last of 25 dark lines (30.113 -> 1219.428 px): the wrap lies in a line"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 1.4354,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "v": {
+      "ratio": 1.175,
+      "applied": false
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.038,
+     "applied": false,
+     "after": 0.036
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.001,
+       0.006,
+       0.0003
+      ],
+      [
+       0.006,
+       0.03,
+       0.002
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.42-0.6 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      160,
+      6,
+      0.4
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 69.1,
+     "meanLR": 11.5,
+     "ratioLR": 6.029,
+     "seamTB": 7.9,
+     "meanTB": 7,
+     "ratioTB": 1.131
+    },
+    "after": {
+     "seamLR": 69.1,
+     "meanLR": 11.5,
+     "ratioLR": 6.029,
+     "seamTB": 7.9,
+     "meanTB": 7,
+     "ratioTB": 1.131
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 1.7067,
+    "v": 1.8
+   },
+   "meanLinearAlbedo": [
+    0.4919,
+    0.3354,
+    0.0885
+   ],
+   "meanRoughness": 0.502,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-bamboo-color.jpg",
+     "bytes": 223037,
+     "sha256": "43ba325c2b20b01de4ac3c568d1fcc5e776070f9d90742fe5f7a41e047c5fbdb",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-bamboo-normal.jpg",
+     "bytes": 252978,
+     "sha256": "9e7f9250e180080d779439471eb12af9c13967d74e0ae8f5de928b3ce30979aa",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-bamboo-orm.jpg",
+     "bytes": 237147,
+     "sha256": "1f1c0015259ec29fd993b98d845f4d6a9a55cb19b326dc1204e5484f9927525e",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "tactileDot": {
+   "use": "tactile warning blocks at platform edges, stair heads and gates",
+   "subject": "one 300 mm yellow tactile warning block face, 5 x 5 truncated domes (top-down)",
+   "cls": "tactile",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_TACTILE_DOT",
+    "attempt": 1,
+    "session": "01a22419-01e2-7613-8d2e-fffcb7c6bc22",
+    "requested": "2026-11-28T21:39:08+00:00",
+    "finished": "2026-11-28T21:39:34+00:00",
+    "seconds": 26.1,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_TACTILE_DOT-a1/prompt.txt",
+    "sha256": "2734f94e4e487a06ef8a3c0314dc148f1983fee13462ddf07c59f20ca1adf957"
+   },
+   "source": {
+    "file": "TEX_TACTILE_DOT-a1.png",
+    "sha256": "4ce4eb321e41da1abf525994ec89daa4ada701bbc29fcd75687b5645d4cfeeb0",
+    "bytes": 2482479,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.2392,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.2392,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 1.653,
+      "applied": false,
+      "disabled": "one block per repeat: its own edge is the joint"
+     },
+     "v": {
+      "ratio": 2.678,
+      "applied": false,
+      "disabled": "one block per repeat: its own edge is the joint"
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.004,
+     "applied": false,
+     "after": 0.004
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.002,
+       0.01,
+       0.0006
+      ],
+      [
+       0.006,
+       0.03,
+       0.002
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.6-0.75 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      160,
+      5,
+      0.5
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 5.1,
+     "meanLR": 3.4,
+     "ratioLR": 1.51,
+     "seamTB": 10.6,
+     "meanTB": 4.7,
+     "ratioTB": 2.249
+    },
+    "after": {
+     "seamLR": 5.1,
+     "meanLR": 3.4,
+     "ratioLR": 1.51,
+     "seamTB": 10.6,
+     "meanTB": 4.7,
+     "ratioTB": 2.249
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 0.3,
+    "v": 0.3
+   },
+   "meanLinearAlbedo": [
+    0.8926,
+    0.5221,
+    0.0024
+   ],
+   "meanRoughness": 0.67,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-tactile-dot-color.jpg",
+     "bytes": 136205,
+     "sha256": "f97b6a643063a2d119695581c1d4311580cc7d43fa8a6e527ac156247e38aebf",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-tactile-dot-normal.jpg",
+     "bytes": 219672,
+     "sha256": "59f21cd1263f65e226bab34655d7125b44bf7be12c868c9da4f231e87105d9d6",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-tactile-dot-orm.jpg",
+     "bytes": 112179,
+     "sha256": "bd0b3f3e1c8d69a7e81e37c8ce113c0fd563f11543072749ba126510952cc0ac",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "tactileLine": {
+   "use": "tactile guiding lines from the gates to the concourses",
+   "subject": "one 300 mm yellow tactile guiding block face, 4 raised bars along v with rounded ends (top-down)",
+   "cls": "tactile",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_TACTILE_LINE",
+    "attempt": 1,
+    "session": "01a22419-1818-77e2-bafd-eba5bc4bac6c",
+    "requested": "2026-11-28T21:39:13+00:00",
+    "finished": "2026-11-28T21:39:41+00:00",
+    "seconds": 27.2,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_TACTILE_LINE-a1/prompt.txt",
+    "sha256": "cb860b271df774d423faa32ba198ca2edd4ae3733d8bd2a54ff4250d89c30d81"
+   },
+   "source": {
+    "file": "TEX_TACTILE_LINE-a1.png",
+    "sha256": "3b4882996d831feb49e5e0a28685561a47840db12cf7818089a2ba656354af94",
+    "bytes": 2327723,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.2392,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.2392,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 1.121,
+      "applied": false,
+      "disabled": "one block per repeat: its own edge is the joint"
+     },
+     "v": {
+      "ratio": 4.003,
+      "applied": false,
+      "disabled": "one block per repeat: its own edge is the joint"
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.003,
+     "applied": false,
+     "after": 0.003
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.002,
+       0.01,
+       0.0006
+      ],
+      [
+       0.006,
+       0.03,
+       0.002
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.6-0.75 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      160,
+      5,
+      0.5
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 3.3,
+     "meanLR": 3.2,
+     "ratioLR": 1.033,
+     "seamTB": 15.5,
+     "meanTB": 4.2,
+     "ratioTB": 3.708
+    },
+    "after": {
+     "seamLR": 3.3,
+     "meanLR": 3.2,
+     "ratioLR": 1.033,
+     "seamTB": 15.5,
+     "meanTB": 4.2,
+     "ratioTB": 3.708
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 0.3,
+    "v": 0.3
+   },
+   "meanLinearAlbedo": [
+    0.9526,
+    0.5926,
+    0.0015
+   ],
+   "meanRoughness": 0.67,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-tactile-line-color.jpg",
+     "bytes": 106707,
+     "sha256": "9caddd433dcdabceb817e143d35043a46393dc32d46b6b5c43a669e8e5f25dac",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-tactile-line-normal.jpg",
+     "bytes": 222874,
+     "sha256": "f7694d5ce876643332149dc81e1e227d45e244b5eddf1928cd5821c6ba965753",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-tactile-line-orm.jpg",
+     "bytes": 114791,
+     "sha256": "6270fb2db7366876696f99fea2806e33530f9a34163317c2d57c6a3ed96e0d44",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "bronze": {
+   "use": "the hand-built bells and the armillary sundial rings",
+   "subject": "aged cast bronze with mottled blue-green verdigris patina (tileable)",
+   "cls": "bronze",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_BRONZE",
+    "attempt": 1,
+    "session": "01a22419-687f-76e3-826d-f2614e578fad",
+    "requested": "2026-11-28T21:39:34+00:00",
+    "finished": "2026-11-28T21:40:08+00:00",
+    "seconds": 33.5,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_BRONZE-a1/prompt.txt",
+    "sha256": "07bb3cbe7c6e37a86093bb5f445aa4591c8510ddb95e5a2208203650e692f77d"
+   },
+   "source": {
+    "file": "TEX_BRONZE-a1.png",
+    "sha256": "b9f924b48b0f1cc7e839751b7549614ca59144ebd79d80d646bb03fbf5d20fc9",
+    "bytes": 3744382,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.3987,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.3987,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 1.051,
+      "applied": false
+     },
+     "v": {
+      "ratio": 1.047,
+      "applied": false
+     }
+    },
+    "lighting": {
+     "eligible": false,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.027,
+     "applied": false,
+     "after": 0.027
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.001,
+       0.005,
+       0.0001
+      ],
+      [
+       0.004,
+       0.02,
+       0.0003
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.38-0.55 (darker than its surroundings -> rougher)",
+     "b": "metalness 1 on bronze, 0 on verdigris (186796 px; roughness 0.82 there)",
+     "ao": [
+      200,
+      4,
+      0.6
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 10.6,
+     "meanLR": 10.6,
+     "ratioLR": 1,
+     "seamTB": 12.4,
+     "meanTB": 12.2,
+     "ratioTB": 1.019
+    },
+    "after": {
+     "seamLR": 10.6,
+     "meanLR": 10.6,
+     "ratioLR": 1,
+     "seamTB": 12.4,
+     "meanTB": 12.2,
+     "ratioTB": 1.019
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 0.5,
+    "v": 0.5
+   },
+   "meanLinearAlbedo": [
+    0.1807,
+    0.1473,
+    0.0523
+   ],
+   "meanRoughness": 0.547,
+   "meanMetalness": 0.795,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-bronze-color.jpg",
+     "bytes": 268063,
+     "sha256": "20a578e312299847def5634a8ebe11a7ed33fb16fd4b422015db02ce97fd231a",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-bronze-normal.jpg",
+     "bytes": 247043,
+     "sha256": "f577a6dec820d53478fa9bbcc698ffdcea4fe4d8ea64cdffeb55abe698d052f9",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-bronze-orm.jpg",
+     "bytes": 479181,
+     "sha256": "438231c7949ddf3a393a7045cd6d0f78582c962f830c017272ce96111eddc3f8",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "brass": {
+   "use": "the brass Meeting Clock column, bezels and rails",
+   "subject": "warm brushed brass, fine horizontal brushing, subtle tarnish (tileable)",
+   "cls": "brass",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_BRASS",
+    "attempt": 1,
+    "session": "01a22419-6ed8-7d70-9c0a-53c89336585f",
+    "requested": "2026-11-28T21:39:36+00:00",
+    "finished": "2026-11-28T21:40:01+00:00",
+    "seconds": 25.4,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_BRASS-a1/prompt.txt",
+    "sha256": "847931ec0b641972539be069cd379ba554c8897da760a6c34735324b30c929ed"
+   },
+   "source": {
+    "file": "TEX_BRASS-a1.png",
+    "sha256": "932e0759de2fcb16540795c602a74fc2f8f7072ae391429b0277681a280e8861",
+    "bytes": 2303892,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.319,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.319,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 2.615,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     },
+     "v": {
+      "ratio": 1.07,
+      "applied": false
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.008,
+     "applied": false,
+     "after": 0.008
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.0005,
+       0.003,
+       0.00005
+      ],
+      [
+       0.004,
+       0.02,
+       0.0001
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.3-0.42 (darker than its surroundings -> rougher)",
+     "b": "metalness 1 (bare metal)",
+     "ao": [
+      200,
+      4,
+      0.7
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 5,
+     "meanLR": 2,
+     "ratioLR": 2.456,
+     "seamTB": 6,
+     "meanTB": 6.9,
+     "ratioTB": 0.86
+    },
+    "after": {
+     "seamLR": 1.9,
+     "meanLR": 2,
+     "ratioLR": 0.951,
+     "seamTB": 6,
+     "meanTB": 6.9,
+     "ratioTB": 0.868
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 0.4,
+    "v": 0.4
+   },
+   "meanLinearAlbedo": [
+    0.5822,
+    0.3251,
+    0.0564
+   ],
+   "meanRoughness": 0.361,
+   "meanMetalness": 0.999,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-brass-color.jpg",
+     "bytes": 123879,
+     "sha256": "7b10e25a9efb04dd0b33a23e33a3d52811865921501895fcebfa0bdca3216d69",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-brass-normal.jpg",
+     "bytes": 167396,
+     "sha256": "9267a7e130fba1185db80c5977bd1cd6482a78703c575d53479ed2a5401326f4",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-brass-orm.jpg",
+     "bytes": 131351,
+     "sha256": "b9261da3c090b3d362a2e4acd1da75cc8f7881a712297214f1fc1d510a2cdcda",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "pewter": {
+   "use": "the pewter Meeting Clock lattice and clock box",
+   "subject": "cast pewter / dark nickel satin metal with faint mottling (tileable)",
+   "cls": "pewter",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_PEWTER",
+    "attempt": 1,
+    "session": "01a22419-7c3c-7d41-a142-193fcb74f483",
+    "requested": "2026-11-28T21:39:39+00:00",
+    "finished": "2026-11-28T21:40:09+00:00",
+    "seconds": 30.2,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_PEWTER-a1/prompt.txt",
+    "sha256": "ce63ebbaa57de99d4bd4a54aa2a95e201452ffc6dffc8cb18690cf15b52458ae"
+   },
+   "source": {
+    "file": "TEX_PEWTER-a1.png",
+    "sha256": "6880eee174cf1acbbe0f14da81b6828ca1b09f43a471f93a61aca9b30267bc90",
+    "bytes": 2942807,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.319,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.319,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 1.207,
+      "applied": false
+     },
+     "v": {
+      "ratio": 1.047,
+      "applied": false
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.013,
+     "applied": false,
+     "after": 0.013
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.0005,
+       0.003,
+       0.00008
+      ],
+      [
+       0.004,
+       0.02,
+       0.0002
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.36-0.5 (darker than its surroundings -> rougher)",
+     "b": "metalness 1 (bare metal)",
+     "ao": [
+      200,
+      4,
+      0.7
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 5.1,
+     "meanLR": 4.7,
+     "ratioLR": 1.104,
+     "seamTB": 5.8,
+     "meanTB": 5.7,
+     "ratioTB": 1.022
+    },
+    "after": {
+     "seamLR": 5.1,
+     "meanLR": 4.7,
+     "ratioLR": 1.104,
+     "seamTB": 5.8,
+     "meanTB": 5.7,
+     "ratioTB": 1.022
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 0.4,
+    "v": 0.4
+   },
+   "meanLinearAlbedo": [
+    0.1435,
+    0.1434,
+    0.1409
+   ],
+   "meanRoughness": 0.431,
+   "meanMetalness": 0.998,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-pewter-color.jpg",
+     "bytes": 126813,
+     "sha256": "5216701ec68ab5b46959d14c302bea4536b59b77d68288710fb11699ef5c6ea9",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-pewter-normal.jpg",
+     "bytes": 253785,
+     "sha256": "182e1a2d1226b52acce36fa2daac5d8c8cc1862bb4f26f70de09c29511980dd1",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-pewter-orm.jpg",
+     "bytes": 149867,
+     "sha256": "ecfe3479d068e1ab9a606643194a37293c0d35cd373bffa4aff540df3f969240",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "deckSteel": {
+   "use": "the canopy decking between the skylight strips, truss soffits",
+   "subject": "underside of dark charcoal painted trapezoidal ribbed steel roof deck, ribs along v (tileable)",
+   "cls": "paintedSteel",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_DECK_STEEL",
+    "attempt": 1,
+    "session": "01a22419-d2ec-7781-a0e6-db702db479dd",
+    "requested": "2026-11-28T21:40:01+00:00",
+    "finished": "2026-11-28T21:40:27+00:00",
+    "seconds": 26.1,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_DECK_STEEL-a1/prompt.txt",
+    "sha256": "caf9ed2d3cb2494d8862282139a4a4dcdc47197af77108129cfc409b9466c616"
+   },
+   "source": {
+    "file": "TEX_DECK_STEEL-a1.png",
+    "sha256": "a2fe956e9d6052681dbc66dcdb620aacc303c75f360b7698ed4f8a08904ec75e",
+    "bytes": 1930117,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 33,
+     "y": 0,
+     "w": 1197,
+     "h": 1254,
+     "u": {
+      "mode": "lines",
+      "cropStart": 33,
+      "cropSize": 1197,
+      "featherPx": 12,
+      "mmPerPx": 0.9569,
+      "lines": 18,
+      "why": "from the first to the last of 18 dark lines (33.113 -> 1230.266 px): the wrap lies in a line"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.9569,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "v": {
+      "ratio": 2.094,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.005,
+     "applied": false,
+     "after": 0.005
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.002,
+       0.01,
+       0.0003
+      ],
+      [
+       0.02,
+       0.1,
+       0.006
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.6-0.8 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      80,
+      8,
+      0.4
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 1.2,
+     "meanLR": 2.2,
+     "ratioLR": 0.548,
+     "seamTB": 2.8,
+     "meanTB": 1.4,
+     "ratioTB": 2.048
+    },
+    "after": {
+     "seamLR": 1.2,
+     "meanLR": 2.2,
+     "ratioLR": 0.551,
+     "seamTB": 1.3,
+     "meanTB": 1.4,
+     "ratioTB": 0.947
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 1.1455,
+    "v": 1.2
+   },
+   "meanLinearAlbedo": [
+    0.0678,
+    0.0698,
+    0.0734
+   ],
+   "meanRoughness": 0.697,
+   "meanMetalness": 0.001,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-deck-steel-color.jpg",
+     "bytes": 59033,
+     "sha256": "efa4becb749e919cd658fd88596c1d7a262d67638b1dc11bfda5b83874979087",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-deck-steel-normal.jpg",
+     "bytes": 185094,
+     "sha256": "4dcbb37a68c4f2ae975ec05891e06fd6fbc7c3a85bc08b67198396c40403d7b2",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-deck-steel-orm.jpg",
+     "bytes": 122166,
+     "sha256": "7424cc91105e29a4842ea20744751650b141de4dab0f13c1b6b34334d4890144",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  },
+  "terrazzo": {
+   "use": "the concourse and plaza floors",
+   "subject": "polished pale terrazzo, off-white matrix with small grey / white / ochre chips, no strips (tileable)",
+   "cls": "terrazzo",
+   "codex": {
+    "generator": "Codex native image_gen (owned Codex CLI)",
+    "id": "TEX_TERRAZZO",
+    "attempt": 1,
+    "session": "01a22419-ec67-71a2-93e1-aa7d0f61b6a6",
+    "requested": "2026-11-28T21:40:08+00:00",
+    "finished": "2026-11-28T21:40:39+00:00",
+    "seconds": 30.9,
+    "imageGenGenerations": 1,
+    "conditionedOnSha256": null
+   },
+   "prompt": {
+    "file": "runs/TEX_TERRAZZO-a1/prompt.txt",
+    "sha256": "5c5294a431826579c3a5de40ef2b325139568b8aa2afecf780d10296636b681a"
+   },
+   "source": {
+    "file": "TEX_TERRAZZO-a1.png",
+    "sha256": "afe52fcbf581f086dc8e67b7ea9cfd37bad9e2ef56b324b8a8150db33bc5afa1",
+    "bytes": 3207747,
+    "size": "1254x1254"
+   },
+   "recipe": {
+    "crop": {
+     "x": 0,
+     "y": 0,
+     "w": 1254,
+     "h": 1254,
+     "u": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.9569,
+      "why": "the full frame"
+     },
+     "v": {
+      "mode": "full",
+      "cropStart": 0,
+      "cropSize": 1254,
+      "featherPx": 0,
+      "mmPerPx": 0.9569,
+      "why": "the full frame"
+     }
+    },
+    "fullFramePatch": {
+     "u": {
+      "ratio": 2.034,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     },
+     "v": {
+      "ratio": 1.583,
+      "applied": true,
+      "bandAt": 627,
+      "band": 48
+     }
+    },
+    "lighting": {
+     "eligible": true,
+     "threshold": {
+      "lowRange": 0.08
+     },
+     "before": 0.005,
+     "applied": false,
+     "after": 0.005
+    },
+    "resize": {
+     "width": 1024,
+     "height": 1024,
+     "kernel": "lanczos3",
+     "fit": "fill",
+     "wrap": "3 x 3 tiled, centre extract"
+    },
+    "height": {
+     "bands": [
+      [
+       0.001,
+       0.006,
+       0.0001
+      ]
+     ],
+     "note": "[fine blur m, base blur m, amplitude m per standard deviation] luminance band-passes"
+    },
+    "normal": "tangent space, R = -dh/dx, G = +dh/dy (image y down), B = z (build-reactor-kit.mjs convention)",
+    "orm": {
+     "r": "ambient occlusion from cavity",
+     "g": "roughness 0.26-0.4 (darker than its surroundings -> rougher)",
+     "b": "metalness 0",
+     "ao": [
+      200,
+      4,
+      0.7
+     ]
+    },
+    "encode": {
+     "color": {
+      "quality": 85,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:2:0"
+     },
+     "normal": {
+      "quality": 90,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "orm": {
+      "quality": 88,
+      "mozjpeg": true,
+      "chromaSubsampling": "4:4:4"
+     },
+     "metadata": "stripped"
+    }
+   },
+   "tileCheck": {
+    "before": {
+     "seamLR": 14.3,
+     "meanLR": 7.9,
+     "ratioLR": 1.825,
+     "seamTB": 11.4,
+     "meanTB": 8.2,
+     "ratioTB": 1.391
+    },
+    "after": {
+     "seamLR": 7.7,
+     "meanLR": 7.7,
+     "ratioLR": 1.001,
+     "seamTB": 7.9,
+     "meanTB": 8.1,
+     "ratioTB": 0.976
+    },
+    "note": "mean absolute grey difference (0..255) across the wrap seams vs neighbour rows / columns (pre-JPEG buffers); before = the plain crop"
+   },
+   "spanM": {
+    "u": 1.2,
+    "v": 1.2
+   },
+   "meanLinearAlbedo": [
+    0.7716,
+    0.6709,
+    0.5583
+   ],
+   "meanRoughness": 0.324,
+   "meanMetalness": 0.002,
+   "outputs": {
+    "color": {
+     "url": "assets/textures/terminal/terminal-terrazzo-color.jpg",
+     "bytes": 246566,
+     "sha256": "2b07766a04fa696242c5193bed98ce4903d8ab6db706d608ed8eb0bd1871cbc4",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "normal": {
+     "url": "assets/textures/terminal/terminal-terrazzo-normal.jpg",
+     "bytes": 123477,
+     "sha256": "5e2989f4e2af131c081ba44e8621f377a19e13311e1065bb741d6dd36e304e27",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    },
+    "orm": {
+     "url": "assets/textures/terminal/terminal-terrazzo-orm.jpg",
+     "bytes": 162925,
+     "sha256": "59b01e6cb197c5b4e3bca4ec9d312fdb1c7773136490173f837905eb544bd24b",
+     "width": 1024,
+     "height": 1024,
+     "format": "jpeg"
+    }
+   }
+  }
+ },
+ "washi": {
+  "use": "the hanging paper lanterns (tinted red at runtime)",
+  "subject": "thin pale translucent washi paper with long plant fibres (tileable; tinted by code)",
+  "cls": "paper",
+  "codex": {
+   "generator": "Codex native image_gen (owned Codex CLI)",
+   "id": "TEX_WASHI",
+   "attempt": 1,
+   "session": "01a22419-832d-7910-8f91-8f543ebc5108",
+   "requested": "2026-11-28T21:39:41+00:00",
+   "finished": "2026-11-28T21:40:17+00:00",
+   "seconds": 35.9,
+   "imageGenGenerations": 1,
+   "conditionedOnSha256": null
+  },
+  "prompt": {
+   "file": "runs/TEX_WASHI-a1/prompt.txt",
+   "sha256": "d40bc30e75c055acb92db54a4c520b85ef146990f4bee57e9dd1fefa51ccb621"
+  },
+  "source": {
+   "file": "TEX_WASHI-a1.png",
+   "sha256": "40eebd64eeb1ea3758551b0e1e3ef1114b60127d5ba8b2c441c02de3e89f6552",
+   "bytes": 2589717,
+   "size": "1254x1254"
+  },
+  "recipe": {
+   "crop": {
+    "x": 0,
+    "y": 0,
+    "w": 1254,
+    "h": 1254,
+    "u": {
+     "mode": "full",
+     "cropStart": 0,
+     "cropSize": 1254,
+     "featherPx": 0,
+     "mmPerPx": 0.319,
+     "why": "the full frame"
+    },
+    "v": {
+     "mode": "full",
+     "cropStart": 0,
+     "cropSize": 1254,
+     "featherPx": 0,
+     "mmPerPx": 0.319,
+     "why": "the full frame"
+    }
+   },
+   "fullFramePatch": {
+    "u": {
+     "ratio": 1.456,
+     "applied": true,
+     "bandAt": 627,
+     "band": 48
+    },
+    "v": {
+     "ratio": 1.355,
+     "applied": true,
+     "bandAt": 627,
+     "band": 48
+    }
+   },
+   "lighting": {
+    "eligible": true,
+    "threshold": {
+     "lowRange": 0.08
+    },
+    "before": 0.002,
+    "applied": false,
+    "after": 0.002
+   },
+   "resize": {
+    "width": 512,
+    "height": 512,
+    "kernel": "lanczos3",
+    "fit": "fill",
+    "wrap": "3 x 3 tiled, centre extract"
+   },
+   "encode": {
+    "quality": 85,
+    "mozjpeg": true,
+    "chromaSubsampling": "4:2:0",
+    "metadata": "stripped"
+   }
+  },
+  "tileCheck": {
+   "before": {
+    "seamLR": 3.9,
+    "meanLR": 3.3,
+    "ratioLR": 1.191,
+    "seamTB": 4.5,
+    "meanTB": 3.9,
+    "ratioTB": 1.173
+   },
+   "after": {
+    "seamLR": 3.5,
+    "meanLR": 3.2,
+    "ratioLR": 1.08,
+    "seamTB": 3.8,
+    "meanTB": 3.8,
+    "ratioTB": 0.983
+   }
+  },
+  "spanM": {
+   "u": 0.4,
+   "v": 0.4
+  },
+  "meanLinearAlbedo": [
+   0.7681,
+   0.7212,
+   0.6378
+  ],
+  "outputs": {
+   "color": {
+    "url": "assets/textures/terminal/terminal-washi-color.jpg",
+    "bytes": 25257,
+    "sha256": "0b6f40de99f7a391e9f28c0af09c84db09ec686b577a748e3c3d346877e32cb7",
+    "width": 512,
+    "height": 512,
+    "format": "jpeg"
+   }
+  }
+ },
+ "art": {
+  "url": "assets/textures/terminal/terminal-art.jpg",
+  "bytes": 716981,
+  "sha256": "e5bca3399691d7746fe555a9f6f54f675b3a9312232c66878c4247559dedc0c9",
+  "width": 2048,
+  "height": 2048,
+  "format": "jpeg",
+  "encode": {
+   "quality": 86,
+   "mozjpeg": true,
+   "chromaSubsampling": "4:2:0",
+   "metadata": "stripped"
+  },
+  "pieces": {
+   "posterTea": {
+    "subject": "poster: a fictional bottled green tea (mid-century graphic style, no text)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_POSTER_TEA",
+     "attempt": 1,
+     "session": "01a22419-f2e4-7a71-8868-f3f0e62402f4",
+     "requested": "2026-11-28T21:40:09+00:00",
+     "finished": "2026-11-28T21:40:41+00:00",
+     "seconds": 31.1,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_POSTER_TEA-a1/prompt.txt",
+     "sha256": "9afad6349f82c20daa93e4bf03af5e2f520a16ff9128234a910aa698ff800b91"
+    },
+    "source": {
+     "file": "ART_POSTER_TEA-a1.png",
+     "sha256": "191a2954335988cafd32ef4fa47db571c88be6c37e1efc88c1a32eb7f9a45e98",
+     "bytes": 3023173,
+     "size": "1024x1536"
+    },
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 512,
+     "h": 768
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 768,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "posterTravel": {
+    "subject": "poster: a fictional scenic railway, train on a stone viaduct (no text)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_POSTER_TRAVEL",
+     "attempt": 1,
+     "session": "01a2241a-1047-7363-94f9-a20d3fdbcaea",
+     "requested": "2026-11-28T21:40:17+00:00",
+     "finished": "2026-11-28T21:40:50+00:00",
+     "seconds": 32.5,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_POSTER_TRAVEL-a1/prompt.txt",
+     "sha256": "360a2d721d6fd0c2d91699822ae295142fdf5fbbbd1fb4f4c6cfbaf8ca78888c"
+    },
+    "source": {
+     "file": "ART_POSTER_TRAVEL-a1.png",
+     "sha256": "76940a44d7bbdfc3805bf7da5b1814ee9eef21552ae9fed7c42c62757d3f3980",
+     "bytes": 3419347,
+     "size": "1024x1536"
+    },
+    "rect": {
+     "x": 512,
+     "y": 0,
+     "w": 512,
+     "h": 768
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 768,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "posterNoodle": {
+    "subject": "poster: a fictional instant noodle cup (pop graphic style, no text)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_POSTER_NOODLE",
+     "attempt": 1,
+     "session": "01a2241a-398b-76a0-9080-3276edcb6b43",
+     "requested": "2026-11-28T21:40:28+00:00",
+     "finished": "2026-11-28T21:40:55+00:00",
+     "seconds": 27.8,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_POSTER_NOODLE-a1/prompt.txt",
+     "sha256": "747f308fcc3d3553d432fa35f6aae0d163a6d113f218f9feaf12c242985a1f35"
+    },
+    "source": {
+     "file": "ART_POSTER_NOODLE-a1.png",
+     "sha256": "9559abceb1d849acaea4fc8e6e7d3532538cb4f0bc1e0bd13fa1abd08110ca46",
+     "bytes": 1414016,
+     "size": "1024x1536"
+    },
+    "rect": {
+     "x": 1024,
+     "y": 0,
+     "w": 512,
+     "h": 768
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 768,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "posterLotion": {
+    "subject": "poster: a fictional skin lotion with blossom petals (no text)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_POSTER_LOTION",
+     "attempt": 1,
+     "session": "01a2241a-660b-7c50-b66e-4e5f1401ccf2",
+     "requested": "2026-11-28T21:40:39+00:00",
+     "finished": "2026-11-28T21:41:08+00:00",
+     "seconds": 29.4,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_POSTER_LOTION-a1/prompt.txt",
+     "sha256": "543353f81741d6d99a36a00c427a06a54659692f6e4cb1ff59bc5170a6ec5d3d"
+    },
+    "source": {
+     "file": "ART_POSTER_LOTION-a1.png",
+     "sha256": "525a796210de387e21d94a62b6bfb3027ac69565069a2b8ec158f01b904fb793",
+     "bytes": 2277147,
+     "size": "1024x1536"
+    },
+    "rect": {
+     "x": 0,
+     "y": 768,
+     "w": 512,
+     "h": 768
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 768,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "posterCamera": {
+    "subject": "poster: a fictional compact film camera on diagonal stripes (no text)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_POSTER_CAMERA",
+     "attempt": 1,
+     "session": "01a2241a-6d46-7641-a3a6-dbf3ba6e567b",
+     "requested": "2026-11-28T21:40:41+00:00",
+     "finished": "2026-11-28T21:41:10+00:00",
+     "seconds": 29.3,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_POSTER_CAMERA-a1/prompt.txt",
+     "sha256": "13ddc8f764102c6505c28703b3f0583328ef4008f7032cb0a98fabaef99a51e9"
+    },
+    "source": {
+     "file": "ART_POSTER_CAMERA-a1.png",
+     "sha256": "638c3300342d08b43217381c6ebbf464ea0e9f1c36aa4099738379f467f82958",
+     "bytes": 1852978,
+     "size": "1024x1536"
+    },
+    "rect": {
+     "x": 512,
+     "y": 768,
+     "w": 512,
+     "h": 768
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 768,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "posterFestival": {
+    "subject": "poster: a fictional harbour fireworks festival (woodblock style, no text)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_POSTER_FESTIVAL",
+     "attempt": 1,
+     "session": "01a2241a-8ff2-7082-8a91-81daafe6949a",
+     "requested": "2026-11-28T21:40:50+00:00",
+     "finished": "2026-11-28T21:41:25+00:00",
+     "seconds": 34.8,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_POSTER_FESTIVAL-a1/prompt.txt",
+     "sha256": "575c6539560a74603b7ece7a88b8a7b118326e2d32a6f9dd40c386d48e5a2da4"
+    },
+    "source": {
+     "file": "ART_POSTER_FESTIVAL-a1.png",
+     "sha256": "9caaf1317e8a45ae69c5c7aa58cee0a4b8c2139c7acf1c8329e2eeb29b04c11b",
+     "bytes": 2575195,
+     "size": "1024x1536"
+    },
+    "rect": {
+     "x": 1024,
+     "y": 768,
+     "w": 512,
+     "h": 768
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 768,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "norenIndigo": {
+    "subject": "noren print: indigo cotton, white noodle-bowl-and-steam motif (no text)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_NOREN_INDIGO",
+     "attempt": 1,
+     "session": "01a2241a-a6bb-7163-93d2-5b700cb9c0bd",
+     "requested": "2026-11-28T21:40:55+00:00",
+     "finished": "2026-11-28T21:41:21+00:00",
+     "seconds": 25.5,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_NOREN_INDIGO-a1/prompt.txt",
+     "sha256": "a16b0c4ef0ca857807a1f27f0b9814e50c5018bac74a3b5fde8cf1ff472e3b37"
+    },
+    "source": {
+     "file": "ART_NOREN_INDIGO-a1.png",
+     "sha256": "09ea42831fda347c08a3ebf3a085c49e1446fd468008423eee498d23a970f8f8",
+     "bytes": 3722127,
+     "size": "1254x1254"
+    },
+    "rect": {
+     "x": 1536,
+     "y": 0,
+     "w": 512,
+     "h": 512
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 512,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "norenOchre": {
+    "subject": "noren print: ochre cotton, brown dumpling-skewer-and-blossom motif (no text)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_NOREN_OCHRE",
+     "attempt": 1,
+     "session": "01a2241a-d9c0-7ef1-a695-e35cdce75790",
+     "requested": "2026-11-28T21:41:09+00:00",
+     "finished": "2026-11-28T21:41:40+00:00",
+     "seconds": 31.6,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_NOREN_OCHRE-a1/prompt.txt",
+     "sha256": "e9bc691c3cea0a3489de376b56b4fa4eb66883001727026893e7a3aac1b6a2e8"
+    },
+    "source": {
+     "file": "ART_NOREN_OCHRE-a1.png",
+     "sha256": "c629d2244ca8c6e04a2f4d39b9aa260ea41b8a87e5811f7e496cf5fb47dc8ee0",
+     "bytes": 3308162,
+     "size": "1254x1254"
+    },
+    "rect": {
+     "x": 1536,
+     "y": 512,
+     "w": 512,
+     "h": 512
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 512,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "norenCharcoal": {
+    "subject": "noren print: charcoal cotton, off-white rice-ball-and-chopsticks motif (no text)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_NOREN_CHARCOAL",
+     "attempt": 2,
+     "session": "01a2241c-f6a8-70e2-8fdf-5a8bf6486a91",
+     "requested": "2026-11-28T21:43:27+00:00",
+     "finished": "2026-11-28T21:43:55+00:00",
+     "seconds": 27.6,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_NOREN_CHARCOAL-a2/prompt.txt",
+     "sha256": "4d2d2eeaf217939c813f29508c1cd184398f71d78505ea5bcbdd59bee4c613bb"
+    },
+    "source": {
+     "file": "ART_NOREN_CHARCOAL-a2.png",
+     "sha256": "0a6dad84668aed82040cd3930f8a87cdbb9e5bff99df519a8d2a72f6b1d1eba7",
+     "bytes": 3517609,
+     "size": "1254x1254"
+    },
+    "rect": {
+     "x": 1536,
+     "y": 1024,
+     "w": 512,
+     "h": 512
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 512,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "chalkboard": {
+    "subject": "a blank wiped chalkboard surface (chalk messages are drawn by code)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_CHALKBOARD",
+     "attempt": 1,
+     "session": "01a2241b-0b06-7531-ba08-526cbb06c3f6",
+     "requested": "2026-11-28T21:41:21+00:00",
+     "finished": "2026-11-28T21:41:47+00:00",
+     "seconds": 25.7,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_CHALKBOARD-a1/prompt.txt",
+     "sha256": "8fdcb3f05a3ea717bd003e19d14032b31483e157bd2e360b03093890ccc9f622"
+    },
+    "source": {
+     "file": "ART_CHALKBOARD-a1.png",
+     "sha256": "c8ec27893fd643622bbe92bc4e6fae6a033feac838352c85c71ffc7ee99dfebd",
+     "bytes": 2510044,
+     "size": "1536x1024"
+    },
+    "rect": {
+     "x": 0,
+     "y": 1536,
+     "w": 1536,
+     "h": 512
+    },
+    "recipe": {
+     "resize": {
+      "width": 1536,
+      "height": 512,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 0.5
+      }
+     }
+    }
+   },
+   "lockerDoor": {
+    "subject": "a blank painted-steel coin-locker door face: keyhole lock, empty number plate (numbers are code)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_LOCKER",
+     "attempt": 1,
+     "session": "01a2241b-18bb-77b0-b37a-6b166db90173",
+     "requested": "2026-11-28T21:41:25+00:00",
+     "finished": "2026-11-28T21:41:55+00:00",
+     "seconds": 30.1,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_LOCKER-a1/prompt.txt",
+     "sha256": "4411c1e9582790af61fae14bbb66dd59928c6f05b6a1aa2bc2bfea2bb3d27c8a"
+    },
+    "source": {
+     "file": "ART_LOCKER-a1.png",
+     "sha256": "f9db7e1bc21ddfea75adcfa021541c83d2f08ff4896e727778b25668601a385f",
+     "bytes": 2192108,
+     "size": "1254x1254"
+    },
+    "rect": {
+     "x": 1536,
+     "y": 1536,
+     "w": 512,
+     "h": 512
+    },
+    "recipe": {
+     "resize": {
+      "width": 512,
+      "height": 512,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "dials": {
+  "url": "assets/textures/terminal/terminal-dials.jpg",
+  "bytes": 240525,
+  "sha256": "664356242de8c6f241fb883df33868f18c4a289399f8ad848721514974237356",
+  "width": 2048,
+  "height": 1024,
+  "format": "jpeg",
+  "encode": {
+   "quality": 86,
+   "mozjpeg": true,
+   "chromaSubsampling": "4:2:0",
+   "metadata": "stripped"
+  },
+  "pieces": {
+   "brass": {
+    "subject": "round cream enamel clock dial, brass bezel and bar markers, NO hands (the hands are code)",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_DIAL_BRASS",
+     "attempt": 1,
+     "session": "01a2241b-5079-7c23-aea3-afb3d304aadd",
+     "requested": "2026-11-28T21:41:39+00:00",
+     "finished": "2026-11-28T21:42:06+00:00",
+     "seconds": 26.5,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_DIAL_BRASS-a1/prompt.txt",
+     "sha256": "efe4e6df420afa861b3459167d874e203ed3e1533e6a9857c5078dc3e7313701"
+    },
+    "source": {
+     "file": "ART_DIAL_BRASS-a1.png",
+     "sha256": "d5f475341b60f05b9143fed03286073d12ebfc65cbf68966ca051a4a4e345174",
+     "bytes": 1538227,
+     "size": "1254x1254"
+    },
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 1024,
+     "h": 1024
+    },
+    "recipe": {
+     "resize": {
+      "width": 1024,
+      "height": 1024,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   },
+   "pewter": {
+    "subject": "square silver-grey sunburst clock dial in a stepped pewter frame, bar markers, NO hands",
+    "codex": {
+     "generator": "Codex native image_gen (owned Codex CLI)",
+     "id": "ART_DIAL_PEWTER",
+     "attempt": 1,
+     "session": "01a2241b-5629-7a21-9075-966b891bc9aa",
+     "requested": "2026-11-28T21:41:40+00:00",
+     "finished": "2026-11-28T21:42:14+00:00",
+     "seconds": 33.9,
+     "imageGenGenerations": 1,
+     "conditionedOnSha256": null
+    },
+    "prompt": {
+     "file": "runs/ART_DIAL_PEWTER-a1/prompt.txt",
+     "sha256": "e4de5b3f76af3b5058692c4a752e182b5df2fe14353de41afbafd5fc5282c037"
+    },
+    "source": {
+     "file": "ART_DIAL_PEWTER-a1.png",
+     "sha256": "78273203dbd61ae25c3738873bc3d39df9121169dafbcd1826e83b0d163f48ca",
+     "bytes": 3234636,
+     "size": "1254x1254"
+    },
+    "rect": {
+     "x": 1024,
+     "y": 0,
+     "w": 1024,
+     "h": 1024
+    },
+    "recipe": {
+     "resize": {
+      "width": 1024,
+      "height": 1024,
+      "kernel": "lanczos3",
+      "fit": "cover",
+      "position": "centre",
+      "keptFraction": {
+       "keepW": 1,
+       "keepH": 1
+      }
+     }
+    }
+   }
+  }
+ },
+ "crest": {
+  "subject": "the gardeners' crest: an original leaf inside a gear-tooth ring, one colour (alpha derived)",
+  "codex": {
+   "generator": "Codex native image_gen (owned Codex CLI)",
+   "id": "DECAL_CREST",
+   "attempt": 1,
+   "session": "01a2241b-702d-73e3-982b-8a64e5585994",
+   "requested": "2026-11-28T21:41:47+00:00",
+   "finished": "2026-11-28T21:42:10+00:00",
+   "seconds": 22.6,
+   "imageGenGenerations": 1,
+   "conditionedOnSha256": null
+  },
+  "prompt": {
+   "file": "runs/DECAL_CREST-a1/prompt.txt",
+   "sha256": "145208d53756c179b1b06d1febaf3ab1f243b94fd636c676bcf4e82d35b53748"
+  },
+  "source": {
+   "file": "DECAL_CREST-a1.png",
+   "sha256": "cf3cee3d80bbda7293a87b0558baa209b9a99f58731ce4ee5618c60c54d52a3c",
+   "bytes": 1079075,
+   "size": "1254x1254"
+  },
+  "recipe": {
+   "resize": {
+    "width": 512,
+    "height": 512,
+    "kernel": "lanczos3",
+    "fit": "contain",
+    "background": "white"
+   },
+   "alpha": "(ground luminance 254 - L) / (ground - mark median 67.586), clamped",
+   "rgb": "the mark's median colour [1, 94, 2] everywhere",
+   "coverage": 0.2234,
+   "encode": {
+    "format": "png",
+    "compressionLevel": 9
+   }
+  },
+  "outputs": {
+   "crest": {
+    "url": "assets/textures/terminal/terminal-crest.png",
+    "bytes": 67814,
+    "sha256": "7134f2d487ea2024941573286fa1631e753111674019697d3886dc6eb38c530b",
+    "width": 512,
+    "height": 512,
+    "format": "png"
+   }
+  }
+ }
+}
