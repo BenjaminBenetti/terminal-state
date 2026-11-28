@@ -16,7 +16,7 @@ import {NodeIO} from '@gltf-transform/core';
 import {WEAPONS, WeaponController, reserveFor, weaponAmmoItem, type TriggerInput, type WeaponDef} from '../src/weapons/weapons';
 import {BASE_ARMS_DEFS, BASE_GUN_HOLD, BASE_GUN_LENGTHS} from '../src/weapons/baseArms';
 import {BASE_ARMS_MODELS} from '../src/assets/baseArmsModels.generated';
-import {BASE_AMMO_50_ID, BASE_HANDCANNON_ID, BASE_LMG_ID, BASE_SHOTGUN_ID, BASE_WEAPON_IDS} from '../src/items/militaryBaseIds';
+import {BASE_AMMO_50_ID, BASE_WEAPON_IDS} from '../src/items/militaryBaseIds';
 import {AMMO_50AE_STACK, BASE_ARMS_DIMS, BASE_ARMS_ITEMS, BASE_FIND_AMMO, BASE_GUN_DESIGN_DIMS, BASE_ONLY_ITEM_IDS, isBaseOnlyItem} from '../src/items/baseArmsItems';
 import {ITEMS, ITEM_DIMS} from '../src/items/items';
 import {ALL_CALIBER_IDS, AMMO_ITEM_IDS, BASE_AMMO_ITEM_IDS, CALIBER_IDS, ammoText, caliberOfItem, genericAmmo, isBaseAmmoItem} from '../src/items/calibers';
