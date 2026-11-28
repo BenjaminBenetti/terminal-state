@@ -51,7 +51,7 @@ export const GUN_VOICE_PROCESS: Readonly<Record<string, GunVoiceProcess>> = {
   // a belt-fed 5.56: the carbine's shot lower and heavier; a slower, deeper box change; the heavy box thuds down
   barrage: {Shot: {rate: 0.86, gain: 1.15}, MagOut: {rate: 0.85}, MagIn: {rate: 0.82, gain: 1.05}, MagDrop: {rate: 0.78}, boltRelease: {rate: 0.9, gain: 1.05}},
   // a sawed-off: the coach gun's blast a touch sharper and brighter (short barrel); after a reload from empty the bolt slams home (no pump)
-  breacher: {Shot: {rate: 1.08, gain: 1.05}, boltRelease: {rate: 1.12, gain: 0.85}},
+  breacher: {Shot: {rate: 1.08, gain: 1.02}, boltRelease: {rate: 1.12, gain: 0.85}},
   // a .50 hand cannon: the target pistol's crack pitched well down and much louder; a heavier magazine and slide
   magistrate: {Shot: {rate: 0.8, gain: 1.35}, MagOut: {rate: 0.88}, MagIn: {rate: 0.85}, MagDrop: {rate: 1.05, gain: 0.7}, boltRelease: {rate: 1.12, gain: 0.85}},
 };

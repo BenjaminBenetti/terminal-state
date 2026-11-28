@@ -33,7 +33,7 @@ export const BASE_ARMS_ITEMS: Readonly<Record<string, ItemDef>> = {
   [BASE_LMG_ID]: G(BASE_LMG_ID, 'Barrage — "Keeps their heads down"', 'Barrage',
     'Belt-fed 5.56×45mm light machine gun with a 100-round box, a heavy barrel and a folded bipod. Fully automatic for seconds at a time and hard-hitting through body armour — but it climbs if you hold it, it is heavy to carry and slow to raise, and changing the box takes a long time. Loads the same 5.56mm rounds as the automatic rifle.'),
   [BASE_SHOTGUN_ID]: G(BASE_SHOTGUN_ID, 'Breacher — "Door kicker"', 'Breacher',
-    'Sawed-off semi-automatic 12-gauge combat shotgun with a pistol grip: four shells in the tube and one in the chamber. It fires as fast as you can pull with the widest, shortest-reaching spread of any shotgun — devastating across a room, wasted down a corridor. Loads shell by shell, quickly. Takes the same 12-gauge shells as the pump shotgun.'),
+    'Sawed-off semi-automatic 12-gauge combat shotgun with a pistol grip: four shells in a short box magazine and one in the chamber. It fires as fast as you can pull with the widest, shortest-reaching spread of any shotgun — devastating across a room, wasted down a corridor. Topped up shell by shell, quickly. Takes the same 12-gauge shells as the pump shotgun.'),
   [BASE_HANDCANNON_ID]: G(BASE_HANDCANNON_ID, 'Magistrate — "Final ruling"', 'Magistrate',
     'Heavy .50 Action Express hand cannon with a 7-round magazine. Every round hits harder than any other single shot and drives through body armour — and it kicks like a mule. Loads only .50 AE rounds.'),
   [BASE_AMMO_50_ID]: {id: BASE_AMMO_50_ID, name: '.50 AE rounds (.50 Action Express)', short: '.50 AE', kind: 'ammo', stackMax: AMMO_50AE_STACK, icon: 'ammo50ae', caliber: '.50AE',
