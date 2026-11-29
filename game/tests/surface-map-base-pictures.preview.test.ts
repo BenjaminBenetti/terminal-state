@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {LEVELS} from '../src/levels/registry';
 import type {SRect, SurfaceInfo} from '../src/gen/surface/surfaceTypes';
 import {EXPLORE, exploreGridFor, markDisc} from '../src/world/surface/mapExplore';
-import {buildPlanningMap, mapFrame, type MapState} from '../src/world/surface/mapModel';
+import {buildPlanningMap, mapFrame, mapOutline, type MapState} from '../src/world/surface/mapModel';
 import {drawPlanningCanvas, renderPlanningSvg, sheetBox, type MapCtx} from '../src/world/surface/mapDraw';
 import {DEFAULT_PAPER_TEXTURE} from '../src/ui/paperMap';
 
@@ -59,7 +59,7 @@ function svgCtx(px: number): {ctx: MapCtx; svg: () => string} {
   return {ctx: ctx as unknown as MapCtx, svg: () => `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${px} ${px}">${out.join('')}</svg>`};
 }
 
-type Sharp = typeof import('sharp');
+type Sharp = (typeof import('sharp'))['default'];
 /**
  * librsvg ignores textLength: the host's only sans (DejaVu) draws wider than the Arial metrics the placer measures, which would show
  * labels running into each other that the browser keeps apart. Each fitted <text> is scaled along its line to its textLength (the
@@ -114,7 +114,7 @@ describe.skipIf(!OUT)('Surface Run planning map: Military Base review pictures (
       const f1 = path.join(OUT!, `${base}-sheet.png`);
       fs.writeFileSync(f1, await onPaper(W, H));
       // the base at a readable zoom: the fence + its road's corridor and a margin, rendered at full resolution
-      const F = s.base!.fence, lobe = s.boundary!.lobes[0];
+      const F = s.base!.fence, lobe = mapOutline(s)[1]; // (the road's corridor)
       const cx0 = Math.max(B.x, Math.min(F.x0, lobe.x0) - 40), cz0 = Math.max(B.y, Math.min(F.z0, lobe.z0) - 40);
       const cx1 = Math.min(B.x + B.w, Math.max(F.x1, lobe.x1) + 40), cz1 = Math.min(B.y + B.h, Math.max(F.z1, lobe.z1) + 40);
       const cw = 1800, ch = Math.round(cw * (cz1 - cz0) / (cx1 - cx0));
