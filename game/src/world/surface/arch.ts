@@ -32,10 +32,11 @@ import type {Area, Side, StationLayout} from '../../gen/stationTypes';
 import type {BuiltFace} from '../levelGeometry';
 import type {WorldMaterials} from '../materials';
 import {drainSync, type BuildSteps} from '../../core/pacedBuild';
-import {BASE_DOORS, GROUND, GROUND_KEYS, LOOK_TUNE, OWNER, SIDE_NORMAL, baseDoorDress, deckSteps, entranceFloor, sideOfPlane, streetEndSpans, surfaceLookPlan, topAt, type BuildingLook, type SurfaceLookPlan, type TopSeg} from './archPlan';
+import {BASE_DOORS, GROUND, GROUND_KEYS, LOOK_TUNE, OWNER, SIDE_NORMAL, baseDoorDress, deckSteps, entranceFloor, sideOfPlane, streetEndSpans, surfaceLookPlan, topAt, type BuildingLook, type ShopSign, type SurfaceLookPlan, type TopSeg} from './archPlan';
 import {SURFACE_BASE_SIGN_KEY, interiorKeys, surfaceArchMaterial, surfaceArchScale, surfaceOutdoorFacade, surfaceSignMaterial, surfaceTexture, surfaceTintFamily, surfaceTintOf, isSurfaceKey, type SurfaceTexSlot} from './archMaterials';
 import {outdoorFacadeMaterial, outdoorFlatMaterial, type OutdoorFacadeKind} from './lookSky';
 import {buildRoofAccess} from './roofAccessView';
+import {BASE_FENCE_DRESS, boardBandKey, type BaseBoardBand, type BaseDress} from './archBase';
 
 /** (lane FACADE) Key prefix of the outdoor-lit facade accumulators ('surface-outfacade-<kind>': lookSky.ts outdoorFacadeMaterial). */
 export const OUTFACADE = 'surface-outfacade-';
@@ -202,11 +203,13 @@ export interface SurfaceArchStats {
   blinds: number; awnings: number; relief: number;
   /** (Military Base, lane LOOK) Base doorways dressed (archPlan.ts baseDoorDress: blast frames, roller-door housings). */
   baseDoors: number;
+  /** (Military Base, lane LOOK) Perimeter outriggers and restricted-area boards drawn (archBase.ts planBaseDress). */
+  baseOutriggers: number; baseBoards: number;
 }
 
 export class SurfaceArch {
   readonly plan: SurfaceLookPlan;
-  readonly stats: SurfaceArchStats = {faces: {}, holes: 0, airHoles: 0, signs: 0, escapes: 0, decks: 0, meshes: 0, triangles: 0, buildMs: 0, builderMeshesBefore: 0, builderMeshes: 0, builderTinted: 0, trimMeshesBefore: 0, trimMeshes: 0, bare: 0, bareM2: 0, steps: 0, blinds: 0, awnings: 0, relief: 0, baseDoors: 0};
+  readonly stats: SurfaceArchStats = {faces: {}, holes: 0, airHoles: 0, signs: 0, escapes: 0, decks: 0, meshes: 0, triangles: 0, buildMs: 0, builderMeshesBefore: 0, builderMeshes: 0, builderTinted: 0, trimMeshesBefore: 0, trimMeshes: 0, bare: 0, bareM2: 0, steps: 0, blinds: 0, awnings: 0, relief: 0, baseDoors: 0, baseOutriggers: 0, baseBoards: 0};
   /** The meshes this arch built (QA / tests). */
   readonly meshes: THREE.Mesh[] = [];
   /** The tent's door flap (AIR's open / closed seam: setTentFlap) and its hinge pivot. */
@@ -474,6 +477,7 @@ export class SurfaceArch {
     yield 'world.surface.tent';
     try { this.buildTent(group); } catch (e) { console.warn('surface arch: tent skipped', e); }
     if (P.wall) this.buildCordonCoping(A); // (lane FOG: a v2 district has no wall to cap)
+    if (P.base) { try { this.buildBaseDress(P.base, A, baseAtlas); } catch (e) { console.warn('surface arch: base dressing skipped', e); } }
     yield 'world.surface.coarsen';
     try {
       const c = yield* coarsenSurfaceArchSteps(group, SURFACE_CHUNK, m => this.tintOfMaterial(m));
@@ -843,6 +847,44 @@ export class SurfaceArch {
   }
 
   /** The cordon wall's coping and a top rail of the wall (the SOLID ring's inner edge). */
+  /**
+   * (task studio-surface-military-base-20261128-204709-01, lane LOOK) The Military Base's perimeter dressing (archBase.ts planBaseDress):
+   * each chain-link panel's barbed-wire outrigger (two 45-degree arms on its post tops leaning out of the compound, three strands
+   * between them) and the restricted-area boards on the panels' / gate HESCO's outer faces (a steel backing plate, the header and body
+   * bands from the base atlas, reading left to right from outside). Into the facade chunks' accumulators: no draw of its own beyond a
+   * chunk's first steel / base-sign mesh.
+   */
+  private buildBaseDress(D: BaseDress, A: (key: string, x: number, z: number) => QuadSink, atlas: SignAtlas | null): void {
+    const O = BASE_FENCE_DRESS.outrigger, k45 = Math.SQRT1_2;
+    for (const o of D.outriggers) {
+      const q = A('surface-steel', o.x, o.z);
+      // world point: `s` along the panel from its centre, `d` out along its normal, height y
+      const P = (s: number, d: number, y: number): number[] => (o.alongX ? [o.x + s, y, o.z + o.n * d] : [o.x + o.n * d, y, o.z + s]);
+      const arm = (side: number, t: number) => P(side * o.half, O.arm * k45 * t, o.y + O.arm * k45 * t);
+      for (const side of [-1, 1]) barSink(q, arm(side, 0), arm(side, 1), O.armT);
+      for (let k = 1; k <= O.strands; k++) barSink(q, arm(-1, k / O.strands), arm(1, k / O.strands), O.wire);
+      this.stats.baseOutriggers++;
+    }
+    for (const b of D.boards) {
+      const y0 = Math.min(...b.bands.map(q => q.y0)), y1 = Math.max(...b.bands.map(q => q.y1)), mid = (b.s0 + b.s1) / 2;
+      const x = b.alongX ? mid : b.plane, z = b.alongX ? b.plane : mid;
+      // the backing plate (1 cm, behind the face) and its bands
+      const [p0, p1] = [b.plane - b.n * 0.012, b.plane - b.n * 0.002].sort((u, v) => u - v);
+      if (b.alongX) boxQuads(A('surface-steel', x, z), b.s0 - 0.02, b.s1 + 0.02, y0 - 0.02, y1 + 0.02, p0, p1);
+      else boxQuads(A('surface-steel', x, z), p0, p1, y0 - 0.02, y1 + 0.02, b.s0 - 0.02, b.s1 + 0.02);
+      const q = A(SURFACE_BASE_SIGN_KEY, x, z), nrm = b.alongX ? [0, 0, b.n] : [b.n, 0, 0];
+      const pt = (s: number, y: number): number[] => (b.alongX ? [s, y, b.plane] : [b.plane, y, s]);
+      const ltr = b.alongX ? b.n > 0 : b.n < 0;
+      for (const band of b.bands) {
+        const [u0, v0, u1, v1] = atlas?.uv.get(boardBandKey(band)) ?? [0, 0, 1, 1];
+        const a = pt(b.s0, band.y0), c1 = pt(b.s1, band.y0), c2 = pt(b.s1, band.y1), d = pt(b.s0, band.y1);
+        if (ltr) q.quadFacing([a, c1, c2, d], nrm, nrm, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+        else q.quadFacing([c1, a, d, c2], nrm, nrm, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
+      }
+      this.stats.baseBoards++;
+    }
+  }
+
   private buildCordonCoping(A: (key: string, x: number, z: number) => QuadSink): void {
     const r = this.plan.inner, h = LOOK_TUNE.cordonH;
     for (const [x0, x1, z0, z1] of [[r.x0, r.x1, r.z0 - 0.5, r.z0], [r.x0, r.x1, r.z1, r.z1 + 0.5], [r.x0 - 0.5, r.x0, r.z0, r.z1], [r.x1, r.x1 + 0.5, r.z0, r.z1]]) {
@@ -1107,10 +1149,25 @@ function orientedBar(q: Quads, a: readonly number[], b: readonly number[], t: nu
   g.dispose();
 }
 
+/**
+ * (task studio-surface-military-base-20261128-204709-01, lane LOOK) A thin square bar from `a` to `b` (side `t`) into any sink: its four
+ * long faces wound outward (the ends are left open: wire and arms read as lines).
+ */
+function barSink(q: QuadSink, a: readonly number[], b: readonly number[], t: number): void {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], len = Math.hypot(d[0], d[1], d[2]);
+  if (len < 1e-4) return;
+  const u = d.map(v => v / len);
+  const h0 = Math.abs(u[1]) > 0.99 ? [1, 0, 0] : [-u[2], 0, u[0]], hl = Math.hypot(h0[0], h0[1], h0[2]);
+  const sx = h0.map(v => v / hl), w = [u[1] * sx[2] - u[2] * sx[1], u[2] * sx[0] - u[0] * sx[2], u[0] * sx[1] - u[1] * sx[0]];
+  const h = t / 2, P = (e: readonly number[], i: number, j: number) => [e[0] + (sx[0] * i + w[0] * j) * h, e[1] + (sx[1] * i + w[1] * j) * h, e[2] + (sx[2] * i + w[2] * j) * h];
+  const faces: [number, number, number, number, number[]][] = [[1, -1, 1, 1, sx], [1, 1, -1, 1, w], [-1, 1, -1, -1, sx.map(v => -v)], [-1, -1, 1, -1, w.map(v => -v)]];
+  for (const [i0, j0, i1, j1, n] of faces) q.quadFacing([P(a, i0, j0), P(b, i0, j0), P(b, i1, j1), P(a, i1, j1)], n, n, [[0, 0], [len, 0], [len, t], [0, t]]);
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------
 // The sign atlas (runtime text: shop / institution names drawn into one canvas; browser only)
 
-interface SignAtlas { texture: THREE.CanvasTexture; uv: Map<object, [number, number, number, number]> }
+interface SignAtlas { texture: THREE.CanvasTexture; uv: Map<object | string, [number, number, number, number]> }
 interface SignAtlases { city: SignAtlas | null; base: SignAtlas | null }
 const SIGN_PX = {w: 512, h: 64, cols: 2, maxRows: 64} as const;
 const SIGN_BG = ['#1f3b2e', '#4a1e1e', '#1d2b45', '#d8cfb4', '#2b2b2b', '#6b4a1c', '#e2ddd0', '#5a1f3a'];
@@ -1145,6 +1202,31 @@ function stencilPlaque(ctx: CanvasRenderingContext2D, text: string, cx: number, 
 }
 
 /**
+ * (task studio-surface-military-base-20261128-204709-01, lane LOOK) One band of a restricted-area board (runtime text over a flat painted
+ * plate): the header white on signal red, the body black on white with a dark rule; `sx` stretches the glyphs horizontally so they read
+ * true on the band's 4:1 face. A little grime. Dynamic text (root CLAUDE.md exemption), never static art.
+ */
+function warningBand(ctx: CanvasRenderingContext2D, b: BaseBoardBand, cx: number, cy: number, sx: number, r: () => number): void {
+  const W = SIGN_PX.w, H = SIGN_PX.h, head = b.kind === 'header';
+  ctx.fillStyle = head ? '#a7261d' : '#ebe7dc';
+  ctx.fillRect(cx, cy, W, H);
+  if (!head) { ctx.strokeStyle = '#2a2a28'; ctx.lineWidth = 4; ctx.strokeRect(cx + 6, cy + 2, W - 12, H - 4); }
+  const font = Math.min(head ? 44 : 34, Math.max(16, (W / sx - 24) / Math.max(5, b.text.length) * 1.75));
+  ctx.save();
+  ctx.translate(cx + W / 2, cy + H / 2 + 2);
+  ctx.scale(sx, 1);
+  ctx.font = `bold ${Math.round(font)}px sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = head ? '#f4efe4' : '#1b1b19';
+  ctx.globalAlpha = 0.85 + r() * 0.15;
+  ctx.fillText(b.text, 0, 0);
+  ctx.restore();
+  ctx.globalAlpha = 0.14;
+  for (let k = 0; k < 3; k++) { ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(cx + r() * W, cy + r() * H, 14 + r() * 40, 4 + r() * 12, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+
+/**
  * (task studio-surface-military-base-20261128-204709-01, lane LOOK) The Military Base's sign atlas (runtime text): its buildings' stencil
  * plaques, in their own texture and material (SURFACE_BASE_SIGN_KEY) so none falls past the city atlas's capacity (a slot-less sign
  * would show the whole atlas). Null without a base (below v3) or outside a browser.
@@ -1152,8 +1234,11 @@ function stencilPlaque(ctx: CanvasRenderingContext2D, text: string, cx: number, 
 function baseSignAtlas(P: SurfaceLookPlan): SignAtlas | null {
   if (typeof document === 'undefined') return null;
   const plaques = P.buildings.flatMap(b => b.signs).filter(s => s.stencil);
-  if (!plaques.length) return null;
-  const n = Math.min(plaques.length, SIGN_PX.cols * SIGN_PX.maxRows), rows = Math.ceil(n / SIGN_PX.cols);
+  // (the restricted-area boards' bands: one slot per distinct kind + text, shared by every board showing it)
+  const bands = [...new Map((P.base?.boards ?? []).flatMap(b => b.bands).map(q => [boardBandKey(q), q] as const)).values()];
+  const items: ({plaque: ShopSign} | {band: BaseBoardBand})[] = [...plaques.map(plaque => ({plaque})), ...bands.map(band => ({band}))];
+  if (!items.length) return null;
+  const n = Math.min(items.length, SIGN_PX.cols * SIGN_PX.maxRows), rows = Math.ceil(n / SIGN_PX.cols);
   let H = 1;
   while (H < rows * SIGN_PX.h) H *= 2;
   const c = document.createElement('canvas');
@@ -1161,13 +1246,17 @@ function baseSignAtlas(P: SurfaceLookPlan): SignAtlas | null {
   c.height = H;
   const ctx = c.getContext('2d');
   if (!ctx) return null;
-  const uv = new Map<object, [number, number, number, number]>();
+  const uv = new Map<object | string, [number, number, number, number]>();
   let rnd = ((P.seed ^ 0x2b5e) % 2147483647) || 11;
   const r = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
-  plaques.slice(0, n).forEach((s, i) => {
+  // a board band's face aspect (its width over its height) against the slot's 8:1: the glyphs are drawn stretched to read true
+  const D = BASE_FENCE_DRESS.board, sx = (SIGN_PX.w / SIGN_PX.h) / (D.w / D.header);
+  items.slice(0, n).forEach((it, i) => {
     const cx = (i % SIGN_PX.cols) * SIGN_PX.w, cy = Math.floor(i / SIGN_PX.cols) * SIGN_PX.h;
-    stencilPlaque(ctx, s.text, cx, cy, r);
-    uv.set(s, [cx / c.width, 1 - (cy + SIGN_PX.h) / c.height, (cx + SIGN_PX.w) / c.width, 1 - cy / c.height]);
+    const rect: [number, number, number, number] = [cx / c.width, 1 - (cy + SIGN_PX.h) / c.height, (cx + SIGN_PX.w) / c.width, 1 - cy / c.height];
+    if ('plaque' in it) { stencilPlaque(ctx, it.plaque.text, cx, cy, r); uv.set(it.plaque, rect); return; }
+    warningBand(ctx, it.band, cx, cy, sx, r);
+    uv.set(boardBandKey(it.band), rect);
   });
   const texture = new THREE.CanvasTexture(c);
   texture.colorSpace = THREE.SRGBColorSpace;

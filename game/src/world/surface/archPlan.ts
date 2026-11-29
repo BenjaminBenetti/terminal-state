@@ -27,6 +27,7 @@ import {drainSync, type BuildSteps} from '../../core/pacedBuild';
 import {DEFAULT_CEIL} from '../levelGeometry';
 import {FACADE_STYLES, INTERIOR_LOOKS, SHOPFRONT_NAMES, interiorFamilyOf, surfaceStyleOf, type FacadeStyle, type InteriorFamily} from './archStyles';
 import {EMPTY_FACADE_DETAIL, planFacadeDetail, type FacadeDetail} from './facadeDetail';
+import {baseMarkings, planBaseDress, type BaseDress} from './archBase';
 
 /**
  * Lane GEN's OPTIONAL shape / ground records (gen/surface/surfaceTypes.ts additive fields): read when present, the skeleton path
@@ -246,6 +247,11 @@ export interface SurfaceLookPlan {
    * (`ring`: level-0 indices) carry the compound's ground, its clear width none (the tube's own groundsheet). Null: no connector.
    */
   connector: {rec: SurfaceConnector; ring: readonly number[]} | null;
+  /**
+   * (v3, task studio-surface-military-base-20261128-204709-01, lane LOOK) The Military Base's perimeter dressing (archBase.ts
+   * planBaseDress: the chain-link panels' barbed-wire outriggers, the restricted-area boards; arch.ts draws them). Null below v3.
+   */
+  base: BaseDress | null;
   stats: Record<string, number>;
 }
 
@@ -575,7 +581,8 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
       decals.push(axisRect('gutter', axis, s0, s1, c - inward * 0.45, c, yr + LOOK_TUNE.decalY));
     }
   }
-  // (task studio-surface-military-base-20261128-204709-01, lane LOOK) v3: the access road's kerbs (its raised verges' edges)
+  // (task studio-surface-military-base-20261128-204709-01, lane LOOK) v3: the access road's kerbs (its raised verges' edges) and the
+  // base's ground paint (the helipad's touchdown marking, the parade ground's lines: archBase.ts baseMarkings, runtime paint data)
   if (S.base) {
     for (const st of S.streets) {
       if (!S.base.road.includes(st.id)) continue;
@@ -586,6 +593,7 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
         decals.push(axisRect('gutter', sg.axis, sg.s0, sg.s1, c - side * 0.45, c, floorAt(sg.axis === 'x' ? (sg.s0 + sg.s1) / 2 : c - side * 0.3, sg.axis === 'x' ? c - side * 0.3 : (sg.s0 + sg.s1) / 2) + LOOK_TUNE.decalY));
       }
     }
+    for (const d of baseMarkings(S.base)) decals.push({...d, y: floorAt((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2) + LOOK_TUNE.decalY + 0.0005});
   }
 
   // parking bays: painted bay lines across GEN's parking lots (2.6 m bays in rows along the lot's long side)
@@ -673,8 +681,10 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
   stats.depotTracks = depot?.tracks.length ?? 0;
   stats.depotPits = depot?.pits.length ?? 0;
   stats.depotCrane = depot?.crane ? 1 : 0;
+  const base = S.base ? planBaseDress(layout, seed) : null;
+  if (base) { stats.baseOutriggers = base.outriggers.length; stats.baseBoards = base.boards.length; }
   return {W, H, seed, ground, owner, outdoorAreas, areaBuilding, tentAreas, doorCells, segments, decals, discs, buildings, spans, tent, rail, depot, placements, inner, wall: !S.boundary,
-    connector: con ? {rec: con, ring: conRing} : null, stats};
+    connector: con ? {rec: con, ring: conRing} : null, base, stats};
 }
 
 /**
