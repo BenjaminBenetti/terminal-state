@@ -11,17 +11,19 @@
 //  5. save in the train -> Main menu -> Continue: the crate aboard, the same uid and rounds; (Subway) up again: the depot / crates never
 //     re-seeded, the other crates as they were, the brought-home crate not there; dying there -> Retry: back in the train at the station
 //     as it was entered — no crate aboard, the district never visited (its first build will seed the same crates again).
-// Test shortcuts (said plainly): lane GEN's Military Base is not on this branch, so the district's crates are given at the cargo's build
-// seam (SurfaceInfo.base.crates: three crates on clear compound floor near the portal); standing the player / the grabbed crate at the
-// portal's box and on the platform outside the car door is a QA placement, as tests/helpers/surfaceRunJourney.ts does; the walk, the
-// ride, the tube, the crossings, the store view, the saves are the game's own.
+// The district is lane GEN's REAL version-3 district (the game's own inputs): its Military Base lists the three crates (SurfaceInfo.base
+// .crates: two 'base-armory-crate' in the vault, one 'base-motorpool-crate' in the bay) and the seeded units stand exactly at those poses.
+// Test shortcuts (said plainly): the crate is not wheeled out of the base here — it is stood in front of the player (QA placement) and
+// at the portal's box / on the platform outside the car door, as tests/helpers/surfaceRunJourney.ts does. Its dolly route out of the base
+// to the truck's loading point: tests/ammo-crate-base.test.ts (the runtime's collision, nine districts); rolled out on the real grab and
+// loaded into the driven truck: tests/ammo-crate-rollout.test.ts. The ride, the tube, the crossings, the store view, the saves are the
+// game's own.
 import {expect, vi} from 'vitest';
 import {installHeadless} from './headlessGame';
 import {generateNetwork} from '../../src/campaign/network';
 import {SURFACE_VERSION, surfacePresent, type SurfaceHost} from '../../src/gen/surface/surfaceRun';
 import {connectorToWorld, worldToConnector} from '../../src/gen/surface/connectorShape';
-import type {SurfaceBase, SurfaceBaseCrate} from '../../src/gen/surface/surfaceTypes';
-import type {StationLayout} from '../../src/gen/stationTypes';
+import type {SurfaceBaseCrate} from '../../src/gen/surface/surfaceTypes';
 import type {Grid} from '../../src/gen/grid';
 import type {SectionKey} from '../../src/levels/types';
 import {EQUIPMENT_LIMITS, STATION_EQUIPMENT_LANE, stationEquipmentOf} from '../../src/craft/equipment';
@@ -56,19 +58,6 @@ export interface CrateJourneyReport { marks: string[] }
 
 const stacksOf = (u: {slots?: Stack[] | null}) => JSON.stringify((u.slots ?? []).map(s => s && [s.uid, s.itemId, s.count]));
 
-/** Three crates on clear compound floor 3-8 m from the portal (two armory, one motor pool), 1.6 m apart at least. */
-function cratesNearPortal(L: StationLayout): SurfaceBaseCrate[] {
-  const S = L.surface!, P = S.portal.pose, g = L.grid, out: SurfaceBaseCrate[] = [];
-  for (let r = 3; r <= 8 && out.length < 3; r += 0.5) for (let k = 0; k < 24 && out.length < 3; k++) {
-    const a = (k / 24) * Math.PI * 2, x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r;
-    const [cx, cy] = g.cellOf(x, z);
-    if (!g.inBounds(cx, cy) || !g.walkable(cx, cy) || !g.circleClear(x, z, 0.6) || Math.abs(g.floorAt(x, z) - P.y) > 0.3) continue;
-    if (out.some(c => Math.hypot(c.pose.x - x, c.pose.z - z) < 1.6)) continue;
-    out.push({pose: {x, z, yaw: a, level: P.level ?? 0, y: g.floorAt(x, z)}, table: out.length < 2 ? 'base-armory-crate' : 'base-motorpool-crate'});
-  }
-  return out;
-}
-
 /** The journey for one host (the test body of its file). */
 export async function crateJourney(host: SurfaceHost): Promise<CrateJourneyReport> {
   const T0 = performance.now(), marks: string[] = [];
@@ -88,14 +77,6 @@ export async function crateJourney(host: SurfaceHost): Promise<CrateJourneyRepor
     const {surfaceAccessOf} = await import('../../src/world/surface/accessRuntime');
     const {surfaceConnectorOf} = await import('../../src/world/surface/connectorRuntime');
     const {SurfaceCargo} = await import('../../src/world/surface/cargo');
-    // (the test shortcut) the district's base crates at the cargo's build seam — before its seeding reads them
-    let given: SurfaceBaseCrate[] = [];
-    const proto = SurfaceCargo.prototype as unknown as {onBuild(l: StationLayout): void};
-    const onBuild0 = proto.onBuild;
-    vi.spyOn(proto, 'onBuild').mockImplementation(function (this: unknown, l: StationLayout) {
-      if (l.surface && !l.surface.base) { given = cratesNearPortal(l); l.surface.base = {crates: given} as unknown as SurfaceBase; }
-      return onBuild0.call(this, l);
-    });
     let cargo: {counts: CargoCounts} | null = null;
     const install0 = SurfaceCargo.prototype.install;
     vi.spyOn(SurfaceCargo.prototype, 'install').mockImplementation(function (this: InstanceType<typeof SurfaceCargo>) { cargo = this as never; return install0.call(this); });
@@ -174,12 +155,23 @@ export async function crateJourney(host: SurfaceHost): Promise<CrateJourneyRepor
     mark('new game');
     const train0 = trainSave(), seq0 = train0.equipment.seq, hostLane0 = game.run.laneStore(STATION_EQUIPMENT_LANE, hostKey);
     await up('up');
-    expect(given.length, 'three crates given to the district').toBe(3);
+    // GEN's base: a version-3 district, three crates (two armory, one motor pool); the seeded units exactly at those poses
+    const base = game.layout.surface!.base;
+    expect(game.layout.surface!.v, 'a version-3 district').toBe(3);
+    expect(base, 'the Military Base').toBeTruthy();
+    const given: readonly SurfaceBaseCrate[] = base!.crates;
+    expect(given.map(c => c.table).sort(), 'GEN\'s three crates').toEqual(['base-armory-crate', 'base-armory-crate', 'base-motorpool-crate']);
     expect(C()).toMatchObject({seeded: 1, seededCrates: 3});
     const seeded = C().seededUnits;
     expect(trainSave().equipment.seq, 'the counter: + exactly the units seeded').toBe(seq0 + seeded);
     const crates = E().units().filter(u => u.kind === AMMO_CRATE_KIND);
     expect(crates.map(u => u.mode)).toEqual(['world', 'world', 'world']);
+    for (const c of given) {
+      const at = crates.filter(u => Math.hypot(u.body.x - c.pose.x, u.body.z - c.pose.z) < 1e-3 && u.body.level === c.pose.level);
+      expect(at.length, `one seeded crate at GEN's ${c.table} pose ${c.pose.x},${c.pose.z}`).toBe(1);
+      expect(Math.abs(at[0].body.y - c.pose.y), 'on its floor').toBeLessThan(0.02);
+    }
+    marks.push(`GEN crates ${given.map(c => `${c.table} ${c.pose.x},${c.pose.z}`).join(' / ')}`);
     const rolled = new Map(crates.map(u => [u.uid, stacksOf(u)]));
     for (const u of crates) expect((u.slots ?? []).filter(Boolean).length, `${u.uid} holds rounds`).toBeGreaterThan(0);
     marks.push(`crates ${crates.map(u => `${u.uid}: ${(u.slots ?? []).filter(Boolean).map(s => `${s!.itemId}×${s!.count}`).join(' ')}`).join(' / ')}`);
@@ -337,6 +329,7 @@ export async function crateJourney(host: SurfaceHost): Promise<CrateJourneyRepor
       const left = E().units().filter(u => u.kind === AMMO_CRATE_KIND);
       expect(left.map(u => u.uid).sort()).toEqual(crates.slice(1).map(u => u.uid).sort());
       for (const u of left) expect(stacksOf(u), `${u.uid} never refilled or changed`).toBe(rolled.get(u.uid));
+      for (const u of left) expect(given.some(c => Math.hypot(u.body.x - c.pose.x, u.body.z - c.pose.z) < 0.05), `${u.uid} still on GEN's crate square`).toBe(true);
       // dying there -> Retry: back in the train at the station as it was entered (no crate aboard; the district never visited)
       dmg.mockRestore();
       game.player.takeDamage(1e6);

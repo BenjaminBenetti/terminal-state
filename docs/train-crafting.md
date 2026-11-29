@@ -314,7 +314,15 @@ Meshy T2.5 derivatives of Codex design images, `world/grenadeModels.ts`).
 
 - **What it is.** An olive steel ammunition crate strapped to the fuel dolly's hand truck: an ordinary dolly unit (`'ammo-crate'`
   in `craft/equipment.ts EQUIPMENT`, 85 kg). It has no recipe and no plug. It is found only, as a version-3 Surface district's
-  Military Base crates (`SurfaceInfo.base.crates`: two at the armory, one at the motor pool).
+  Military Base crates (`SurfaceInfo.base.crates`, from `gen/surface/rooms/base.ts`):
+  - two on the armory vault floor, either side of the lane through the double door;
+  - one on the motor-pool bay floor, beside the roller door's lane.
+
+  Each stands at the centre of a 2 m square that is kept clear of dressing. The units are seeded exactly at those poses.
+  `tests/ammo-crate-base.test.ts` checks nine real districts (three per host) with the runtime's own collision and the dolly's
+  move rule. Each crate must stand on free floor and have a dolly route out to the base's loading point. In
+  `tests/ammo-crate-rollout.test.ts`, one district per host: the truck is driven to the loading point, both kinds of crate are
+  walked out on the real grab and secured on its bed, and the truck is driven to the checkpoint.
 - **Moving it.** It moves like a device: hold **E** to grab it, walk to drag, **R** turns it, **E** lets go. Walking into it
   pushes it, and it stops bullets. It can be secured on a truck's bed point and taken off again, ride the cargo lift, and be
   wheeled through the Office / Mall connector tubes like any other dolly unit (see "Through a connector tube" below). Wheeled into

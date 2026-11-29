@@ -915,7 +915,14 @@ they sit outside the two audits; their classification is recorded here.
     0.567 m (knee to thigh on the zombie), 0.857 m with the lid open. It stands grounded on the truck's two wheels (2 contacts at
     x ±0.213 m, span 0.486 m). `tests/ammo-crate-look.test.ts` checks that it clears the truck's wheels and uprights, shut, half
     open and open.
-  - Tests: `tests/ammo-crate-look.test.ts`, `tests/ammo-crate-seed.test.ts`, `tests/ammo-crate-truck.test.ts`,
+  - Where it stands: on lane GEN's base (`gen/surface/rooms/base.ts`), two on the armory vault floor and one on the motor-pool bay
+    floor, each at the centre of a 2 m square kept clear of dressing. `tests/ammo-crate-base.test.ts` checks nine real version-3
+    districts (three per host). Each crate must stand on free floor: the footprint on floor at its height, nothing pushing its
+    circle, no pickup under it. Each must also have a dolly route out to the base's loading point (full `moveCart` steps of the
+    loaded dolly). `tests/ammo-crate-rollout.test.ts` walks both kinds out on the real grab, one district per host, and loads them
+    into the truck there.
+  - Tests: `tests/ammo-crate-look.test.ts`, `tests/ammo-crate-seed.test.ts`, `tests/ammo-crate-base.test.ts`,
+    `tests/ammo-crate-rollout.test.ts`, `tests/ammo-crate-truck.test.ts`, `tests/ammo-crate-saves.test.ts`,
     `tests/ammo-crate-journey-{subway,office,mall}.test.ts`, `tests/equipment-off-grid-carry.test.ts` (the tube's carry).
 - **Limits:** at most 24 crafted units in the car and 48 left in one station (`craft/equipment.ts EQUIPMENT_LIMITS`); a craft or a
   departure beyond them is refused. Enemies walk through units on the floor, as they do through fuel carts.

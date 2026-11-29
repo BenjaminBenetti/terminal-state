@@ -8,9 +8,10 @@
 //  - to the station and back (teardown / rebuild): the truck where it was left, the crate on the same point — the same uid, the same rounds,
 //    one unit, one place, never re-seeded; the district's record validates;
 //  - [E] at it takes it off at the checkpoint (grabbed again, on free floor), [E] lets go: the district's again, its rounds intact.
-// Test shortcut (said plainly): lane GEN's Military Base is not on this branch, so the crate is given to the district as
-// `SurfaceInfo.base.crates` (one armory crate standing behind the truck's generated parking pose) before the first entry — the seeding,
-// the grab, the truck and the crossings are the systems' own.
+// Test shortcut (said plainly): this leg runs on a version-2 district (helpers/surfaceTruckDistrict.ts district(): no base), so the crate
+// is given to the district as `SurfaceInfo.base.crates` (one armory crate standing behind the truck's generated parking pose) before the
+// first entry — the seeding, the grab, the truck and the crossings are the systems' own. lane GEN's REAL base crates (version 3) are
+// rolled out of the vault / the bay and loaded at the base's loading point in tests/ammo-crate-rollout.test.ts.
 import {describe, expect, it} from 'vitest';
 import {installCanvasShim} from './helpers/canvas2d';
 import {EQUIPMENT_TEXT, type LiveUnit} from '../src/world/trainEquipment';

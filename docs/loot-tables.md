@@ -549,7 +549,10 @@ Each one becomes an ordinary `'ammo-crate'` train unit when the district is firs
   The worst case fits the crate's 12 slots.
 - **Own stream.** Each crate rolls on `hashString('surface-base-crate:<index>:<table>', districtSeed)`. No other stream moves,
   and the same district always rolls the same crates. Each lot always draws its item and then its count, even for an item this
-  build does not define (`ammo_50ae` before the base guns exist). That item is then skipped, so the other lots never shift.
+  build does not define (`ammo_50ae` before the base guns existed). That item is then skipped, so the other lots never shift.
+  `ammo_50ae` is now defined (`items/baseArmsItems.ts`, `kind: 'ammo'`, stack 21), so its lots are seeded as .50 AE stacks. A .50
+  box (6–10) fits one stack. `tests/ammo-crate-base.test.ts` checks that seeded armory crates on real districts hold it, and that
+  the record check and the live store view accept it.
 - **Ammunition only.** A non-ammo row would be skipped. The crate's slots also accept only `kind: 'ammo'` items
   (`craft/equipment.ts` `slotKind: 'ammo'`). The bench never draws from them and no consumer uses them up.
 - **Finite.** The rounds are seeded once, behind the same `surface.cargo` marker as the depot. Rounds taken out are gone. A
