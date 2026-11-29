@@ -156,8 +156,9 @@ const ROOF_PLANT = {hvac: [1, 2], dish: 0.5} as const;
  * The roof of a one-storey store (storey 1 = the roof): the walkable roof inside the parapet as outdoor areas of the roof's level (the
  * inner rect minus the bulkhead: one rect in front of it, one beside it), the bulkhead (the core + a one-cell wall on the roof; its other two
  * sides are the parapet), the roof door from the top landing, the plant, and the SurfaceRoofAccess record (InteriorPlan.features.roof).
+ * (Exported for the Military Base's operations annex: rooms/base.ts, district v3.)
  */
-function carveRoof(b: InteriorBuilder, landing: RoomInfo, core: LRect, rng: InteriorBuilder['rng']): void {
+export function carveRoof(b: InteriorBuilder, landing: RoomInfo, core: LRect, rng: InteriorBuilder['rng']): void {
   const f = b.storeys[1], {W, D} = b;
   const left = core.u === 0;
   const bulk: LRect = {u: left ? 0 : core.u - 1, v: core.v - 1, du: DOGLEG.width + 1, dv: D - core.v + 1};

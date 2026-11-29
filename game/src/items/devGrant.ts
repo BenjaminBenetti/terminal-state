@@ -12,6 +12,7 @@
 import {ITEMS, itemDef} from './items';
 import {CALIBER_IDS, ammoItemFor, canonicalItemId} from './calibers';
 import {WEAPONS} from '../weapons/weapons';
+import {isBaseOnlyItem} from './baseArmsItems'; // task studio-surface-military-base-20261128-204709-01 (lane ARMS)
 import type {Inventory, ItemStack} from './inventory';
 
 export interface GrantLine { itemId: string; count: number }
@@ -22,7 +23,9 @@ export const DEV_GRANT_SEQUENCE: readonly string[] = ['1', '3', '3', '7'];
 /**
  * The gear drop: current ranged guns, one of each gear item (the Airtank Backpack excepted: task filter-tension-airtank), one full stack per
  * caliber (registry order, deduped). Task studio-flamethrower-fire-20261114-031614-01: never the flamethrower (a stream weapon) or its
- * fuel tank — they come from the bench or a Market stall only.
+ * fuel tank — they come from the bench or a Market stall only. Task studio-surface-military-base-20261128-204709-01 (lane ARMS): nor the Military
+ * Base's base-only guns (items/baseArmsItems.ts BASE_ONLY_ITEM_IDS: found only at the base) or their .50 AE rounds (not a generic caliber:
+ * CALIBER_IDS is the three) — the bundle is exactly what it was.
  */
 export function devGrantBundle(): GrantLine[] {
   const seen = new Set<string>(), out: GrantLine[] = [];
@@ -31,7 +34,7 @@ export function devGrantBundle(): GrantLine[] {
     if (!seen.has(id) && ITEMS[id]) { seen.add(id); out.push({itemId: id, count}); }
   };
   const defs = Object.values(ITEMS);
-  for (const d of defs) if (d.kind === 'weapon' && d.weaponId && WEAPONS[d.weaponId] && !WEAPONS[d.weaponId].melee && !WEAPONS[d.weaponId].stream) push(d.id, 1);
+  for (const d of defs) if (d.kind === 'weapon' && d.weaponId && WEAPONS[d.weaponId] && !WEAPONS[d.weaponId].melee && !WEAPONS[d.weaponId].stream && !isBaseOnlyItem(d.id)) push(d.id, 1);
   for (const d of defs) if (d.kind === 'gear' && d.gear && !d.gear.airLife && !d.gear.fuelCap) push(d.id, 1); // (task filter-tension-airtank: the bundle stays as it was — no Airtank Backpack; task flamethrower-fire: nor the fuel tank)
   for (const c of CALIBER_IDS) push(ammoItemFor(c), itemDef(ammoItemFor(c)).stackMax);
   return out;

@@ -19,7 +19,7 @@ import type {StationLayout} from '../../gen/stationTypes';
 import {isPurposeMat} from '../../gen/purposeShapes';
 import {SR_SIGN, SURFACE_WRECK_MODEL, isSurfaceDrawnKind, isSurfaceWreckKind, srStreetSignStreets, type SurfaceKind} from '../../gen/surface/kinds';
 import {isKitOwnMat, kitTriangles, srStreetSignFaces, surfaceKitMesh, surfaceKitVariantKey, type KitBuf, type KitMat, type KitOwnMat} from '../../gen/surface/kitMesh';
-import {SurfaceNodeMaterial, surfaceMaterial, thinTrim, type WorldMaterials} from '../materials';
+import {SurfaceNodeMaterial, surfaceMaterial, thinTrim, worldMapped, type WorldMaterials} from '../materials';
 import {shapeMaterial} from '../shapeMaterials';
 import {purposeMaterial} from '../purposeTextures';
 import {planCohorts} from '../staticCohorts';
@@ -34,7 +34,7 @@ export const SURFACE_KIT_BUILD = {instances: 0, meshes: 0, signFaces: 0, standIn
 
 const WORN = {grime: [0.35, 0.45] as [number, number], macro: 0.15};
 /** The kit-own materials: tinted EXISTING surface sets (world/canvasTextures.ts generated sets), created once, shared. */
-const KIT_MATERIALS: Readonly<Record<KitOwnMat, () => THREE.Material>> = {
+const KIT_MATERIALS: Readonly<Record<KitOwnMat, (wm: WorldMaterials) => THREE.Material>> = {
   // woven polypropylene sandbags, sun-faded tan / olive drab (the moulded-plastic set, rough)
   bagTan: () => surfaceMaterial('plastic', {color: 0xa79470, roughness: 0.95}, {grime: [0.45, 0.5], macro: 0.25}),
   bagOlive: () => surfaceMaterial('plastic', {color: 0x6e7050, roughness: 0.95}, {grime: [0.45, 0.5], macro: 0.25}),
@@ -45,13 +45,20 @@ const KIT_MATERIALS: Readonly<Record<KitOwnMat, () => THREE.Material>> = {
   // galvanised wire and tube (thin: 1x anisotropy, world/materials.ts thinTrim)
   wire: () => thinTrim(surfaceMaterial('brushedSteel', {color: 0xbfc3c5, metalness: 0.6, roughness: 0.55}, {grime: [0.2, 0.4], macro: 0.1})),
   galv: () => thinTrim(surfaceMaterial('brushedSteel', {color: 0xa9adb0, metalness: 0.55, roughness: 0.6}, {grime: [0.3, 0.5], macro: 0.12})),
+  // (task studio-surface-military-base-20261128-204709-01, lane KIT) the HESCO fill's top: the world's ballast (gravel) set, tinted earthy
+  soil: wm => worldMapped(new SurfaceNodeMaterial({map: (wm.get('ballast') as THREE.MeshStandardMaterial).map, color: 0xb59c78, roughness: 1, metalness: 0}), {span: [1.5, 1.5], grime: [0.3, 0.4], macro: 0.2}),
 };
 const kitOwn = new Map<KitOwnMat, THREE.Material>();
-/** The material of a kit key (shared by every build). */
+/** (lane KIT, Military Base) kit-own materials built on a world material's texture: cached per WorldMaterials (like world/shapeMaterials.ts). */
+const KIT_PER_WORLD: ReadonlySet<KitOwnMat> = new Set(['soil']);
+const kitOwnWm = new WeakMap<WorldMaterials, Map<KitOwnMat, THREE.Material>>();
+/** The material of a kit key (shared by every build; the world-texture ones by every build on the same WorldMaterials). */
 export function kitMaterial(wm: WorldMaterials, m: KitMat): THREE.Material {
   if (isKitOwnMat(m)) {
-    let mat = kitOwn.get(m);
-    if (!mat) { mat = KIT_MATERIALS[m](); mat.name = `surface-kit-${m}`; kitOwn.set(m, mat); }
+    let cache = kitOwn;
+    if (KIT_PER_WORLD.has(m)) { cache = kitOwnWm.get(wm) ?? new Map(); kitOwnWm.set(wm, cache); }
+    let mat = cache.get(m);
+    if (!mat) { mat = KIT_MATERIALS[m](wm); mat.name = `surface-kit-${m}`; cache.set(m, mat); }
     return mat;
   }
   return isPurposeMat(m) ? purposeMaterial(m) : shapeMaterial(wm, m);

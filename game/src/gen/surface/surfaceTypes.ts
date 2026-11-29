@@ -436,6 +436,11 @@ export interface SurfaceBase {
   armored: number[];
   /** The wheeled ammo crates as generated (lane CRATE seeds them ONCE into the district's cargo on its first build; never refilled). */
   crates: SurfaceBaseCrate[];
+  /**
+   * (optional, lane GEN writes, LOOK paints) The helipad's MARKING on its open pad lot (zone role 'helipad'): centre, the marking's size
+   * (m: the touchdown square / circle) and its yaw (the 'H' upright toward yaw's forward). Pure paint data: no prop, no collider.
+   */
+  helipad?: {x: number; z: number; size: number; yaw: number};
 }
 
 export type SurfaceBaseRole = 'gate' | 'motor-pool' | 'barracks' | 'command' | 'armory' | 'parade' | 'helipad' | 'tower' | 'fuel' | 'mess' | 'medical';

@@ -50,6 +50,7 @@ import {BAR_STALL, MARKET_STALLS, MARKET_STALLS_ALL, TRADE_STALL_IDS, type Marke
 import {BEER_IDS, type BeerId} from '../../items/beers';
 import {GAS_FILTER_ID} from './value';
 import {isGolfEventItem} from '../../items/golfItems'; // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY)
+import {isBaseOnlyItem} from '../../items/baseArmsItems'; // task studio-surface-military-base-20261128-204709-01 (lane ARMS)
 
 /** Section-memory lane of a market station's stock (save/validate.ts checks it strictly). */
 export const MARKET_STOCK_LANE = 'market.stock';
@@ -119,8 +120,10 @@ const box = (rng: Rng) => (d: ItemDef) => { const b = BOX_COUNT[d.id]; return b 
  * seed's picks, are what they were): each gun stall stocks exactly one as an additive lot (STOCK_EXTRAS).
  * Task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): nor the mini-golf PUTTER (items/golfItems.ts GOLF_EVENT_ONLY: placed only
  * on the course's front desk; the rows are what they were).
+ * Task studio-surface-military-base-20261128-204709-01 (lane ARMS): nor the Military Base's guns (items/baseArmsItems.ts BASE_ONLY_ITEM_IDS: found
+ * only at the base; the rows are what they were). Their .50 AE rounds are no generic ammo either (GLOBAL_POOL.ammo = genericAmmo's three).
  */
-const weaponRows = (): ItemRows => Object.values(ITEMS).filter(d => d.kind === 'weapon' && d.weaponId && WEAPONS[d.weaponId] && !isVarietyWeapon(d.id) && !WEAPONS[d.weaponId].stream && !isGolfEventItem(d.id))
+const weaponRows = (): ItemRows => Object.values(ITEMS).filter(d => d.kind === 'weapon' && d.weaponId && WEAPONS[d.weaponId] && !isVarietyWeapon(d.id) && !isBaseOnlyItem(d.id) && !WEAPONS[d.weaponId].stream && !isGolfEventItem(d.id))
   .map(d => [d.id, WEAPONS[d.weaponId!].melee ? 0.5 : 1] as const);
 
 /** What one stall stocks (the draws of its own stream; counts before merging). */

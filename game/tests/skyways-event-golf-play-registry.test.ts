@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import {GOLF_BALL_ITEM, GOLF_BALL_MASS, GOLF_BALL_R, PUTTER_ITEM} from '../src/gen/skyways/events/golfContract';
 import {GOLF_CLASS, GOLF_DIMS, GOLF_EVENT_ONLY, GOLF_ITEMS, GOLF_PHYSICS, isGolfEventItem} from '../src/items/golfItems';
 import {ITEMS, ITEM_DIMS, itemDef} from '../src/items/items';
+import {isBaseOnlyItem} from '../src/items/baseArmsItems'; // task studio-surface-military-base-20261128-204709-01 (lane ARMS)
 import {ITEM_CLASS, ITEM_PHYSICS, PHYS_MATS, itemClass, itemPhysics} from '../src/damage/materials';
 import {WEAPONS} from '../src/weapons/weapons';
 import {PUTTER_DEF, PUTTER_MELEE, PUTTER_RAYS} from '../src/weapons/putter';
@@ -193,8 +194,9 @@ describe('placed only: never loot, a find, market stock, a recipe, the starter k
     expect([...GOLF_EVENT_ONLY]).toEqual([PUTTER_ITEM, GOLF_BALL_ITEM]);
     expect(IDS.every(isGolfEventItem)).toBe(true);
     expect([null, undefined, '', 'knife', 'pistol', 'bandage'].some(isGolfEventItem)).toBe(false);
-    // appended after every existing item (catalogue order of the others unchanged)
-    expect(Object.keys(ITEMS).slice(-2)).toEqual([PUTTER_ITEM, GOLF_BALL_ITEM]);
+    // appended after every existing item (catalogue order of the others unchanged; task studio-surface-military-base-20261128-204709-01, lane
+    // ARMS: the Military Base's base-only items come after them — pinned in tests/base-arms.test.ts)
+    expect(Object.keys(ITEMS).filter(id => !isBaseOnlyItem(id)).slice(-2)).toEqual([PUTTER_ITEM, GOLF_BALL_ITEM]);
   });
 
   it('neither id is anywhere in the loot modules\' data; the weapon pool and its leaves are what they were', () => {

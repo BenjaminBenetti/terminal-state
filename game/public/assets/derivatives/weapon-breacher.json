@@ -1,0 +1,411 @@
+{
+ "schema": "terminal-state-derivative-v1",
+ "id": "weapon-breacher",
+ "itemId": "breacher",
+ "name": "Breacher",
+ "kind": "gun",
+ "family": "shotgun",
+ "role": "held / pickup model of the Breacher (sawed-off semi-automatic 12-gauge combat shotgun, four in the box + one): a base-only addition",
+ "task": "studio-surface-military-base-20261128-204709-01",
+ "route": "processing only: approved models already in the repository, cut / moved / scaled / kitbashed with recorded exact operations, their own maps kept (copied, downsized / re-encoded, or colour graded); no generation, re-texture, projection or new art",
+ "whyNoNewModel": "no new model exists for this task: Meshy generation was unavailable in the task session (a permission block; nothing billed) and Codex design images of the long guns were stopped by Codex's output-stage safety checks",
+ "sources": [
+  {
+   "file": "game/public/assets/models/weapon-thresher.glb",
+   "sha256": "67959226cad2687d5cee62a60044c453ddf915a8d8c4bc4444e7f5d7b241bf66",
+   "bytes": 3608204,
+   "provenance": "assets/derivatives/weapon-variety-thresher.json",
+   "what": "the Thresher (G06), semi-automatic 12-gauge combat shotgun: weapon-variety model (Meshy T2.5 of a user-approved concept, its own maps)"
+  }
+ ],
+ "processing": {
+  "frame": "the sources are already in the game's held-weapon frame (metres, +Y up, muzzle -Z, right +X; the pistol and the can through their node transforms)",
+  "ops": [
+   {
+    "op": "cut",
+    "why": "the folding stock removed at the receiver (the sawed-off)",
+    "box": {
+     "min": [
+      null,
+      -0.02,
+      0.228
+     ],
+     "max": [
+      null,
+      null,
+      null
+     ]
+    },
+    "candidateTriangles": 1941,
+    "splitTriangles": 167,
+    "insideTriangles": 2029
+   },
+   {
+    "op": "cut",
+    "why": "the folding stock removed at the receiver (the sawed-off)",
+    "box": {
+     "min": [
+      null,
+      null,
+      0.255
+     ],
+     "max": [
+      null,
+      null,
+      null
+     ]
+    },
+    "candidateTriangles": 1490,
+    "splitTriangles": 0,
+    "insideTriangles": 1490
+   },
+   {
+    "op": "cap",
+    "why": "the cut opening at the back of the receiver closed flat",
+    "plane": {
+     "axis": "z",
+     "at": 0.228,
+     "facing": "+z"
+    },
+    "loops": 1,
+    "loopVertices": [
+     50
+    ],
+    "openChainsLeft": 0,
+    "capTriangles": 48,
+    "capAreaM2": 0.0021087,
+    "texel": {
+     "uv": [
+      0.456432,
+      0.465395
+     ],
+     "meanLinearLuminance": 0.02,
+     "rule": "the darkest 5 x 5 texel neighbourhood among the UVs of the cut outline's own vertices (the source map; nothing new is drawn)"
+    }
+   },
+   {
+    "op": "cap",
+    "why": "the cut opening at the back of the receiver closed flat",
+    "plane": {
+     "axis": "y",
+     "at": -0.02
+    },
+    "loops": 0,
+    "note": "nothing to close on this plane"
+   },
+   {
+    "op": "cap",
+    "why": "the cut opening at the back of the receiver closed flat",
+    "plane": {
+     "axis": "z",
+     "at": 0.255
+    },
+    "loops": 0,
+    "note": "nothing to close on this plane"
+   },
+   {
+    "op": "slab",
+    "axis": "z",
+    "removed": [
+     -0.27,
+     -0.1447
+    ],
+    "removedTriangles": 2323,
+    "splitTriangles": 227,
+    "moved": {
+     "by": [
+      0,
+      0,
+      0.1253
+     ],
+     "triangles": 4995,
+     "rule": "everything below z -0.27 moved +0.1253 m along z to close the gap"
+    },
+    "caps": [
+     {
+      "plane": {
+       "axis": "z",
+       "at": -0.27,
+       "facing": "+z"
+      },
+      "loops": 1,
+      "loopVertices": [
+       37
+      ],
+      "openChainsLeft": 4,
+      "capTriangles": 35,
+      "capAreaM2": 0.00043519,
+      "texel": {
+       "uv": [
+        0.55241,
+        0.622925
+       ],
+       "meanLinearLuminance": 0.0142,
+       "rule": "the darkest 5 x 5 texel neighbourhood among the UVs of the cut outline's own vertices (the source map; nothing new is drawn)"
+      }
+     },
+     {
+      "plane": {
+       "axis": "z",
+       "at": -0.1447,
+       "facing": "-z"
+      },
+      "loops": 2,
+      "loopVertices": [
+       37,
+       4
+      ],
+      "openChainsLeft": 2,
+      "capTriangles": 36,
+      "capAreaM2": 0.00043093,
+      "texel": {
+       "uv": [
+        0.529613,
+        0.93915
+       ],
+       "meanLinearLuminance": 0.018,
+       "rule": "the darkest 5 x 5 texel neighbourhood among the UVs of the cut outline's own vertices (the source map; nothing new is drawn)"
+      }
+     }
+    ],
+    "why": "the barrel / handguard shortened: the front of the gun moved back over a slab taken out of the handguard's even section"
+   },
+   {
+    "op": "slab",
+    "axis": "y",
+    "removed": [
+     -0.1,
+     -0.05
+    ],
+    "removedTriangles": 364,
+    "splitTriangles": 364,
+    "moved": {
+     "by": [
+      0,
+      0.05,
+      0
+     ],
+     "triangles": 593,
+     "rule": "everything below y -0.1 moved +0.05 m along y to close the gap"
+    },
+    "caps": [
+     {
+      "plane": {
+       "axis": "y",
+       "at": -0.1,
+       "facing": "+y"
+      },
+      "loops": 1,
+      "loopVertices": [
+       182
+      ],
+      "openChainsLeft": 0,
+      "capTriangles": 161,
+      "capAreaM2": 0.0021891,
+      "texel": {
+       "uv": [
+        0.556765,
+        0.280817
+       ],
+       "meanLinearLuminance": 0.0101,
+       "rule": "the darkest 5 x 5 texel neighbourhood among the UVs of the cut outline's own vertices (the source map; nothing new is drawn)"
+      }
+     },
+     {
+      "plane": {
+       "axis": "y",
+       "at": -0.05,
+       "facing": "-y"
+      },
+      "loops": 1,
+      "loopVertices": [
+       182
+      ],
+      "openChainsLeft": 0,
+      "capTriangles": 162,
+      "capAreaM2": 0.002184,
+      "texel": {
+       "uv": [
+        0.555768,
+        0.33971
+       ],
+       "meanLinearLuminance": 0.0139,
+       "rule": "the darkest 5 x 5 texel neighbourhood among the UVs of the cut outline's own vertices (the source map; nothing new is drawn)"
+      }
+     }
+    ],
+    "why": "the box magazine shortened (four shells + one chambered): its straight ribbed section, the floor plate moved up"
+   },
+   {
+    "op": "centre",
+    "why": "the bounding box (all nodes) centred on the origin",
+    "by": [
+     0,
+     -0.00231,
+     0.06472
+    ]
+   }
+  ],
+  "markerNotes": "Grip / Sight / Eject = the Thresher's own markers (the receiver is not moved); Muzzle = its muzzle marker moved back with the front of the gun"
+ },
+ "output": {
+  "url": "assets/models/weapon-breacher.glb",
+  "file": "game/public/assets/models/weapon-breacher.glb",
+  "bytes": 1934956,
+  "sha256": "3ffa238aadbe448c2673d2a28b9c8ef7dcaad9f11ddc613d9803bc0c8fc22741",
+  "triangles": 16666,
+  "vertices": 19571,
+  "dims": [
+   0.063,
+   0.2465,
+   0.62
+  ],
+  "bounds": {
+   "min": [
+    -0.0315,
+    -0.1233,
+    -0.31
+   ],
+   "max": [
+    0.0315,
+    0.1233,
+    0.31
+   ]
+  },
+  "nodes": {
+   "body": "breacher",
+   "parts": [],
+   "markers": [
+    "Grip",
+    "Muzzle",
+    "Sight",
+    "Eject"
+   ]
+  },
+  "markers": {
+   "Grip": [
+    0.0002,
+    -0.05231,
+    0.25372
+   ],
+   "Muzzle": [
+    0.00205,
+    0.04818,
+    -0.30998
+   ],
+   "Sight": [
+    -0.00002,
+    0.10369,
+    0.20972
+   ],
+   "Eject": [
+    0.01991,
+    0.06069,
+    0.06472
+   ]
+  }
+ },
+ "textures": {
+  "main": {
+   "source": "thresher",
+   "maps": [
+    {
+     "slot": "baseColor",
+     "source": {
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2391551,
+      "sha256": "251cfbce20236caa1b2ab9dc4e9c3db9c096f0bf827c3439129c977dc94c6da5"
+     },
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 868452,
+     "sha256": "f0789dc167155825f798f567b1459de0b4c249d7e98297cfc35e6f12f9774642",
+     "grade": {
+      "space": "OKLab",
+      "target": {
+       "L": 0.35,
+       "a": -0.014,
+       "b": 0.031
+      },
+      "contrast": 1.1,
+      "variation": 0.35,
+      "shadow": [
+       0.02,
+       0.12
+      ],
+      "finish": "olive / parkerized: grey olive green",
+      "texelsGraded": 4194304,
+      "ofTexels": 4194304,
+      "medianL": 0.3022,
+      "meanAB": [
+       -0.0003,
+       -0.0022
+      ],
+      "meanBefore": [
+       51,
+       52,
+       53
+      ],
+      "meanAfter": [
+       64,
+       67,
+       47
+      ]
+     },
+     "note": "the source map decoded, graded per texel (olive / parkerized: grey olive green), re-encoded as JPEG q90 4:4:4"
+    },
+    {
+     "slot": "metallicRoughness",
+     "source": {
+      "size": [
+       1024,
+       1024
+      ],
+      "mime": "image/jpeg",
+      "bytes": 202964,
+      "sha256": "8b00ab1afbb000a102e4bfc9f03e06972a2a0fda15d8660bf60151104559959d"
+     },
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 202964,
+     "sha256": "8b00ab1afbb000a102e4bfc9f03e06972a2a0fda15d8660bf60151104559959d",
+     "note": "the source map kept byte for byte"
+    },
+    {
+     "slot": "normal",
+     "source": {
+      "size": [
+       1024,
+       1024
+      ],
+      "mime": "image/jpeg",
+      "bytes": 135189,
+      "sha256": "f4fd33b15e315e01a5a8df09f36b87a7580bc95c91862d4b6085c3cfa4889705"
+     },
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 135189,
+     "sha256": "f4fd33b15e315e01a5a8df09f36b87a7580bc95c91862d4b6085c3cfa4889705",
+     "note": "the source map kept byte for byte"
+    }
+   ]
+  }
+ },
+ "texturePolicy": "each part keeps its source model's own PBR maps slot for slot (base colour / metallic-roughness / normal); a base colour map is only colour graded (a recorded per-texel OKLab grade) where the derivative must not read as its source; cut openings sample one existing texel; nothing is painted, projected or generated",
+ "convention": "metres at real size, +Y up, muzzle toward -Z, the right side +X; bounding box centred on the origin; empty marker nodes Grip / Muzzle / Sight / Eject; a part node is translated to its pivot (Magazine: the top centre of the feed box)",
+ "licence": "inherits its sources' caveats (see their provenance files): AI-generated / user-supplied prototype assets, no blanket licence or commercial clearance implied",
+ "rebuild": "node tools/asset-pipeline/weapons/build-base-arms.mjs"
+}

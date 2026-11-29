@@ -79,6 +79,12 @@ export const EJECTION_PORTS: Record<string, {pos: THREE.Vector3; dir: THREE.Vect
   stub: {pos: new THREE.Vector3(0.03, 0.09, 0.12), dir: new THREE.Vector3(1, 0.55, 0.22).normalize(), kind: 'rifle'},
   overwatch: {pos: new THREE.Vector3(0.03, 0.1, -0.1), dir: new THREE.Vector3(1, 0.55, 0.22).normalize(), kind: 'rifle'},
   thresher: {pos: new THREE.Vector3(0.03, 0.06, -0.12), dir: new THREE.Vector3(1, 0.5, 0.12).normalize(), kind: 'shell', delay: 0},
+  // Task studio-surface-military-base-20261128-204709-01 (lane ARMS): the Military Base's guns (their cooked `Eject` markers win): the LMG's
+  // 5.56 brass thrown hard to the right and a little down-forward (a belt gun's port), the hand cannon's big .50 brass (the brass mesh), the
+  // semi-auto sawed-off's hull at once (`delay` 0: no pump stroke)
+  barrage: {pos: new THREE.Vector3(0.035, 0.07, -0.1), dir: new THREE.Vector3(1, 0.3, 0.3).normalize(), kind: 'rifle'},
+  magistrate: {pos: new THREE.Vector3(0.018, 0.065, -0.06), dir: new THREE.Vector3(1, 0.8, 0.1).normalize(), kind: 'rifle'},
+  breacher: {pos: new THREE.Vector3(0.03, 0.06, -0.1), dir: new THREE.Vector3(1, 0.5, 0.12).normalize(), kind: 'shell', delay: 0},
 };
 
 /** Killing-shot impulse (N·s). Rifle ~38; shotgun 22 + 85 x pellet fraction (full hit ~107). */
