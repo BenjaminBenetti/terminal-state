@@ -70,6 +70,7 @@ import {benchFootprint, benchPlacement} from '../craft/trainFixtures'; // task t
 import {TRAIN_EQUIPMENT_MODELS} from '../assets/trainEquipment.generated'; // task train-crafting: the bench, device modules and roof turret join the car's model catalogue
 import {saveTerminalPlacement} from './trainSaveTerminalPlace'; // task refinement-batch (lane SAVE): the save terminal left of the desk (a fixed component)
 import {ARMOR_MODELS, type ArmorBox} from './trainArmorLayout'; // task refinement-batch (lane ARMOR) + task train-armor-makeover: the armour kit joins the car's model catalogue
+import {AMMO_CRATE_MODEL} from '../assets/ammoCrate.generated'; // task surface-military-base (lane CRATE): the wheeled ammo crate's model joins the car's catalogue
 
 /**
  * Task studio-refinement-batch-20261113-035659-01 (lane SAVE): a car fixture whose aim / prompt / glow / [E] go through THIS runtime's
@@ -114,9 +115,12 @@ export interface TrainRideLink {
  *  the bench is a fixture of every car and a device can be crafted at any stop, so they are fetched with the car too.
  *  Task studio-refinement-batch-20261113-035659-01 (lane ARMOR): + the armour kit (world/trainArmorLayout.ts ARMOR_MODELS: the blade
  *  strip and fin grille, and — task train-armor-makeover — the body plate, buttress post, plough wing and roof-line rail): the upgrade can be fitted
- *  at any stop and shows the moment it is, so it is fetched with the car too. */
+ *  at any stop and shows the moment it is, so it is fetched with the car too.
+ *  Task studio-surface-military-base-meshy-auth-recovery-20261128-235333-01 (lane CRATE): + the wheeled ammo crate's body
+ *  (assets/ammoCrate.generated.ts AMMO_CRATE_MODEL): a crate brought home rides in the car to every later stop, so it is fetched with the
+ *  car too (a Surface district fetches it with the district cargo: world/surface/cargo.ts cargoModelKeys). */
 export const PLAYER_TRAIN_MODEL_FILES: Readonly<Record<string, {url: string; bytes: number}>> =
-  Object.fromEntries([...Object.values(PLAYER_TRAIN_MODELS), CHIPPER_MODEL, ...Object.values(TRAIN_EQUIPMENT_MODELS), ...Object.values(ARMOR_MODELS)].map(m => [m.key, {url: m.url, bytes: m.bytes}]));
+  Object.fromEntries([...Object.values(PLAYER_TRAIN_MODELS), CHIPPER_MODEL, ...Object.values(TRAIN_EQUIPMENT_MODELS), ...Object.values(ARMOR_MODELS), AMMO_CRATE_MODEL].map(m => [m.key, {url: m.url, bytes: m.bytes}]));
 
 /** Game.sectionModelKeys: the train models for a level that parks the car (playerTrainPlacement is pure and memoized per layout). */
 export function playerTrainModelKeys(layout: StationLayout): string[] {

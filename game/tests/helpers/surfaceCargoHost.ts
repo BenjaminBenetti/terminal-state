@@ -3,7 +3,7 @@
 // cargo (world/surface/cargo.ts SurfaceCargo) installed in Game's order (its section hook BEFORE the equipment's), a fake truck behind
 // the truck seam (world/surface/cargoTypes.ts setTruckCargoSource) and section switches by hand: the station ('main') and its district
 // ('surface') are both the flat room here — what matters is which section's lanes the systems read and write.
-import type {SurfaceInfo, SurfaceRecoverable} from '../../src/gen/surface/surfaceTypes';
+import type {SurfaceBaseCrate, SurfaceInfo, SurfaceRecoverable} from '../../src/gen/surface/surfaceTypes';
 import type {SectionKey} from '../../src/levels/types';
 import type {EquipmentJSON} from '../../src/craft/equipment';
 import {SurfaceCargo} from '../../src/world/surface/cargo';
@@ -14,9 +14,12 @@ import {equipRoom, stand, type EquipTestHost} from './trainEquipmentHost';
 export const STATION: SectionKey = {level: 'subway', section: 'main'};
 export const DISTRICT: SectionKey = {level: 'subway', section: 'surface'};
 
-/** A district record with only what the cargo reads (the depot, the seed). */
-export function fakeSurface(recoverables: SurfaceRecoverable[] = [], seed = 77): SurfaceInfo {
-  return {seed, depot: {building: 0, recoverables}} as unknown as SurfaceInfo;
+/**
+ * A district record with only what the cargo reads (the depot, the seed; task studio-surface-military-base-20261128-204709-01, lane CRATE:
+ * + a version-3 district's Military Base crates when given — `SurfaceInfo.base.crates`, the rest of the base record absent).
+ */
+export function fakeSurface(recoverables: SurfaceRecoverable[] = [], seed = 77, crates?: SurfaceBaseCrate[]): SurfaceInfo {
+  return {seed, depot: {building: 0, recoverables}, ...(crates ? {base: {crates}} : {})} as unknown as SurfaceInfo;
 }
 
 /** A truck with bed points at its pose (local offsets: x right, z forward = -Z of its frame). */
@@ -57,7 +60,7 @@ export class FakeTruck implements TruckCargoSource {
  * front of the equipment's: Game order), the fake truck registered, then torn down and entered as the district — the cargo seeds the
  * depot (`recoverables`) into the lane the equipment's build reads. `here`: the district's equipment lane before the entry.
  */
-export function districtRoom(o: {recoverables?: SurfaceRecoverable[]; here?: EquipmentJSON[]; truck?: boolean; seed?: number; cargo?: unknown} = {}) {
+export function districtRoom(o: {recoverables?: SurfaceRecoverable[]; here?: EquipmentJSON[]; truck?: boolean; seed?: number; cargo?: unknown; crates?: SurfaceBaseCrate[]} = {}) {
   const s = equipRoom(flatRoom());
   const {h, eq} = s;
   const cargo = new SurfaceCargo(h as never).install();
@@ -67,7 +70,7 @@ export function districtRoom(o: {recoverables?: SurfaceRecoverable[]; here?: Equ
   (h as unknown as {trainEquipment: unknown}).trainEquipment = eq;
   const truck = new FakeTruck();
   if (o.truck !== false) setTruckCargoSource(h, truck);
-  const S = fakeSurface(o.recoverables ?? [], o.seed);
+  const S = fakeSurface(o.recoverables ?? [], o.seed, o.crates);
   stand(h, 1.5, 3.2, -Math.PI / 2, 0); // (west of the room, facing +X: toward the truck's bed)
   teardown(h);
   if (o.here) h.run.setLaneStore('train-equipment.here', {v: 1, here: o.here}, DISTRICT);

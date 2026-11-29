@@ -41,7 +41,11 @@ describe('train crafting: recipes', () => {
     // every equipment kind has exactly one recipe; the materials are real items
     // (re-pin, task studio-surface-run-opus-rebuild-20261116-020827-01, lane CARGO: except an upgrade kit — kind 'armor-kit' is found in a
     // Surface Run depot, never crafted: the upgrade itself keeps its own bench recipe, 'armor', and a kit never adds a second way to pay)
-    expect(RECIPES.map(r => r.kind).sort()).toEqual(EQUIPMENT_KINDS.filter(k => !EQUIPMENT[k].upgrade).sort());
+    // (re-pin, task studio-surface-military-base-20261128-204709-01, lane CRATE: the exclusion is the `found` trait — never crafted, found
+    // in the world only: the armour kit (as before) and the wheeled ammo crate of a Military Base; the recipe kinds are unchanged)
+    expect(RECIPES.map(r => r.kind).sort()).toEqual(EQUIPMENT_KINDS.filter(k => !EQUIPMENT[k].found).sort());
+    expect(RECIPES.map(r => r.kind).sort()).toEqual(['chest', 'radar', 'scanner', 'sentry']);
+    for (const k of EQUIPMENT_KINDS) if (EQUIPMENT[k].upgrade) expect(EQUIPMENT[k].found, k).toBe(true); // (an upgrade kit is always found)
     for (const m of RECIPE_MATERIALS) expect(ITEMS[m]?.kind).toBe(m === 'fuel_can' ? 'supply' : 'material'); // (re-pin, flamethrower-fire: the fuel can is an ordinary supply item, not a salvage material)
   });
 });

@@ -28,6 +28,7 @@ import {CONNECTOR, connectorModel, connectorStepYaw, connectorToStep, connectorT
 import {STAND_EYE, type MoveInput} from '../../player/player';
 import {CULL_LAYER} from '../levelCulling';
 import {towerCue} from '../towerShared';
+import type {EquipmentCarrier, TrainEquipmentSystem} from '../trainEquipment';
 import {CONNECTOR_LOOK, buildConnectorView, loadConnectorTextures, type ConnectorView} from './connectorView';
 
 /** The walk's tuning (m, s). */
@@ -48,6 +49,11 @@ export const CONNECTOR_WALK = {
   rearm: 1.0,
   /** How often (s) an armed walk at the seam re-reads a 'busy' gate (any other refusal disarms it). */
   refusalEvery: 0.3,
+  /**
+   * (lane CRATE) A grabbed device is the tube's (carried: world/trainEquipment.ts EquipmentCarrier) once its centre is within its radius +
+   * this of the walk-in mouth line, inside the opening's width (the grid stops a footprint about its radius short of that line).
+   */
+  carryMouth: 0.2,
 } as const;
 
 /** One world's drawn tube. */
@@ -79,7 +85,7 @@ const runtimes = new WeakMap<object, SurfaceConnectorRuntime>();
 /** The connector runtime of a game (QA / tests). */
 export const surfaceConnectorOf = (game: object): SurfaceConnectorRuntime | undefined => runtimes.get(game);
 
-export class SurfaceConnectorRuntime {
+export class SurfaceConnectorRuntime implements EquipmentCarrier {
   /** The current section's tube (null: none). */
   site: ConnectorEnd | null = null;
   /** The crossing's held tube (out of any world group) while the old world is left / the new one built; adopted by the destination. */
@@ -157,6 +163,74 @@ export class SurfaceConnectorRuntime {
   /** The player breathes the tube's air: held in the tube proper (between the mouths). */
   sheltered(): boolean {
     return this.holding && this.local.s >= 0 && this.local.s <= (this.current()?.rec.len ?? 0);
+  }
+
+  // -------------------------------------------------------------------------------------------
+  // (task studio-surface-military-base-20261128-204709-01, lane CRATE) A grabbed device goes with the held player: the tube's floor is no
+  // cell of either world's grid (world/trainEquipment.ts EquipmentCarrier — this runtime is the equipment system's carrier)
+
+  private readonly carryFloor = {y: 0, level: 0};
+  private carrierOf: TrainEquipmentSystem | null = null;
+
+  /**
+   * The tube's floor (the record's: the walk-in side's floor and storey) while it carries the grabbed device: the player held in it, or
+   * the device in this world's walk-in mouth / in the tube (each world's walkable grid ends at the mouth line — the host doorway's inner
+   * plane, the tent mouth — so the device pushed ahead of the player is the tube's from there); null: not carried.
+   */
+  carrying(): {y: number; level: number} | null {
+    const e = this.current();
+    if (!e) return null;
+    const q = e.rec;
+    if (!this.holding) {
+      const d = this.deviceLocal(q);
+      if (!d) return null;
+      const inMouth = q.end === 'host'
+        ? d.s > -q.door.depth - d.r - CONNECTOR_WALK.carryMouth && d.s <= q.len && Math.abs(d.t) < (d.s < 0 ? q.door.width : CONNECTOR.width) / 2
+        : d.s < q.len + d.r + CONNECTOR_WALK.carryMouth && d.s >= 0 && Math.abs(d.t) < CONNECTOR.width / 2;
+      if (!inMouth) return null;
+    }
+    this.carryFloor.y = q.y;
+    this.carryFloor.level = q.level;
+    return this.carryFloor;
+  }
+
+  /**
+   * A carried device's next centre (world x, z; radius r) from its previous one, kept inside the tube: on its own side of a flap that is
+   * not rolled up (as the held player: clampFlaps), within the side walls along the tube (the doorway's width behind the host mouth);
+   * beyond either mouth, on the world's own floor, as asked.
+   */
+  carryClamp(px: number, pz: number, x: number, z: number, r: number): [number, number] {
+    const e = this.current();
+    if (!e) return [x, z];
+    const q = e.rec, s0 = worldToConnector(q, px, pz)[0];
+    let [s, t] = worldToConnector(q, x, z);
+    for (const f of [0, 1] as const) {
+      if (this.flap[f] >= CONNECTOR_WALK.pass) continue;
+      const p = flapPlane(q, f);
+      if (s0 >= p && s < p + r) s = p + r;
+      else if (s0 < p && s > p - r) s = p - r;
+    }
+    if (s > -q.door.depth - r && s < q.len + r) {
+      const half = Math.max(0, (s < 0 ? Math.min(CONNECTOR.width, q.door.width) : CONNECTOR.width) / 2 - r);
+      t = Math.max(-half, Math.min(half, t));
+    }
+    return connectorToWorld(q, s, t);
+  }
+
+  /** The grabbed device on this tube's floor (tube-local centre s / t and its radius); null: none (or this runtime is not the carrier). */
+  private deviceLocal(q: SurfaceConnector): {s: number; t: number; r: number} | null {
+    const eq = this.carrierOf, d = eq && eq.carrier === this ? eq.grabbedDevice() : null;
+    if (!d || Math.abs(d.y - q.y) > 0.6) return null;
+    const [s, t] = worldToConnector(q, d.x, d.z);
+    return {s, t, r: d.r};
+  }
+
+  /** The equipment system (it exists after this runtime's install: Game order) takes this runtime as its carrier on first sight. */
+  private attachCarrier(): void {
+    const eq = (this.game as unknown as {trainEquipment?: TrainEquipmentSystem | null}).trainEquipment ?? null;
+    if (!eq || this.carrierOf === eq) return;
+    this.carrierOf = eq;
+    if (!eq.carrier) eq.carrier = this;
   }
 
   /**
@@ -332,6 +406,7 @@ export class SurfaceConnectorRuntime {
   // Per frame (a frame hook in play; Game.updateTransitGap in the transit gap)
 
   tick(dt: number): void {
+    this.attachCarrier();
     const e = this.current(), g = this.game, P = g.player;
     if (!e) { if (this.holding) this.release(); return; }
     const rec = e.rec, wi = walkInFlap(rec);
@@ -339,7 +414,10 @@ export class SurfaceConnectorRuntime {
     const level = this.holding || Math.abs(P.y - rec.y) < 0.6; // (on the tube's floor: the walk-in side's floor is the record's)
     const playing = g.state === 'playing' || this.phase === 'crossing';
     // the flaps: the walk-in one rolls up for a player near it (not while a crossing is unfinished), the far one stays down
-    const pw = flapPlane(rec, wi), near = level && Math.abs(t) < CONNECTOR.apronHalf && Math.abs(s - pw) < CONNECTOR_WALK.near;
+    // (lane CRATE) — or for the device the player wheels ahead of them (it reaches the flap first)
+    const pw = flapPlane(rec, wi), dv = this.deviceLocal(rec);
+    const near = (level && Math.abs(t) < CONNECTOR.apronHalf && Math.abs(s - pw) < CONNECTOR_WALK.near)
+      || (!!dv && Math.abs(dv.t) < CONNECTOR.apronHalf && Math.abs(dv.s - pw) < CONNECTOR_WALK.near);
     const openWalkIn = near && playing && this.phase === 'idle';
     const targets: [number, number] = [0, 0];
     targets[wi] = openWalkIn ? 1 : 0;
@@ -467,14 +545,22 @@ export class SurfaceConnectorRuntime {
     return step;
   }
 
-  /** A flap not rolled up stops the player at its plane, on the side they came from. */
+  /**
+   * A flap not rolled up stops the player at its plane, on the side they came from — (lane CRATE) and a device they wheel ahead of them
+   * on that side stops them where it meets the flap (its reach beyond theirs: it is at the flap, they stay behind it).
+   */
   private clampFlaps(r: SurfaceConnector, s0: number): void {
-    const L = this.local, R = CONNECTOR_WALK.radius;
+    const L = this.local, R = CONNECTOR_WALK.radius, d = this.deviceLocal(r);
     for (const f of [0, 1] as const) {
       if (this.flap[f] >= CONNECTOR_WALK.pass) continue;
       const p = flapPlane(r, f);
-      if (s0 >= p && L.s < p + R) { L.s = p + R; if (L.vs < 0) L.vs = 0; }
-      else if (s0 < p && L.s > p - R) { L.s = p - R; if (L.vs > 0) L.vs = 0; }
+      if (s0 >= p) {
+        const k = d && d.s >= p ? Math.max(R, s0 - d.s + d.r) : R;
+        if (L.s < p + k) { L.s = p + k; if (L.vs < 0) L.vs = 0; }
+      } else {
+        const k = d && d.s < p ? Math.max(R, d.s - s0 + d.r) : R;
+        if (L.s > p - k) { L.s = p - k; if (L.vs > 0) L.vs = 0; }
+      }
     }
   }
 
