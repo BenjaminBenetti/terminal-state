@@ -19,6 +19,7 @@ import {EQUIPMENT, EQUIPMENT_KINDS, EQUIPMENT_LIMITS} from '../src/craft/equipme
 import {equipmentPlugs} from '../src/craft/trainFixtures';
 import {PLAYER_TRAIN_SPEC as SPEC} from '../src/world/playerTrainSpec';
 import {CART_LOOK} from '../src/world/fuelCartModel';
+import {AMMO_CRATE_LOOK} from '../src/world/ammoCrateLook';
 import type {PlayerTrainRuntime} from '../src/world/playerTrain';
 import {EQUIP, EQUIPMENT_TEXT, trainEquipmentQaApi} from '../src/world/trainEquipment';
 import {KIT_LOOKS, equipmentMaterials, equipmentModelKey} from '../src/world/trainEquipmentModel';
@@ -41,8 +42,9 @@ function station() {
 const plugKinds = EQUIPMENT_KINDS.filter(k => EQUIPMENT[k].plug);
 const dollyKinds = EQUIPMENT_KINDS.filter(k => EQUIPMENT[k].move === 'dolly');
 // (re-pin, task studio-surface-military-base-20261128-204709-01, lane CRATE: the hand-truck kinds whose load is a MODEL from the prop
-// library — the wheeled ammo crate, kind 'ammo-crate', is an authored crate (world/ammoCrateLook.ts) with no model key: never a stand-in,
-// nothing arrives later; its own look is pinned in tests/ammo-crate.test.ts)
+// library. Task studio-surface-military-base-meshy-auth-recovery-20261128-235333-01, lane CRATE: the wheeled ammo crate, kind
+// 'ammo-crate', is one of them again — its load is the cooked Meshy crate (world/ammoCrateLook.ts AMMO_CRATE_MODEL_KEY), a stand-in until
+// it arrives; its own look is pinned in tests/ammo-crate-look.test.ts)
 const modelDollyKinds = dollyKinds.filter(k => equipmentModelKey(EQUIPMENT[k]) != null);
 
 /** Every material under some roots (hidden objects too). */
@@ -213,9 +215,12 @@ describe('train equipment: the warm-up pool', () => {
       // on the hand truck's nose plate at the cooked mount offset (read from the generated constants)
       // (re-pin, task studio-surface-run-opus-rebuild-20261116-020827-01, lane CARGO: an upgrade kit — kind 'armor-kit' — has no cooked
       // module of its own; its plate stack stands at the kit look's back face, KIT_LOOKS, on the same nose plate)
-      const mountZ = u.def.upgrade ? KIT_LOOKS[u.def.upgrade.id].back
-        : (TRAIN_MODULE_MEASURED as Readonly<Record<string, {mountZ: number} | undefined>>)[u.kind]!.mountZ;
-      expect([mod.position.x, mod.position.y, mod.position.z]).toEqual([0, CART_LOOK.plateTop, mountZ]);
+      // (re-pin, task studio-surface-military-base-meshy-auth-recovery-20261128-235333-01, lane CRATE: the ammo crate's model stands at
+      // the cook's own measured mount, AMMO_CRATE_LOOK (y, z): its body's floor on the nose plate, 4 mm clear of the truck)
+      const mount = u.kind === 'ammo-crate' ? [AMMO_CRATE_LOOK.y, AMMO_CRATE_LOOK.z]
+        : [CART_LOOK.plateTop, u.def.upgrade ? KIT_LOOKS[u.def.upgrade.id].back
+          : (TRAIN_MODULE_MEASURED as Readonly<Record<string, {mountZ: number} | undefined>>)[u.kind]!.mountZ];
+      expect([mod.position.x, mod.position.y, mod.position.z]).toEqual([0, ...mount]);
       expect(materialsOf([u.view.group]).has(cooked.get(u.kind)!)).toBe(true);
       expect(materialsOf([u.view.group]).has(S.standIn)).toBe(false);
     }

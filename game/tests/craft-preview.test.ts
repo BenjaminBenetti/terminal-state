@@ -125,8 +125,9 @@ describe('recipe previews: the object is the real unit — or nothing', () => {
     const {look} = models({modules: false, lockbox: false, truck: false});
     for (const k of M.equipment.EQUIPMENT_KINDS) {
       const def = M.equipment.EQUIPMENT[k];
-      // (re-pin, task studio-surface-military-base-20261128-204709-01, lane CRATE: the wheeled ammo crate's load is AUTHORED — world/
-      // ammoCrateLook.ts, no model key — so its load is never a stand-in; with the hand truck's models missing it still gives no preview)
+      // (re-pin, task studio-surface-military-base-20261128-204709-01, lane CRATE: a kind without a model key is never a stand-in. Task
+      // studio-surface-military-base-meshy-auth-recovery-20261128-235333-01, lane CRATE: the wheeled ammo crate has one again — the cooked
+      // Meshy crate, world/ammoCrateLook.ts — so with it missing the crate is a stand-in too; either way no preview)
       expect(look.build(def).standIn, k).toBe(M.look.equipmentModelKey(def) != null);
       expect(M.preview.previewObject(look, def), k).toBeNull();
     }
