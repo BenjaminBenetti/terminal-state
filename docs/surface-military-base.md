@@ -65,7 +65,7 @@ Boxes are w × d × h in metres, with the front at +Z. The model-backed kinds' b
 | `srFlagpole` | 0.5 × 0.5 × 10 | no | procedural | A flagpole with a tattered flag (plain tint). |
 | `srWindsock` | 0.5 × 0.5 × 6.01 | no | model head on a procedural mast | The helipad windsock: the head's spindle on a 4.9 m mast. |
 | `srWeaponRack` | 1.6 × 0.8 × 1.63 | no | model | An empty armory weapon rack: three measured open shelves. Guns lie on them as pickups, never baked in. |
-| `srBunkBed` | 2.0 × 0.89 × 1.15 | no | model | A low-profile steel double bunk (two bare mattresses, side ladder, rail). |
+| `srBunkBed` | 2.0 × 0.89 × 1.6 | no | model (+ recorded vertical stretch) | A steel double bunk (two bare mattresses at 0.41 / 1.38 m, side ladder, rail). |
 | `srHeliWreck` | 16 × 7.06 × 4.08 | yes | model | A crashed twin-engine utility helicopter beside the helipad (its blades drooping). |
 | `srWreckHumvee` | 4.9 × 2.19 × 1.88 | yes | model | One or two wrecked military utility trucks in the motor pool. |
 
@@ -84,6 +84,10 @@ derivatives are cooked by `tools/asset-pipeline/props/build-military-base-kit.mj
   uniformly on its reference axis to real size and grounded / centred. Meshy's PBR maps are kept channel for channel (JPEG re-encode
   and downsizing only; base colour 2048 for the ≥ 8 m tower and helicopter, else 1024). There is no geometry simplification.
 - The broken boom gate is a processed second node of the same file: the raised arm's two bars clipped exactly at 2.2 / 2.08 m.
+- The bunk bed alone gets a vertical-only stretch after the uniform scale (y × 1.395 about the ground, normals by the inverse
+  transpose; UVs and maps untouched). The generated model came out squat: at its real 2.0 m length it stood 1.15 m with the
+  mattresses at 0.30 / 0.99 m. Stretched, it is 1.60 m with the mattresses at 0.41 / 1.38 m. The factor and reason are in the
+  provenance (`ops.verticalStretch`).
 - The registry is `game/src/assets/surfaceBaseKit.generated.ts` (files, bytes, triangles, dims and the measured shapes the kinds read:
   footprints, the tower's legs and deck, the rack's shelves, the bunk's pads). The provenance is
   `game/public/assets/derivatives/surface-base-kit-20261129.json` (raw / Codex sha256, Meshy task, reservation, grant, recipe; no URLs).
