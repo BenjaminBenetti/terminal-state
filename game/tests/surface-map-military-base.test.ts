@@ -12,7 +12,8 @@
 //    (the base's labels come after, and never inside a city label's room); no label overlaps another, a symbol or the base layer's
 //    symbols; no forced overlap; the base's labels on the frame, the city's on the extent;
 //  - the overlay draws the outline (neat line + margin paper beyond), the fence runs (HESCO / chain), the gate, the breaches, the towers,
-//    the helipad and the legend rows; the table / dash canvas draws the base's name and building names without overlaps;
+//    the helipad and the legend rows; the table / dash canvas fits the frame and draws the base's name, its armory and its motor pool
+//    (the small copy; the full sheet names every base building) without overlaps;
 //  - the runtime explores the base like the city: the record over the frame, the armory entered and remembered.
 import {createHash} from 'node:crypto';
 import {describe, expect, it} from 'vitest';
@@ -318,8 +319,13 @@ describe('Surface Run planning map: the Military Base of a version 3 district', 
       const shown = labels.map(t => t.t);
       expect(shown, key).toContain(s.base!.name.toUpperCase());
       expect(labels.find(t => t.t === s.base!.name.toUpperCase())!.size, key).toBeGreaterThan(labels.find(t => t.t === 'YOU')!.size);
-      for (const b of s.buildings.filter(q => q.kind === 'military')) expect(shown.join(' '), `${key} ${b.name}`).toContain(wrapText(b.name, MAP_WRAP.name)[0]);
+      // (the small copy names the armory and the motor pool; the full sheet every base building)
+      const named = s.buildings.filter(q => q.kind === 'military' && (q.programme === 'base-armory' || q.programme === 'base-motor-pool'));
+      expect(named.length, key).toBe(2);
+      for (const b of named) expect(shown.join(' '), `${key} ${b.name}`).toContain(wrapText(b.name, MAP_WRAP.name)[0]);
+      for (const b of s.buildings.filter(q => q.kind === 'military' && !named.includes(q))) expect(shown, `${key} ${b.name}`).not.toContain(wrapText(b.name, MAP_WRAP.name)[0]);
       for (const mk of m.markers.filter(k => (k.kind === 'destination' || k.kind === 'depot') && !k.base)) expect(shown.join(' '), mk.label).toContain(wrapText(mk.label, MAP_WRAP.name)[0]);
+      expect(out.labels.overlap, key).toBe(0);
     }
   }, 120_000);
 

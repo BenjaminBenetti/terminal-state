@@ -73,10 +73,11 @@ export const MAP_FONT = {
   base: {size: 10, bold: true, track: 1.2}, zone: {size: 5.4, track: 0.3},
 } as const satisfies Record<string, FontSpec>;
 
-/** (v3, lane MAP) The base layer's ink (the base name in red: hostile ground; the zones in pencil). */
+/** (v3, lane MAP) The base layer's ink (the base name in red: hostile ground; the zones in pencil); `tableRoles`: the base buildings the
+ * table-top / dash copy names (the full sheet names every one). */
 export const MAP_BASE_STYLE = {
   name: RED, zone: '#5f5745', plot: '#6d6450', plotDash: '3 2',
-  hesco: 2.2, hescoCore: 0.8, chain: 0.7, tick: 9, outline: BLUE, outlineWidth: 0.9, outlineOpacity: 0.85,
+  hesco: 2.2, hescoCore: 0.8, chain: 0.7, tick: 9, outline: BLUE, outlineWidth: 0.9, outlineOpacity: 0.85, tableRoles: ['armory', 'motor-pool'] as readonly string[],
 } as const;
 
 /** Wrap limits (characters): a note / a destination name longer than this takes two lines. */
@@ -707,7 +708,7 @@ export interface MapCtx {
  * The same planning map, simplified, on a `px` x `px` canvas (the map table's top). The district's extent is fitted into the square with
  * a small margin; text is limited to the destination names, the grid references and the YOU / TRUCK tags (legible from the table).
  */
-export function drawPlanningCanvas(ctx: MapCtx, m: PlanningMap, px: number): {scale: number} {
+export function drawPlanningCanvas(ctx: MapCtx, m: PlanningMap, px: number): {scale: number; labels: LabelStats} {
   // (v3, lane MAP: the frame — the city and its Military Base — fitted and centred; v1 / v2: the extent, exactly as before)
   const E = m.frame ?? m.extent, pad = px * 0.05, s = (px - pad * 2) / Math.max(E.x1 - E.x0, E.z1 - E.z0);
   const ox = m.frame ? (px - pad * 2 - (E.x1 - E.x0) * s) / 2 : 0, oy = m.frame ? (px - pad * 2 - (E.z1 - E.z0) * s) / 2 : 0;
@@ -842,9 +843,9 @@ export function drawPlanningCanvas(ctx: MapCtx, m: PlanningMap, px: number): {sc
       for (const d of ['N', 'S', 'E', 'W', 'NE', 'NW', 'SE', 'SW'] as const) if (!dirs.includes(d)) dirs.push(d);
       reqs.push({id: bm.id, ax: X(bm.x), az: Y(bm.z), anchor: {x0: X(F0.x0), z0: Y(F0.z0), x1: X(F0.x1), z1: Y(F0.z1)}, w: textWidth(t, bf), h: bf.size * LINE.lead, dirs});
     }
-    const roleOf = new Map(Bs.buildings.map(q => [q.id, q.role])), ORDER = ['armory', 'command', 'motor-pool', 'barracks', 'gate'];
-    const rank = (mk: MapMarker) => { const k = ORDER.indexOf(mk.ref.type === 'building' ? roleOf.get(mk.ref.id) ?? '' : ''); return k < 0 ? ORDER.length : k; };
-    m.markers.filter(mk => (mk.kind === 'destination' || mk.kind === 'depot') && mk.base).map((mk, i) => ({mk, i})).sort((a, b) => rank(a.mk) - rank(b.mk) || a.i - b.i).forEach(q => destName(q.mk, {}));
+    // (the small copy names only what a run plans round: the armory and the motor pool where the truck loads — the full sheet has them all)
+    const roleOf = new Map(Bs.buildings.map(q => [q.id, q.role]));
+    for (const role of MAP_BASE_STYLE.tableRoles) for (const mk of m.markers) if (mk.kind === 'destination' && mk.base && mk.ref.type === 'building' && roleOf.get(mk.ref.id) === role) destName(mk, {});
   }
   const lab = placeLabels(reqs, obstacles, {x0: pad, z0: pad, x1: px - pad, z1: px - pad}, [], s);
   ctx.font = `bold ${fs}px Arial, sans-serif`;
@@ -867,5 +868,5 @@ export function drawPlanningCanvas(ctx: MapCtx, m: PlanningMap, px: number): {sc
   m.grid.cols.forEach((c, i) => ctx.fillText(c, X((m.grid.xs[i] + m.grid.xs[i + 1]) / 2), top));
   m.grid.rows.forEach((r, i) => ctx.fillText(r, left, Y((m.grid.zs[i] + m.grid.zs[i + 1]) / 2) + fs / 3));
   ctx.restore();
-  return {scale: s};
+  return {scale: s, labels: lab.stats}; // (lane MAP: + the placer's figures, for the tests)
 }
