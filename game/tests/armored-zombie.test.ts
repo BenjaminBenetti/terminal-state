@@ -158,10 +158,10 @@ describe('the numbers (shots to kill at point blank, torso / head / limb)', () =
   // ordinary pistol / rifle / pump shotgun (caliber defaults): torso / head / limb shots at point blank, armored vs the same type bare
   const table = (type: 'shambler' | 'coated', id: string, armored: boolean) => {
     const W = WEAPONS[id], h = ZOMBIE_STATS[type].hp * (armored ? ARMORED.hpScale : 1);
-    const bare = (part: 'head' | 'torso' | 'limb', mult: number) => Math.ceil(h / (W.damage * W.pellets * mult));
+    const bare = (mult: number) => Math.ceil(h / (W.damage * W.pellets * mult));
     return (['torso', 'head', 'limb'] as const).map(part => {
       const mult = part === 'head' ? W.headMult : part === 'limb' ? W.limbMult : 1;
-      return armored ? shotsToKill(h, W, W.damage, W.pellets, part, mult) : bare(part, mult);
+      return armored ? shotsToKill(h, W, W.damage, W.pellets, part, mult) : bare(mult);
     }).join('/');
   };
   it('the shots-to-kill table with the real weapon defs (armored vs bare)', () => {

@@ -9,24 +9,27 @@
 //    plate breaks (clang, hidden, a rigid chunk thrown off) and the next round is full flesh damage; the shotgun's nine pellets — one
 //    ring per shot, sparks per pellet, aggregated damage; the helmet; an untagged zombie takes the old path exactly.
 //  - The train's roof sentry (world/sentryTurret.ts, helpers/sentryFixture.ts): its 5.56 rounds through the same step.
-//  - A carried body records the pieces it still wore (corpse/bodyRecord.ts `armored`); the drab grade (ai/armorGrade.ts).
+//  - A carried body records the pieces it still wore (corpse/bodyRecord.ts `armored`); the soldier tops (drab on their shipped maps).
+//  - The worn pieces are the cooked Meshy helmet / plate carrier (enemy-armored-*.glb, boot-loaded): their own material as generated, the
+//    helmet shell over the cranium, the carrier's hollow wrapping the chest band, the break chunk the same piece; the files, allowlist,
+//    provenance and credits.
 import * as THREE from 'three';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {afterEach, beforeAll, describe, expect, it} from 'vitest';
+import {afterAll, afterEach, beforeAll, describe, expect, it} from 'vitest';
 import type {GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import {installCanvasShim} from './helpers/canvas2d';
 import {loadStripped} from './helpers/openablesFixture';
 import {loadZombieModels, recorder, sentryWorld, teardownSentryWorlds, type SentryWorld} from './helpers/sentryFixture';
 import {MODEL_FILES} from '../src/assets/manifest';
-import {OFFICE_ASSETS} from '../src/assets/officeAssets';
+import {ARMORED_CARRIER_CAVITY, ARMORED_GEAR_MODELS, ARMORED_HELMET_SHELL} from '../src/assets/armoredGear.generated';
+import {LEVEL_ONLY_RULES} from '../src/assets/levelAssets';
 import {ZOMBIE_BODIES, ZOMBIE_WEARABLES, ZombieLookLibrary} from '../src/ai/outfits';
 import {ZombieActor} from '../src/ai/zombieActor';
 import type {EnemyActor} from '../src/ai/creatureArchetypes';
 import {ARMORED, ARMORED_LOOK_POOL, CALIBER_ARMOR_PEN, newArmorState, resolveArmorHit, type ArmorPart, type ArmorState} from '../src/ai/armoredZombie';
-import {applyArmorWorn, armorWorn, breakArmorPiece, installArmor, resetArmorFits, wornStandin} from '../src/ai/armoredGear';
-import {ARMOR_DRAB, gradeRgba, mapStats, toOklab} from '../src/ai/armorGrade';
+import {ARMOR_FIT, ARMOR_PIECE_MODEL, applyArmorWorn, armorWorn, breakArmorPiece, installArmor, measureArmorFit, registerArmorPieceModel, resetArmorFits, wornStandin} from '../src/ai/armoredGear';
 import {nearestEnemyHit} from '../src/combat/enemyRay';
 import {aimPoint, type V3} from '../src/craft/sentry';
 import {turretMount} from '../src/craft/trainFixtures';
@@ -44,7 +47,7 @@ const {Game} = await import('../src/game');
 
 const models: Record<string, GLTF> = {};
 let looks: ZombieLookLibrary;
-const KEYS = ['zombieBody_lastshift', 'zombieBody_scavenger', 'zombieBody_courier', 'outfit_cargo', 'outfit_jeans', 'outfit_gasmask', 'outfit_respirator',
+const KEYS = ['zombieBody_lastshift', 'zombieBody_scavenger', 'zombieBody_courier', 'zombieBody_heavyset', 'zombieBody_tall', 'outfit_cargo', 'outfit_jeans', 'outfit_gasmask', 'outfit_respirator',
   'outfit_hoodie', 'outfit_sweater', 'outfit_beanie', 'outfit_cap', 'outfit_hardhat', 'outfit_hivis', 'outfit_blazer', 'outfit_trench', 'outfit_coat'] as const;
 
 beforeAll(async () => {
@@ -468,49 +471,17 @@ describe('armored zombie: game.ts wiring (source)', () => {
   });
 });
 
-describe('armored zombie: the drab grade (ai/armorGrade.ts)', () => {
-  const chroma = (s: {a: number; b: number}) => Math.hypot(s.a, s.b);
-  const hue = (s: {a: number; b: number}) => Math.atan2(s.b, s.a) * 180 / Math.PI;
-  it('deterministic, alpha kept, seams stay dark; a yellow shell and a navy vest land on olive', () => {
-    const W = 64, px = new Uint8ClampedArray(W * W * 4);
-    for (let i = 0; i < W * W; i++) {
-      const chip = i % 7 === 0, seam = i % 31 === 0;
-      px.set(seam ? [10, 9, 8, 255] : chip ? [120, 128, 132, 255] : [236, 190, 30, 255], i * 4);
-    }
-    const a = gradeRgba(px, ARMOR_DRAB.helmet), b = gradeRgba(px, ARMOR_DRAB.helmet);
-    expect(Buffer.from(a).equals(Buffer.from(b))).toBe(true);
-    for (let i = 3; i < a.length; i += 4) expect(a[i]).toBe(255);
-    const st = mapStats(a);
-    expect(st.medL).toBeCloseTo(ARMOR_DRAB.helmet.L, 1);
-    expect(hue(st)).toBeGreaterThan(95); expect(hue(st)).toBeLessThan(135); // olive (yellow-green)
-    expect(chroma(st)).toBeLessThan(0.08); // (the golden yellow it was: chroma ~0.15, lightness ~0.8)
-    expect(chroma(mapStats(px))).toBeGreaterThan(0.1);
-    const seam = a.subarray(0, 4), chip = a.subarray(7 * 4, 7 * 4 + 4), shell = a.subarray(4, 8);
-    expect(Math.max(seam[0], seam[1], seam[2])).toBeLessThan(30);
-    expect(Math.abs(chip[0] - shell[0]) + Math.abs(chip[1] - shell[1]) + Math.abs(chip[2] - shell[2])).toBeGreaterThan(20); // chips still read
-    const navy = new Uint8ClampedArray(W * W * 4);
-    for (let i = 0; i < W * W; i++) navy.set(i % 5 === 0 ? [110, 120, 130, 255] : [28, 38, 66, 255], i * 4);
-    const v = mapStats(gradeRgba(navy, ARMOR_DRAB.plate));
-    expect(hue(v)).toBeGreaterThan(95); expect(hue(v)).toBeLessThan(135);
-  });
+/** sRGB 8-bit -> OKLab (the soldier tops' measurement). */
+const SRGB_LIN = Float64Array.from({length: 256}, (_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+function toOklab(r: number, g: number, b: number, out: Float64Array): void {
+  const R = SRGB_LIN[r], G = SRGB_LIN[g], B = SRGB_LIN[b];
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B), m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B), q = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  out[0] = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * q;
+  out[1] = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q;
+  out[2] = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q;
+}
 
-  it('on the SHIPPED gear maps (office-gear-helmet / -armor-vest base colour): olive, not yellow / navy', async () => {
-    const sharp = (await import('sharp')).default;
-    const {NodeIO} = await import('@gltf-transform/core');
-    const {KHRMeshQuantization} = await import('@gltf-transform/extensions');
-    for (const [id, piece] of [['gear-helmet', 'helmet'], ['gear-armor-vest', 'plate']] as const) {
-      const doc = await new NodeIO().registerExtensions([KHRMeshQuantization]).read(path.join(GAME, 'public', OFFICE_ASSETS[id].url!));
-      const img = doc.getRoot().listMaterials()[0].getBaseColorTexture()!.getImage()!;
-      const {data} = await sharp(Buffer.from(img)).ensureAlpha().raw().toBuffer({resolveWithObject: true});
-      const before = mapStats(data), after = mapStats(gradeRgba(data, ARMOR_DRAB[piece]));
-      expect(hue(after), id).toBeGreaterThan(95);
-      expect(hue(after), id).toBeLessThan(140);
-      expect(Math.abs(after.medL - ARMOR_DRAB[piece].L), id).toBeLessThan(0.03);
-      expect(chroma(after), id).toBeLessThan(0.08); // a drab, not a saturated paint
-      expect(Math.hypot(before.medL - after.medL, before.a - after.a, before.b - after.b), id).toBeGreaterThan(0.1); // it really moved
-    }
-  });
-
+describe('armored zombie: the soldier tops and the stand-in', () => {
   it('the soldier tops: every upper garment the pool allows is drab on its SHIPPED map, and every drab one is allowed (no bright top)', async () => {
     const sharp = (await import('sharp')).default;
     const {NodeIO} = await import('@gltf-transform/core');
@@ -550,12 +521,210 @@ describe('armored zombie: the drab grade (ai/armorGrade.ts)', () => {
     }
   });
 
-  it('the Node stand-in (no gear loaded) is the labelled olive primitive set', () => {
+  it('the Node stand-in (no piece model loaded) is the labelled olive primitive set', () => {
     for (const piece of ['helmet', 'plate'] as const) {
       const meshes: THREE.Mesh[] = [];
       wornStandin(piece).traverse(o => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
       expect(meshes.map(m => m.name)).toEqual([`armor-standin-${piece}`]);
       expect((meshes[0].material as THREE.MeshStandardMaterial).map).toBeNull(); // (vertex colours only: no drawn texture)
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// The cooked Meshy pieces (tools/asset-pipeline/enemy/build-armored-gear.mjs): worn as generated, fitted per look, no clipping
+
+/** The plane y = h through a mesh's triangles (root-frame positions): 2D segments. */
+function sliceAt(P: Float32Array, I: ArrayLike<number>, h: number): number[][] {
+  const segs: number[][] = [];
+  for (let t = 0; t < I.length; t += 3) {
+    const pts: number[][] = [];
+    for (let e = 0; e < 3; e++) {
+      const a = I[t + e], b = I[t + (e + 1) % 3], ya = P[a * 3 + 1] - h, yb = P[b * 3 + 1] - h;
+      if ((ya < 0) === (yb < 0)) continue;
+      const u = ya / (ya - yb);
+      pts.push([P[a * 3] + (P[b * 3] - P[a * 3]) * u, P[a * 3 + 2] + (P[b * 3 + 2] - P[a * 3 + 2]) * u]);
+    }
+    if (pts.length === 2) segs.push([pts[0][0], pts[0][1], pts[1][0], pts[1][1]]);
+  }
+  return segs;
+}
+/** Distance from (ox, oz) along (dx, dz) to the first segment (Infinity: an opening). */
+function rayHit(segs: number[][], ox: number, oz: number, dx: number, dz: number): number {
+  let best = Infinity;
+  for (const [x0, z0, x1, z1] of segs) {
+    const ex = x1 - x0, ez = z1 - z0, den = dx * ez - dz * ex;
+    if (Math.abs(den) < 1e-12) continue;
+    const wx = x0 - ox, wz = z0 - oz, t = (wx * ez - wz * ex) / den, u = (wx * dz - wz * dx) / den;
+    if (t > 1e-6 && u >= 0 && u <= 1 && t < best) best = t;
+  }
+  return best;
+}
+/** A worn piece's triangles in the actor's root frame (rest pose). */
+function pieceInRoot(a: ZombieActor, wrap: THREE.Object3D): {P: Float32Array; I: ArrayLike<number>; box: THREE.Box3} {
+  a.root.updateMatrixWorld(true);
+  const inv = a.root.matrixWorld.clone().invert();
+  let mesh: THREE.Mesh | null = null;
+  wrap.traverse(o => { if ((o as THREE.Mesh).isMesh && !mesh) mesh = o as THREE.Mesh; });
+  const m = mesh as unknown as THREE.Mesh, pos = m.geometry.attributes.position, M = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+  const P = new Float32Array(pos.count * 3), v = new THREE.Vector3(), box = new THREE.Box3();
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(M); P.set([v.x, v.y, v.z], i * 3); box.expandByPoint(v); }
+  return {P, I: m.geometry.index!.array, box};
+}
+/** Root-frame positions of the vertices whose dominant skin bone is in `bones` (the meshes of `slots`). */
+function weightedPoints(a: ZombieActor, bones: ReadonlySet<string>, slots: readonly string[]): THREE.Vector3[] {
+  a.root.updateMatrixWorld(true);
+  const inv = a.root.matrixWorld.clone().invert(), out: THREE.Vector3[] = [];
+  for (const m of a.meshes.filter(x => slots.includes(x.userData.slot as string))) {
+    const si = m.geometry.attributes.skinIndex, sw = m.geometry.attributes.skinWeight, names = m.skeleton.bones.map(b => b.name);
+    const M = new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld);
+    for (let i = 0; i < m.geometry.attributes.position.count; i++) {
+      let best = 0;
+      for (let c = 1; c < 4; c++) if (sw.getComponent(i, c) > sw.getComponent(i, best)) best = c;
+      if (!bones.has(names[si.getComponent(i, best)])) continue;
+      out.push(m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(M));
+    }
+  }
+  return out;
+}
+/** Of `pts` within `band` (y), how many lie OUTSIDE the piece's wall seen from (cx, cz) (sliced every 1 cm). */
+function poking(piece: {P: Float32Array; I: ArrayLike<number>}, pts: THREE.Vector3[], band: readonly [number, number], cx: number, cz: number) {
+  let n = 0, out = 0, worst = 0;
+  const slices = new Map<number, number[][]>();
+  for (const p of pts) {
+    if (p.y < band[0] || p.y > band[1]) continue;
+    const h = Math.round(p.y * 100) / 100;
+    let segs = slices.get(h);
+    if (!segs) slices.set(h, segs = sliceAt(piece.P, piece.I, h));
+    const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+    if (d < 1e-6) continue;
+    n++;
+    const wall = rayHit(segs, cx, cz, dx / d, dz / d);
+    if (d >= wall) { out++; worst = Math.max(worst, d - wall); if (process.env.ARMOR_POKE_LOG) fs.appendFileSync(process.env.ARMOR_POKE_LOG, `${p.x.toFixed(3)},${p.y.toFixed(3)},${p.z.toFixed(3)} d ${d.toFixed(3)} wall ${wall.toFixed(3)} band ${band.map(v => v.toFixed(3))} c ${cx.toFixed(3)},${cz.toFixed(3)}\n`); }
+  }
+  return {n, out, worst};
+}
+
+describe('armored zombie: the Meshy helmet + plate carrier (enemy-armored-*.glb, as generated)', () => {
+  const PUBLIC = path.join(GAME, 'public');
+  beforeAll(async () => {
+    registerArmorPieceModel('helmet', await loadStripped(ARMORED_GEAR_MODELS.helmet.url));
+    registerArmorPieceModel('plate', await loadStripped(ARMORED_GEAR_MODELS.carrier.url));
+    resetArmorFits();
+  });
+  afterAll(() => { registerArmorPieceModel('helmet', null); registerArmorPieceModel('plate', null); resetArmorFits(); });
+
+  it('the cooked files: registry = file bytes, allowlisted, in no level family (boot-loaded everywhere), provenance + credits, frame', async () => {
+    const allow = JSON.parse(fs.readFileSync(path.join(GAME, '..', 'tools/release/public-inputs.json'), 'utf8')) as {files: {path: string; bytes: number; sha256: string}[]};
+    const credits = fs.readFileSync(path.join(PUBLIC, 'assets/CREDITS.md'), 'utf8');
+    const prov = JSON.parse(fs.readFileSync(path.join(PUBLIC, 'assets/derivatives/enemy-armored-gear-20261129.json'), 'utf8'));
+    const {createHash} = await import('node:crypto');
+    for (const [id, task] of [['helmet', '01a2249d-4a68-70bd-a855-b7ea1a6e68db'], ['carrier', '01a2249d-6dcd-7210-94c5-fbaa90940c62']] as const) {
+      const m = ARMORED_GEAR_MODELS[id], buf = fs.readFileSync(path.join(PUBLIC, m.url));
+      expect(buf.length, id).toBe(m.bytes);
+      const hash = createHash('sha256').update(buf).digest('hex');
+      expect(allow.files.find(f => f.path === m.url), id).toEqual({path: m.url, bytes: m.bytes, sha256: hash});
+      expect(LEVEL_ONLY_RULES.some(r => r.path.test(m.url)), `${id}: no level family`).toBe(false);
+      expect(credits).toContain(`\`${m.url}\``);
+      expect(credits).toContain(task);
+      const p = prov.models.find((x: {id: string}) => x.id === id);
+      expect(p).toMatchObject({file: m.url, sha256: hash, meshyTaskId: task, reservation: id === 'helmet' ? 'R013' : 'R014'});
+      expect(p.texturePolicy ?? prov.texturePolicy).toMatch(/no retexture/);
+      expect(m.dims[1], `${id}: grounded frame`).toBeGreaterThan(0);
+    }
+    expect(prov.grant).toBe('c7a87fae-7aca-461b-bf0b-21e29b956df7');
+    expect(JSON.stringify(prov)).not.toMatch(/https?:|token=|Signature=/i);
+    // the helmet's shell: the top of the piece; the strap below it. The carrier's cavity: inside its bounds, a real hollow
+    expect(ARMORED_HELMET_SHELL.max[1]).toBeCloseTo(ARMORED_GEAR_MODELS.helmet.dims[1], 3);
+    expect(ARMORED_HELMET_SHELL.min[1]).toBeGreaterThan(0.05);
+    expect(ARMORED_HELMET_SHELL.brim).toBeGreaterThan(ARMORED_HELMET_SHELL.min[1]); // (the rails / nape reach below the front rim)
+    const C = ARMORED_GEAR_MODELS.carrier.dims;
+    expect(ARMORED_CARRIER_CAVITY.w).toBeGreaterThan(0.5 * C[0]);
+    expect(ARMORED_CARRIER_CAVITY.d).toBeGreaterThan(0.4 * C[2]);
+    expect(ARMORED_CARRIER_CAVITY.x[0]).toBeGreaterThan(-C[0] / 2);
+    expect(ARMORED_CARRIER_CAVITY.x[1]).toBeLessThan(C[0] / 2);
+    // Game.load boot-loads them with the item models (so a carried armored body in the train / a host station wears them too)
+    const src = fs.readFileSync(path.join(GAME, 'src/game.ts'), 'utf8');
+    const load = src.slice(src.indexOf('  async load(onProgress'), src.indexOf('registerItemModels(m as unknown'));
+    expect(load).toMatch(/const armorPieces = preloadArmorPieces\(\);/);
+    expect(load).toMatch(/await armorPieces;/);
+  });
+
+  it('worn: the cooked pieces with their OWN material (no clone, no grade), helmet on Head, carrier on Chest; the chunk is the same piece', () => {
+    resetArmorFits();
+    const mats = new Set<THREE.Material>();
+    const a = builder().buildEnemyActor({...SPAWN, armored: true}, 3, 4242, mulberry32(4)).actor as ZombieActor;
+    const w = a.armor!;
+    expect(w.source.helmet).toContain(ARMOR_PIECE_MODEL.helmet.url);
+    expect(w.source.plate).toContain(ARMOR_PIECE_MODEL.plate.url);
+    expect(w.helmet!.parent!.name).toBe(ARMOR_FIT.helmet.bone);
+    expect(w.plate!.parent!.name).toBe(ARMOR_FIT.plate.bone);
+    const meshOf = (o: THREE.Object3D) => { let m: THREE.Mesh | null = null; o.traverse(c => { if ((c as THREE.Mesh).isMesh && !m) m = c as THREE.Mesh; }); return m as unknown as THREE.Mesh; };
+    const h = meshOf(w.helmet!), p = meshOf(w.plate!);
+    expect(h.name).toBe('enemy-armored-helmet');
+    expect(p.name).toBe('enemy-armored-carrier');
+    for (const m of [h, p]) { mats.add(m.material as THREE.Material); expect((m.material as THREE.Material).name).toMatch(/^enemy-armored-/); }
+    // a second armored zombie shares the SAME material + geometry instances (one program; nothing cloned or graded per actor)
+    const b = builder().buildEnemyActor({...SPAWN, type: 'coated', armored: true}, 5, 4242, mulberry32(4)).actor as ZombieActor;
+    expect(meshOf(b.armor!.helmet!).material).toBe(h.material);
+    expect(meshOf(b.armor!.plate!).geometry).toBe(p.geometry);
+    expect(mats.size).toBe(2);
+    // the break-off chunk: the same piece's geometry (all of its vertices), its material
+    const thrown: {geo: THREE.BufferGeometry; mat: THREE.Material}[] = [];
+    const sink = {spawnFlesh: (geo: THREE.BufferGeometry, mat: THREE.Material) => { thrown.push({geo, mat}); return new THREE.Mesh(geo, mat); }};
+    breakArmorPiece(w, 'plate', new THREE.Vector3(0, 0, -1), sink);
+    breakArmorPiece(w, 'helmet', new THREE.Vector3(1, 0, 0), sink);
+    expect(thrown.map(t => t.geo.attributes.position.count)).toEqual([p.geometry.attributes.position.count, h.geometry.attributes.position.count]);
+    expect(thrown.map(t => t.mat)).toEqual([p.material, h.material]);
+    a.dispose(); b.dispose();
+  });
+
+  it('fit per look (every soldier body, both types): the shell over the cranium, rim at / above the brow; the hollow carrier wraps the torso', () => {
+    resetArmorFits();
+    const rows: string[] = [];
+    const checks: {tag: string; cp: ReturnType<typeof poking>; hp: ReturnType<typeof poking>}[] = [];
+    for (const body of ['lastshift', 'courier', 'scavenger', 'heavyset', 'tall']) {
+      for (const [type, upper] of [['shambler', 'blazer'], ['coated', 'trench'], ['coated', 'blazer']] as const) {
+        const look = {body, wear: {lower: 'cargo', upper}};
+        if (!looks.isValid(look)) continue;
+        const a = new ZombieActor(looks.build(look), {...SPAWN, type, armored: true}, mulberry32(9));
+        const w = installArmor(a), fit = measureArmorFit(a)!;
+        const tag = `${type} ${body} ${upper}`;
+        // the helmet: its shell wider than the cranium, its crown over the head, its rim not under the brow; the head inside the shell
+        const H = pieceInRoot(a, w.helmet!), k = new THREE.Vector3().setFromMatrixScale(fit.helmet).x;
+        const shellMax = ARMORED_HELMET_SHELL.max[1] * k + fit.helmet.elements[13], brim = ARMORED_HELMET_SHELL.brim * k + fit.helmet.elements[13];
+        const hs = fit.head.getSize(new THREE.Vector3()), hc = fit.cranium.getCenter(new THREE.Vector3()), crs = fit.cranium.getSize(new THREE.Vector3());
+        expect((ARMORED_HELMET_SHELL.max[0] - ARMORED_HELMET_SHELL.min[0]) * k, tag).toBeGreaterThanOrEqual(crs.x * ARMOR_FIT.helmet.widthGain - 1e-9);
+        expect((ARMORED_HELMET_SHELL.max[2] - ARMORED_HELMET_SHELL.min[2]) * k, tag).toBeGreaterThanOrEqual(crs.z * ARMOR_FIT.helmet.depthGain - 1e-9);
+        expect(shellMax, tag).toBeGreaterThan(fit.head.max.y);
+        expect(brim, tag).toBeGreaterThanOrEqual(fit.head.max.y - ARMOR_FIT.helmet.brimBelowTop * hs.y - 1e-9); // (never over the eyes)
+        const headPts = weightedPoints(a, new Set(['Head']), ['body']);
+        const hp = poking(H, headPts, [brim + 0.01, shellMax], hc.x, hc.z);
+        // the carrier: its top at the shoulders, its cavity wrapping the chest band (x / z), no torso vertex through its walls
+        const C = pieceInRoot(a, w.plate!);
+        expect(C.box.max.y, tag).toBeCloseTo(fit.torso.max.y - ARMOR_FIT.plate.topBelowChest, 3);
+        const S = new THREE.Vector3().setFromMatrixScale(fit.plate), T = new THREE.Vector3().setFromMatrixPosition(fit.plate);
+        const cav = {x0: T.x + S.x * ARMORED_CARRIER_CAVITY.x[0], x1: T.x + S.x * ARMORED_CARRIER_CAVITY.x[1], z0: T.z + S.z * ARMORED_CARRIER_CAVITY.z[0], z1: T.z + S.z * ARMORED_CARRIER_CAVITY.z[1]};
+        expect(cav.x0, tag).toBeLessThan(fit.chest.min.x);
+        expect(cav.x1, tag).toBeGreaterThan(fit.chest.max.x);
+        expect(cav.z0, tag).toBeLessThan(fit.chest.min.z);
+        expect(cav.z1, tag).toBeGreaterThan(fit.chest.max.z);
+        const torsoPts = weightedPoints(a, new Set(['Chest', 'Spine']), ['body', 'upper']);
+        // (every height the carrier has walls at: open arm holes / neck count as openings)
+        const cp = poking(C, torsoPts, [C.box.min.y, C.box.max.y], (cav.x0 + cav.x1) / 2, (cav.z0 + cav.z1) / 2);
+        rows.push(`${tag}: helmet k ${k.toFixed(3)} head-in-shell ${hp.out}/${hp.n} (worst ${hp.worst.toFixed(3)}) · carrier scale ${S.toArray().map(v => v.toFixed(3))} torso-in-cavity ${cp.out}/${cp.n} (worst ${cp.worst.toFixed(3)})`);
+        checks.push({tag, cp, hp});
+        a.dispose();
+      }
+    }
+    if (process.env.ARMOR_FIT_LOG) fs.writeFileSync(process.env.ARMOR_FIT_LOG, rows.join('\n') + '\n');
+    expect(rows.length).toBeGreaterThanOrEqual(10);
+    for (const {tag, cp, hp} of checks) {
+      expect(cp.n, tag).toBeGreaterThan(100);
+      expect(cp.out / cp.n, `${tag} carrier ${JSON.stringify(cp)}`).toBeLessThanOrEqual(0.01);
+      expect(cp.worst, `${tag} carrier`).toBeLessThan(0.012);
+      expect(hp.n, tag).toBeGreaterThan(50);
+      expect(hp.out / hp.n, `${tag} helmet ${JSON.stringify(hp)}`).toBeLessThanOrEqual(0.01);
     }
   });
 });

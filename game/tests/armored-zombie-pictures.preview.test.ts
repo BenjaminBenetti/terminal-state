@@ -1,9 +1,9 @@
 // Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): opt-in CPU review pictures of ARMORED soldier zombies (ai/armoredGear.ts)
-// on the REAL shipped zombie bodies / garments and the REAL approved gear models (office-gear-helmet / office-gear-armor-vest), at the game's
+// on the REAL shipped zombie bodies / garments and the REAL cooked armour (enemy-armored-helmet / -carrier: Meshy, maps as generated), at the game's
 // runtime fit — the rest pose and an animated frame (the pieces ride the bones), front / side / three-quarter views, beside an unarmored
 // zombie of the same look for scale:
 //   ARMOR_PICTURES=1 ./node_modules/.bin/vitest run --config game/vitest.config.ts --maxWorkers=1 --no-file-parallelism game/tests/armored-zombie-pictures.preview.test.ts
-// Writes qa-artifacts/surface-military-base/armor-*.png + armor-fit.txt (never committed). Approximate lighting (helpers/meshPreview.ts:
+// Writes qa-artifacts/surface-military-base/armor-*.png + armor-fit.txt (never committed; ARMOR_OUT: another folder). Approximate lighting (helpers/meshPreview.ts:
 // albedo x a flashlight + ambient fill; base colour maps only, no normal / PBR): fit / silhouette review, not the game's look.
 import {describe, it} from 'vitest';
 import * as THREE from 'three';
@@ -16,13 +16,12 @@ import {KHRMeshQuantization} from '@gltf-transform/extensions';
 import {installCanvasShim} from './helpers/canvas2d';
 import {renderMeshes, type PreviewCam} from './helpers/meshPreview';
 import {MODEL_FILES} from '../src/assets/manifest';
-import {OFFICE_ASSETS} from '../src/assets/officeAssets';
+import {ARMORED_GEAR_MODELS} from '../src/assets/armoredGear.generated';
 import {ZombieLookLibrary, pickZombieLook} from '../src/ai/outfits';
 import {ZombieActor} from '../src/ai/zombieActor';
 import {mulberry32} from '../src/core/rng';
-import {registerGearModel} from '../src/gear/models';
 import {ARMORED_LOOK_POOL} from '../src/ai/armoredZombie';
-import {installArmor, measureArmorFit, resetArmorFits, breakArmorPiece} from '../src/ai/armoredGear';
+import {installArmor, measureArmorFit, registerArmorPieceModel, resetArmorFits, breakArmorPiece} from '../src/ai/armoredGear';
 import type {ZombieSpawn} from '../src/gen/stationTypes';
 
 const GAME = fileURLToPath(new URL('..', import.meta.url));
@@ -96,8 +95,8 @@ describe.runIf(!!process.env.ARMOR_PICTURES)('armored zombie pictures (ARMOR_PIC
       if (fs.existsSync(pub(f.url))) models[k] = await loadTextured(f.url);
     }
     if (process.env.ARMOR_STANDIN !== '1') {
-      registerGearModel('armor_vest', await loadTextured(OFFICE_ASSETS['gear-armor-vest'].url!));
-      registerGearModel('helmet', await loadTextured(OFFICE_ASSETS['gear-helmet'].url!));
+      registerArmorPieceModel('plate', await loadTextured(ARMORED_GEAR_MODELS.carrier.url));
+      registerArmorPieceModel('helmet', await loadTextured(ARMORED_GEAR_MODELS.helmet.url));
     }
     resetArmorFits();
     const lib = new ZombieLookLibrary(models);

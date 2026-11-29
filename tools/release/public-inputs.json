@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "assets/CREDITS.md",
-      "bytes": 104160,
-      "sha256": "e2566eb18459f2d8fcaa3c398c477a52a53eb8d0d1609fc1e841f26ee319addc"
+      "bytes": 105849,
+      "sha256": "2e242e45ba22113a5aa1e10b73b8f6984c24c328f512ccc2b89377ce28167c85"
     },
     {
       "path": "assets/audio/NOTICE.md",
@@ -2184,6 +2184,11 @@
       "sha256": "2534182960bf96f813b2d57d92d2b530250ddaeb5d9967a7aa15b2fb6ccd23f4"
     },
     {
+      "path": "assets/derivatives/enemy-armored-gear-20261129.json",
+      "bytes": 6368,
+      "sha256": "df6997b0e74856a8f383be2464c261e316d3f2a1088b6cfe660ce579d55cd03a"
+    },
+    {
       "path": "assets/derivatives/enemy-bb-binky.json",
       "bytes": 24347,
       "sha256": "ed2da0b2d08ebfe8a3346d524ba8025a400b6d8de4979239c52b4be2f2cb5138"
@@ -3437,6 +3442,16 @@
       "path": "assets/models/creature-ratdog-t25.glb",
       "bytes": 893544,
       "sha256": "58a5d210e02272a67ae4c7c9bd3f56279f35d6a34000237cb568b19dac57dfad"
+    },
+    {
+      "path": "assets/models/enemy-armored-carrier.glb",
+      "bytes": 350116,
+      "sha256": "1cc3457faf18e70612913544350e9ec3605f0fcf46be1872c01995262dea073b"
+    },
+    {
+      "path": "assets/models/enemy-armored-helmet.glb",
+      "bytes": 328424,
+      "sha256": "236491466bc6d039540c9d4d1dd4d051d37224e48a9294c71c04f301696ecbc5"
     },
     {
       "path": "assets/models/enemy-bb-binky.glb",
