@@ -16,14 +16,15 @@ import {REACTOR_MODEL_FILES} from '../src/world/reactor/archAssets';
 import {SKYWAYS_DEST_MODEL_FILES, skywaysDestModelKeysFor} from '../src/gen/skyways/destinations/skywaysDestModels';
 import {skywaysGardenModelKeysFor} from '../src/world/skywaysGardens';
 import {terminalModelKeysFor} from '../src/world/terminalExterior';
+import {TERMINAL_PROP_MODEL_FILES, terminalPropModelKeysFor} from '../src/world/terminal/terminalModels'; // (task studio-station-city-meshy-auth-recovery-20261128-235333-01: the hero-prop models)
 import type {StationLayout} from '../src/gen/stationTypes';
 
 // the catalogue families a terminal layout can reach (a subset of game.ts's PropModelLibrary literal)
 const CATALOGUE = {...P7_FILES, ...OFFICE_MODEL_FILES, ...COMPANY_MODEL_FILES, ...COMPANY_PART_MODEL_FILES, ...ENEMY_MODEL_FILES, ...MALL_MODEL_FILES,
-  ...REACTOR_MODEL_FILES, ...SKYWAYS_DEST_MODEL_FILES} as Record<string, {url: string; bytes: number}>;
+  ...REACTOR_MODEL_FILES, ...SKYWAYS_DEST_MODEL_FILES, ...TERMINAL_PROP_MODEL_FILES} as Record<string, {url: string; bytes: number}>;
 
 const keysOf = (L: StationLayout) => [...new Set([...p7ModelKeysFor(L), ...officeModelKeysFor(L as never), ...enemyModelKeysFor(L),
-  ...skywaysDestModelKeysFor(L), ...skywaysGardenModelKeysFor(L), ...terminalModelKeysFor(L)])];
+  ...skywaysDestModelKeysFor(L), ...skywaysGardenModelKeysFor(L), ...terminalModelKeysFor(L), ...terminalPropModelKeysFor(L)])];
 
 describe('Grand Terminal lazy model keys', () => {
   it('a generated terminal asks for no model its level may not load (two seeds)', () => {
@@ -33,6 +34,8 @@ describe('Grand Terminal lazy model keys', () => {
       expect(keys.length, `seed ${s}`).toBeGreaterThan(5);
       const sel = selectLevelKeys('terminal', keys, CATALOGUE);
       expect(sel.foreign, `seed ${s}`).toEqual([]);
+      // its own hero-prop models are among them (the pewter clock, the water clock, the bell frame at least)
+      for (const k of ['terminal-clock-pewter', 'terminal-water-clock', 'terminal-bell-frame']) expect(keys, `seed ${s}`).toContain(k);
     }
   });
 

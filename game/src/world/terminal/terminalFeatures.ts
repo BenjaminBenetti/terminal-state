@@ -299,7 +299,7 @@ export class TerminalFeatures {
       this.buildPlates(root, layout);
     } else this.collectSpots(layout);
     this.addDoorSpot();
-    const b = bellOf(layout);
+    const b = bellOf(layout, this.bell?.anchors);
     if (b) this.spots.push({kind: 'lever', ...b.lever, level: b.level, reach: TERMINAL_FEAT.reach, los: {x: b.lever.x, z: b.lever.z}});
     this.host.scene.add(root);
     root.updateMatrixWorld(true);
@@ -636,7 +636,7 @@ export class TerminalFeatures {
 
   private valvePoint(): V3 | null { const s = this.spots.find(q => q.kind === 'valve'); return s ? {x: s.x, y: s.y, z: s.z} : null; }
   private clockPoint(): V3 | null { const p = this.clock?.prop; return p ? {x: p.x, y: p.y + 1.2, z: p.z} : null; }
-  private dialPoint(): V3 | null { const p = this.clock?.prop; return p ? {x: p.x, y: p.y + 3.7, z: p.z} : null; }
+  private dialPoint(): V3 | null { const p = this.clock?.prop; return p ? {x: p.x, y: p.y + (this.clock?.geom.dial.y ?? 3.7), z: p.z} : null; }
   private doorPoint(): V3 | null { const c = this.crest; return c ? {x: (c.x0 + c.x1) / 2, y: c.floor + 1.2, z: (c.z0 + c.z1) / 2} : null; }
 
   /** Pull / strike / swing of the bell frame's pieces at `t` s after the pull (t < 0: at rest). */
@@ -646,14 +646,15 @@ export class TerminalFeatures {
     if (t < 0) { v.handle.rotation.set(0, 0, 0); v.striker.rotation.set(0, 0, 0); v.bell.rotation.set(0, 0, 0); return; }
     const S = TERMINAL_FEAT.bell.strikeAt;
     const pull = t < 0.3 ? t / 0.3 : Math.max(0, 1 - (t - 0.3) / 0.7);
-    v.handle.rotation.x = -0.7 * smooth(pull);
+    v.handle.rotation.x = v.pull * smooth(pull);
     const sw = t < S ? smooth(t / S) : Math.max(0, 1 - (t - S) / 0.9);
     v.striker.rotation.z = -0.42 * sw;
-    v.bell.rotation.z = t < S ? 0 : 0.2 * Math.sin(2 * Math.PI * 0.85 * (t - S)) * Math.exp(-(t - S) / 1.5);
+    // (the code bell rocks on its yoke; the model's five bells swing together about their beam)
+    v.bell.rotation[v.swing] = t < S ? 0 : v.swingAmp * Math.sin(2 * Math.PI * 0.85 * (t - S)) * Math.exp(-(t - S) / 1.5);
   }
 
   private strike(): void {
-    const b = this.layout ? bellOf(this.layout) : null;
+    const b = this.layout ? bellOf(this.layout, this.bell?.anchors) : null;
     if (!b) return;
     const B = TERMINAL_FEAT.bell;
     cue(this.host.sfx, 'clockChime', b.bell, {ref: B.ref, rate: B.rate, gain: 1});

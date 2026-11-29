@@ -21,6 +21,12 @@
 // sealed altar box with no opening, the water clock's works are behind its stone); all are anchored / built-in / too heavy or hung
 // (rule 3, the reasons below); nothing loose is baked in (rule 4: the plants are the beds' planting, the notes are printed on the
 // board); scale (rule 5): TERMINAL_KIND_SCALE below.
+//
+// Task studio-station-city-meshy-auth-recovery-20261128-235333-01 (the user: re-work the hand-made items): every kind but the brass
+// Meeting Clock (variant 0: its Meshy request is held uncertain, never re-sent) and the rill channel is now DRAWN by a Meshy T2.5 model
+// from the level's own Codex conditioning image (assets/terminalProps.generated.ts; world/terminal/terminalModels.ts), fitted inside the
+// collider box below. The parts here stay the code stand-in while a model file is missing, and the rill's / brass clock's drawing. The
+// models bake in nothing loose either (rule 4): the bells, lever, spout and crops are their fixtures / planting.
 
 import type {DestDrawnPart, DestKindSpec} from '../skyways/destinations/kindTypes';
 import type {PartMat} from '../purposeShapes';
@@ -37,24 +43,36 @@ export const isTerminalKind = (k: string): k is TerminalKind => KIND_SET.has(k);
 export const TERMINAL_CLOCK_STOP = {h: 5, m: 47} as const;
 const HOUR = ((TERMINAL_CLOCK_STOP.h % 12) + TERMINAL_CLOCK_STOP.m / 60) * (Math.PI / 6), MINUTE = TERMINAL_CLOCK_STOP.m * (Math.PI / 30);
 
-/** Collider boxes (m: width x, depth z, height): what dress.ts reserves and the scale check measures. */
+/**
+ * Collider boxes (m: width x, depth z, height): what dress.ts reserves and the scale check measures. Task
+ * studio-station-city-meshy-auth-recovery-20261128-235333-01: the boxes follow the Meshy models that now draw the kinds
+ * (assets/terminalProps.generated.ts, fitted inside them): the bell frame 4.3 wide (its five-bell gantry; 1.3 deep for the lever's pull),
+ * the stone basin 0.62 high (its bamboo spout), the roof shrine 2.45 and the departure board 2.2 high, the message board 1.35 deep (its
+ * roof's eaves over head height).
+ */
 export const TERMINAL_KIND_SIZE: Readonly<Record<TerminalKind, {w: number; d: number; h: number}>> = {
   tmMeetingClock: {w: 1.6, d: 1.6, h: 5.4},
-  tmBellFrame: {w: 3.0, d: 1.5, h: 4.2},
+  tmBellFrame: {w: 4.3, d: 1.3, h: 4.2},
   tmWaterClock: {w: 3.2, d: 1.2, h: 4.6},
   tmStoneLantern: {w: 0.8, d: 0.8, h: 1.85},
   tmGardenRock: {w: 1.4, d: 1.0, h: 0.8},
   tmBambooScreen: {w: 2.0, d: 0.14, h: 1.8},
-  tmTsukubai: {w: 0.9, d: 0.9, h: 0.5},
+  tmTsukubai: {w: 0.9, d: 0.9, h: 0.62},
   tmRaisedBed: {w: 2.4, d: 1.0, h: 0.55},
   tmTrellis: {w: 2.0, d: 0.3, h: 2.2},
   tmWindTurbine: {w: 1.0, d: 1.0, h: 5.6},
   tmRillChannel: {w: 3.0, d: 0.6, h: 0.16},
-  tmRoofShrine: {w: 2.4, d: 2.4, h: 3.1},
-  tmDepartureBoard: {w: 2.6, d: 0.3, h: 2.8},
-  tmMessageBoard: {w: 2.2, d: 0.55, h: 2.05},
+  tmRoofShrine: {w: 2.4, d: 2.4, h: 2.45},
+  tmDepartureBoard: {w: 2.6, d: 0.3, h: 2.2},
+  tmMessageBoard: {w: 2.2, d: 1.35, h: 2.05},
   tmPaperLantern: {w: 0.4, d: 0.4, h: 0.72},
 };
+
+/**
+ * Where a kind's code-drawn parts (the stand-in drawn only when its model file is missing: Node tests, a failed fetch) stand taller than
+ * the model-sized collider above: their own height (m). Every other kind's parts stay inside its box.
+ */
+export const TERMINAL_CODE_PART_H: Readonly<Partial<Record<TerminalKind, number>>> = {tmRoofShrine: 3.1, tmDepartureBoard: 2.8};
 
 type V3 = readonly [number, number, number];
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
@@ -292,21 +310,25 @@ export const TERMINAL_KIND_SPECS: Readonly<Record<TerminalKind, DestKindSpec>> =
   return [k, spec];
 })) as Record<TerminalKind, DestKindSpec>;
 
-/** Scale-check record (rule 5; tools/asset-pipeline/props/scale-check.mjs beside a runtime-scaled zombie): W x H x D, contact, notes. */
+/**
+ * Scale-check record (rule 5; tools/asset-pipeline/props/scale-check.mjs beside a runtime-scaled zombie): W x H x D, contact, notes. Task
+ * studio-station-city-meshy-auth-recovery-20261128-235333-01: the kinds drawn by their Meshy models were checked as the cooked files
+ * (scale-check --prop game/public/assets/models/terminal-<id>.glb, as authored = the runtime frame; beside lastshift 1.78 m, viewed).
+ */
 export const TERMINAL_KIND_SCALE: Readonly<Record<TerminalKind, string>> = {
-  tmMeetingClock: '1.60 x 5.40 x 1.60 m; plinth on the deck (4 corners); dials 0.86 m at 4.48 m, over a crowd\'s heads like a station meeting clock',
-  tmBellFrame: '3.00 x 4.20 x 1.50 m; two footings; the bell lip at 2.2 m, the lever handle at hip height (1.08 m)',
-  tmWaterClock: '3.20 x 4.60 x 1.20 m; basin on the floor against the wall; the basin rim at knee height (0.5 m), the dial at 3.7 m',
-  tmStoneLantern: '0.80 x 1.85 x 0.80 m; base on the gravel; the light box at chest height (1.17 m)',
-  tmGardenRock: '1.40 x 0.80 x 1.00 m (variant 0); bedded in the gravel (no floating face)',
-  tmBambooScreen: '2.00 x 1.80 x 0.14 m; two posts on the ground; shoulder-high fence',
-  tmTsukubai: '0.90 x 0.50 x 0.90 m; on the gravel; a low basin to stoop at, the spout above it',
-  tmRaisedBed: '2.40 x 0.55 x 1.00 m frame on the deck (crops to 0.7 m, staked tomatoes to 1.5 m); a work-height bed for kneeling',
-  tmTrellis: '2.00 x 2.20 x 0.30 m; posts on its footing; a little over head height',
-  tmWindTurbine: '1.00 x 5.60 x 1.00 m mast on its footing; rotor 1.7 m across at 4.72 m (its underside 3.9 m: over head height)',
-  tmRillChannel: '3.00 x 0.16 x 0.60 m; flush on the terrace paving; ankle-high kerbs, stepped across',
-  tmRoofShrine: '2.40 x 3.10 x 2.40 m; base and gate posts on the roof; the gate 2.8 m, its opening 1.75 m wide',
-  tmDepartureBoard: '2.60 x 2.80 x 0.30 m; two feet on the deck; the board\'s underside at 1.6 m (walk-under height not needed: it stands aside)',
-  tmMessageBoard: '2.20 x 2.05 x 0.55 m; two posts on the floor; the board centre at eye height (1.2 m)',
-  tmPaperLantern: '0.40 x 0.72 x 0.40 m, hung: its underside >= 2.3 m above the alley floor',
+  tmMeetingClock: 'collider 1.60 x 5.40 x 1.60 m. Pewter (v1, model): 1.29 x 5.40 x 1.28 m lattice obelisk, grounded on its plinth (5 contacts); four 0.61 m dials at 4.27 m, over a crowd\'s heads like a station meeting clock. Brass (v0, code: its Meshy request is held): plinth on the deck (4 corners), dials 0.86 m at 4.48 m',
+  tmBellFrame: 'model 4.29 x 4.20 x 0.73 m in a 4.30 x 4.20 x 1.30 m collider (the lever\'s pull in front); two stone footings (grounded, 10 contacts); five bells under the 3.81 m beam, the lowest lip at 2.38 m (over head height); the lever grip at 2.1 m on the right post',
+  tmWaterClock: 'model 3.09 x 4.60 x 1.20 m (fitted by height, depth squashed into the 1.20 m box); basin on the floor against the wall (4 contacts), its rim at 0.58 m (knee height), the water from 0.12 m; the bronze dial 1.13 m at 3.42 m; three vessel niches at 2.49 / 1.89 / 1.29 m',
+  tmStoneLantern: 'model 0.79 x 1.85 x 0.69 m; base on the gravel (4 contacts); the light box at chest height (~1.2 m), its roof 1.55 m',
+  tmGardenRock: 'model 1.40 x 0.80 x 1.00 m (per-axis into the box; v1 turned, v2 turned at 0.9 / 0.85 scale); bedded on the gravel (7 contacts, no floating face)',
+  tmBambooScreen: 'model 2.00 x 1.71 x 0.10 m; two posts on the ground (3 contacts); shoulder-high fence',
+  tmTsukubai: 'model 0.90 x 0.60 x 0.77 m; on the gravel (2 contacts); a low basin to stoop at (rim 0.37 m), its bamboo spout to 0.60 m',
+  tmRaisedBed: 'model 2.40 x 0.55 x 1.00 m (per-axis into the box; odd variants turned); frame on the deck (4 contacts), soil at 0.39 m, leaves to 0.47 m; a work-height bed for kneeling',
+  tmTrellis: 'model 1.84 x 2.20 x 0.26 m; posts on its planter footing (8 contacts); a little over head height',
+  tmWindTurbine: 'model 1.60 x 5.60 x 0.81 m: mast on its concrete footing (4 contacts, 0.82 m square) inside the 1.0 m collider; rotor 1.6 m across at 4.4 m, the blade tips no lower than 3.6 m (over head height)',
+  tmRillChannel: '3.00 x 0.16 x 0.60 m; flush on the terrace paving; ankle-high kerbs, stepped across (code parts)',
+  tmRoofShrine: 'model 2.28 x 2.42 x 2.40 m; paved stone base on the roof (grounded); the vermilion gate 2.42 m before a shrine house to 1.6 m',
+  tmDepartureBoard: 'model 2.60 x 2.19 x 0.23 m; two legs on the deck (2 contacts); the cabinet 1.17 to 2.19 m, its screen (the code LED rows, both faces) 1.21 to 1.97 m; stands aside, no walk-under',
+  tmMessageBoard: 'model 2.20 x 1.92 x 1.31 m; two posts on the floor (grounded); the board centre at 1.0 m (eye level for a reader in front), its roof\'s eaves 1.6 to 1.9 m deep over the reader (the 1.35 m collider holds them)',
+  tmPaperLantern: 'model 0.36 x 0.72 x 0.36 m (red; both variants), hung: its underside >= 2.3 m above the alley floor',
 };

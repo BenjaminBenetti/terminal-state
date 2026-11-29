@@ -13,9 +13,14 @@
 // and the crest disc that blooms over its dial; the bell frame's striker log, bell and lever handle. Faces: the meeting clocks' / water
 // clock's dials, the message board's chalkboard notes (the decal atlas: lane ART's dial / chalkboard / crest art composited with code
 // text, world/terminal/terminalAtlas.ts) and the departure boards' LED faces (code-drawn timetable text).
+//
+// Task studio-station-city-meshy-auth-recovery-20261128-235333-01: where the level's prop-model library holds a kind's Meshy model
+// (world/terminal/terminalModels.ts), the MODEL draws it (`prop-<kind>-v<variant>-model`, instanced per storey the same way) with the
+// code's dynamic overlays on its measured anchors; these code parts stay the drawing while a file is missing.
 
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import type {GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import {PROP_DEFS, type PropPlacement} from '../../gen/props';
 import type {StationLayout} from '../../gen/stationTypes';
 import {isPurposeMat, type PartMat} from '../../gen/purposeShapes';
@@ -27,6 +32,8 @@ import {purposeMaterial} from '../purposeTextures';
 import type {WorldMaterials} from '../materials';
 import {terminalSurface, terminalWashi, terminalWater, type TerminalPropSet} from './terminalTextures';
 import {terminalDecals, terminalLed, type AtlasRect} from './terminalAtlas';
+import {modelWaterClockGeom, terminalAnchors, terminalModelOf, terminalModelOverlays, terminalModelVariantMatrix, type BellAnchors, type WaterClockAnchors, type WaterClockGeom} from './terminalModels';
+import type {TerminalPropModel} from '../../assets/terminalProps.generated';
 
 export {isTerminalKind} from '../../gen/terminal/kinds';
 
@@ -44,7 +51,7 @@ const worldM = (p: PropPlacement) => { const s = scaleOf(p); return placeM(p).mu
 
 /** Washi tints (linear vertex colours): the red and the white lanterns. */
 export const WASHI_TINT: Readonly<Record<0 | 1, V3>> = {0: [0.82, 0.13, 0.08], 1: [1, 0.97, 0.9]};
-/** The water clock's vessels (prop frame centres) and their inner water boxes; the basin's water; the streams between them. */
+/** The water clock's vessels (prop frame centres) and their inner water boxes; the basin's water; the streams between them (the code version). */
 export const WATER_CLOCK = {
   vessels: [[0.95, 3.55, -0.08], [0, 2.6, -0.08], [-0.95, 1.65, -0.08]] as const,
   inner: {w: 0.56, h: 0.66, d: 0.44},
@@ -54,7 +61,7 @@ export const WATER_CLOCK = {
   streams: [[0.25, 3.22, 2.96, 0.02], [-0.7, 2.27, 2.01, 0.02], [-1.38, 0.64, 0.5, 0.2]] as const,
   /** The dial's face plane (the dial art quad), its centre and size. */
   dial: {x: 0, y: 3.7, z: -0.309, size: 0.8},
-} as const;
+} as const satisfies WaterClockGeom;
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 const key = (p: DestDrawnPart | TPart) => `${p.m}`;
@@ -203,11 +210,11 @@ const byLevel = <T extends {level?: number}>(list: readonly T[]) => {
   return m;
 };
 
-function instanced(group: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Material, list: readonly PropPlacement[], name: string): void {
-  geo.computeBoundingSphere();
+function instanced(group: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Material, list: readonly PropPlacement[], name: string, local?: THREE.Matrix4 | null): void {
+  if (!geo.boundingSphere) geo.computeBoundingSphere();
   for (const [level, ps] of byLevel(list)) {
     const im = new THREE.InstancedMesh(geo, mat, ps.length);
-    ps.forEach((p, i) => im.setMatrixAt(i, worldM(p)));
+    ps.forEach((p, i) => im.setMatrixAt(i, local ? worldM(p).multiply(local) : worldM(p)));
     im.name = name;
     im.userData.level = level;
     im.computeBoundingSphere();
@@ -246,6 +253,8 @@ function drawFaces(group: THREE.Group, name: string, mat: THREE.Material, items:
 /** The water clock's driven meshes. */
 export interface WaterClockView {
   prop: PropPlacement;
+  /** Its driven geometry (prop frame): WATER_CLOCK on the code version, the measured one on the model. */
+  geom: WaterClockGeom;
   /** Instances 0..2 vessels, 3 the basin, 4..6 the streams (unit boxes scaled per frame). */
   water: THREE.InstancedMesh;
   /** The two hands' pivot (turned about the dial's normal) and each hand. */
@@ -254,8 +263,15 @@ export interface WaterClockView {
   crest: THREE.Mesh;
   root: THREE.Group;
 }
-/** The bell frame's driven pivots (prop frame: the striker about its beam axis, the bell about its yoke, the handle about its post). */
-export interface BellView { prop: PropPlacement; root: THREE.Group; striker: THREE.Group; bell: THREE.Group; handle: THREE.Group }
+/**
+ * The bell frame's driven pivots (prop frame: the striker about its beam axis, the bell about its yoke, the handle about its post). On the
+ * model: the five bells swing together about the beam (`swing` 'x'), the lever turns towards the puller (`pull` > 0) and the striker is
+ * empty (the clappers are the bells' own). `anchors`: the lever grip and the bells' centre (prop frame) the runtime aims / sounds at.
+ */
+export interface BellView {
+  prop: PropPlacement; root: THREE.Group; striker: THREE.Group; bell: THREE.Group; handle: THREE.Group;
+  swing: 'x' | 'z'; swingAmp: number; pull: number; anchors: {lever: V3; bell: V3};
+}
 export interface TerminalPropHandles { waterClock: WaterClockView | null; bell: BellView | null }
 const HANDLES = new WeakMap<StationLayout, TerminalPropHandles>();
 /** The driven pieces drawn for `layout` (its last world build). */
@@ -266,19 +282,20 @@ export const terminalPropHandles = (layout: StationLayout): TerminalPropHandles 
 };
 
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
+const IDENTITY = new THREE.Matrix4();
 /** Every mesh under root carries its storey (the level culler reads meshes). */
 const tagLevel = (root: THREE.Object3D, level: number) => root.traverse(o => { if ((o as THREE.Mesh).isMesh) o.userData.level = level; });
 
 /** Water level of an instance (0..1): its box from the vessel / basin floor up (streams: on / off). */
 export function setWaterLevel(v: WaterClockView, i: number, level: number, tmp = new THREE.Matrix4()): void {
-  const k = Math.max(0, Math.min(1, level)), W = WATER_CLOCK;
+  const k = Math.max(0, Math.min(1, level)), W = v.geom;
   const tiny = 1e-4;
   if (i < 3) {
     const [x, y, z] = W.vessels[i], h = Math.max(tiny, W.inner.h * k);
     tmp.makeTranslation(x, y - W.inner.h / 2 + h / 2, z).multiply(new THREE.Matrix4().makeScale(k > 0 ? W.inner.w : tiny, h, k > 0 ? W.inner.d : tiny));
   } else if (i === 3) {
     const b = W.basin, h = Math.max(tiny, b.h * k);
-    tmp.makeTranslation(0, b.y + h / 2, b.z).multiply(new THREE.Matrix4().makeScale(k > 0 ? b.w : tiny, h, k > 0 ? b.d : tiny));
+    tmp.makeTranslation(b.x ?? 0, b.y + h / 2, b.z).multiply(new THREE.Matrix4().makeScale(k > 0 ? b.w : tiny, h, k > 0 ? b.d : tiny));
   } else {
     const [x, top, bot, z] = W.streams[i - 4], len = (top - bot) * k;
     tmp.makeTranslation(x, top - len / 2, z).multiply(new THREE.Matrix4().makeScale(k > 0 ? 0.035 : tiny, Math.max(tiny, len), k > 0 ? 0.035 : tiny));
@@ -290,7 +307,8 @@ export function setWaterLevel(v: WaterClockView, i: number, level: number, tmp =
 /** Hand angles (rad, clockwise from 12) of a time (hours, minutes). */
 export const handAngles = (h: number, m: number) => ({hour: ((h % 12) + m / 60) * (Math.PI / 6), minute: m * (Math.PI / 30)});
 
-function buildWaterClockView(group: THREE.Group, wm: WorldMaterials, p: PropPlacement, decal: THREE.Material, crestRect: AtlasRect): WaterClockView {
+function buildWaterClockView(group: THREE.Group, wm: WorldMaterials, p: PropPlacement, decal: THREE.Material, crestRect: AtlasRect, geom: WaterClockGeom = WATER_CLOCK,
+  handMat: THREE.Material = shapeMaterials(wm).black): WaterClockView {
   const root = new THREE.Group();
   root.name = 'terminal-waterclock';
   root.userData.level = p.level ?? 0;
@@ -301,17 +319,16 @@ function buildWaterClockView(group: THREE.Group, wm: WorldMaterials, p: PropPlac
   water.userData.level = p.level ?? 0;
   water.frustumCulled = false; // (the instances change scale: a fixed bound would be stale)
   root.add(water);
-  const view: WaterClockView = {prop: p, water, root, hands: null!, crest: null!};
+  const view: WaterClockView = {prop: p, geom, water, root, hands: null!, crest: null!};
   for (let i = 0; i < 7; i++) setWaterLevel(view, i, 0);
   // the hands on their pivot at the dial centre (in front of the dial art)
-  const D = WATER_CLOCK.dial, pivot = new THREE.Group();
+  const D = geom.dial, pivot = new THREE.Group();
   pivot.name = 'terminal-waterclock-hands';
   pivot.position.set(D.x, D.y, D.z + 0.012);
-  const black = shapeMaterials(wm).black;
   const hand = (len: number, w: number, z: number) => {
     const g = new THREE.BoxGeometry(w, len, 0.015);
     g.translate(0, len / 2 - 0.04, z);
-    const m = new THREE.Mesh(g, black);
+    const m = new THREE.Mesh(g, handMat);
     m.name = 'terminal-waterclock-hand';
     pivot.add(m);
     return m;
@@ -370,21 +387,79 @@ function buildBellView(group: THREE.Group, wm: WorldMaterials, p: PropPlacement)
   tagLevel(root, p.level ?? 0);
   group.add(root);
   root.updateMatrixWorld(true);
-  return {prop: p, root, striker, bell, handle};
+  return {prop: p, root, striker, bell, handle, swing: 'z', swingAmp: 0.2, pull: -0.7, anchors: {lever: [0.7, 1.08, 0.48], bell: [0, 2.7, 0]}};
+}
+
+/** The model bell frame's driven parts: its own `bells` / `lever` meshes on pivots at the measured beam axis / lever hub. */
+function buildBellModelView(group: THREE.Group, p: PropPlacement, gltf: GLTF, m: TerminalPropModel): BellView | null {
+  const a = terminalAnchors<BellAnchors>(m);
+  const src = (part: string) => gltf.scene.getObjectByName(`${m.key}-${part}`) as THREE.Mesh | undefined;
+  const bells = src('bells'), lever = src('lever');
+  if (!bells?.isMesh || !lever?.isMesh) return null;
+  const root = new THREE.Group();
+  root.name = 'terminal-bell';
+  root.userData.level = p.level ?? 0;
+  root.matrixAutoUpdate = false;
+  root.matrix.copy(worldM(p));
+  const pivotAt = (name: string, at: V3, from?: THREE.Mesh): THREE.Group => {
+    const g = new THREE.Group();
+    g.name = `terminal-bell-${name}`;
+    g.position.set(at[0], at[1], at[2]);
+    if (from) {
+      // (the library's geometry / material, shared: the file's frame is the prop frame)
+      const mesh = new THREE.Mesh(from.geometry, from.material);
+      mesh.name = `terminal-bell-${name}-model`;
+      mesh.position.set(-at[0], -at[1], -at[2]);
+      g.add(mesh);
+    }
+    root.add(g);
+    return g;
+  };
+  const bell = pivotAt('bell', a.bellPivot, bells), handle = pivotAt('handle', a.leverPivot, lever), striker = pivotAt('striker', a.bellPivot);
+  tagLevel(root, p.level ?? 0);
+  group.add(root);
+  root.updateMatrixWorld(true);
+  return {prop: p, root, striker, bell, handle, swing: 'x', swingAmp: 0.14, pull: 0.45, anchors: {lever: a.lever, bell: a.bell}};
 }
 
 // ---------------------------------------------------------------------------------------------
 // The drawer
 
-/** Renders one terminal kind's placements in the terminal's finishes. Returns the instance count. */
-export function buildTerminalProp(group: THREE.Group, kind: TerminalKind, list: readonly PropPlacement[], wm: WorldMaterials, layout?: StationLayout): number {
+/** The loaded model drawing `kind` / `variant` (null: the code parts draw it). */
+function modelFor(kind: TerminalKind, variant: number, lib?: Readonly<Record<string, GLTF | undefined>>): {m: TerminalPropModel; gltf: GLTF} | null {
+  const m = terminalModelOf(kind, variant), gltf = m ? lib?.[m.key] : undefined;
+  return m && gltf ? {m, gltf} : null;
+}
+const STOP = {hour: ((TERMINAL_CLOCK_STOP.h % 12) + TERMINAL_CLOCK_STOP.m / 60) * (Math.PI / 6), minute: TERMINAL_CLOCK_STOP.m * (Math.PI / 30)};
+
+/**
+ * Renders one terminal kind's placements in the terminal's finishes: a variant whose Meshy model `lib` holds draws the model (its meshes
+ * instanced per storey, the code overlays on its anchors), any other the code parts. Returns the instance count.
+ */
+export function buildTerminalProp(group: THREE.Group, kind: TerminalKind, list: readonly PropPlacement[], wm: WorldMaterials, layout?: StationLayout,
+  lib?: Readonly<Record<string, GLTF | undefined>>): number {
   if (!list.length) return 0;
   const byVariant = new Map<number, PropPlacement[]>();
   for (const p of list) { const l = byVariant.get(p.variant ?? 0); if (l) l.push(p); else byVariant.set(p.variant ?? 0, [p]); }
   const decals = layout ? terminalDecals(layout) : null;
   const faceItems: {atlas: 'decal' | 'led'; p: PropPlacement; geo: THREE.BufferGeometry}[] = [];
   for (const [v, ps] of byVariant) {
-    const {parts, faces} = finished(kind, v);
+    const model = modelFor(kind, v, lib);
+    let parts: TPart[], faces: Face[];
+    if (model) {
+      // the model's meshes (the bell frame's bells / lever: its driven view's, when there is one)
+      const local = terminalModelVariantMatrix(kind, v), own = [`${model.m.key}-bells`, `${model.m.key}-lever`];
+      const driven = layout && kind === 'tmBellFrame' && own.every(nm => model.gltf.scene.getObjectByName(nm)) ? new Set(own) : null;
+      let n = 0;
+      model.gltf.scene.updateMatrixWorld(true);
+      model.gltf.scene.traverse(o => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh || driven?.has(mesh.name)) return;
+        const at = mesh.matrixWorld.equals(IDENTITY) ? local : (local ? local.clone().multiply(mesh.matrixWorld) : mesh.matrixWorld);
+        instanced(group, mesh.geometry, mesh.material as THREE.Material, ps, `prop-${kind}-v${v}-model${n++ ? `-${n - 1}` : ''}`, at);
+      });
+      ({parts, faces} = terminalModelOverlays(kind, model.m, STOP));
+    } else ({parts, faces} = finished(kind, v));
     for (const [m, geo] of mergedParts(parts)) instanced(group, geo, materialOf(wm, m), ps, `prop-${kind}-v${v}-${m.replace('tm:', 'tm-')}`);
     for (const p of ps) faces.forEach((f, k) => {
       const rect = faceRect(kind, f, p, k, layout);
@@ -398,12 +473,22 @@ export function buildTerminalProp(group: THREE.Group, kind: TerminalKind, list: 
   if (layout && kind === 'tmWaterClock') {
     const hs = terminalPropHandles(layout);
     hs.waterClock = null;
-    for (const p of list) { const v = buildWaterClockView(group, wm, p, decals?.material ?? shapeMaterials(wm).porcelain, decals?.rects.crestDial ?? [0, 0, 1, 1]); hs.waterClock ??= v; }
+    for (const p of list) {
+      const model = modelFor(kind, p.variant ?? 0, lib), geom = model ? modelWaterClockGeom(terminalAnchors<WaterClockAnchors>(model.m)) : WATER_CLOCK;
+      // (the model's dial is a dark bronze disc: light steel hands read on it; the code dial art is light: black hands)
+      const v = buildWaterClockView(group, wm, p, decals?.material ?? shapeMaterials(wm).porcelain, decals?.rects.crestDial ?? [0, 0, 1, 1], geom,
+        model ? materialOf(wm, 'steelBright') : undefined);
+      hs.waterClock ??= v;
+    }
   }
   if (layout && kind === 'tmBellFrame') {
     const hs = terminalPropHandles(layout);
     hs.bell = null;
-    for (const p of list) { const v = buildBellView(group, wm, p); hs.bell ??= v; }
+    for (const p of list) {
+      const model = modelFor(kind, p.variant ?? 0, lib);
+      const v = (model ? buildBellModelView(group, p, model.gltf, model.m) : null) ?? buildBellView(group, wm, p);
+      hs.bell ??= v;
+    }
   }
   return list.length;
 }

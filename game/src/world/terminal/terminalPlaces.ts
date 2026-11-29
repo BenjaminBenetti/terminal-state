@@ -155,11 +155,15 @@ export function crestDoorOf(layout: StationLayout): CrestDoor | null {
 // ---------------------------------------------------------------------------------------------
 // The bell frame
 
-/** The bell frame and its lever / bell / striker points (world), or null. */
-export function bellOf(layout: StationLayout): {prop: PropPlacement; lever: V3; bell: V3; level: number} | null {
+/**
+ * The bell frame and its lever / bell points (world), or null. `at`: the drawn frame's own points (prop frame: the Meshy model's measured
+ * lever grip and bells, world/terminal/terminalModels.ts); default the code frame's lever handle and bell.
+ */
+export function bellOf(layout: StationLayout, at?: {lever: readonly [number, number, number]; bell: readonly [number, number, number]}): {prop: PropPlacement; lever: V3; bell: V3; level: number} | null {
   const p = layout.props.find(q => q.kind === 'tmBellFrame');
   if (!p) return null;
-  return {prop: p, lever: propPoint(p, 0.7, 1.08, 0.48), bell: propPoint(p, 0, 2.7, 0), level: p.level ?? 0};
+  const lever = at?.lever ?? [0.7, 1.08, 0.48], bell = at?.bell ?? [0, 2.7, 0];
+  return {prop: p, lever: propPoint(p, lever[0], lever[1], lever[2]), bell: propPoint(p, bell[0], bell[1], bell[2]), level: p.level ?? 0};
 }
 
 // ---------------------------------------------------------------------------------------------

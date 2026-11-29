@@ -93,7 +93,8 @@ export const LEVEL_ONLY_RULES: readonly LevelOnlyRule[] = [
   // world/marketTextures.ts)
   // task studio-bunker-level-20261109-072224-01: the Bunker's own flavour models (assets/bunkerKit.generated.ts; build-bunker-kit.mjs)
   {level: 'bunker', path: /^(?:\.\/)?assets\/models\/bunker-[A-Za-z0-9_-]+\.glb$/},
-  // task studio-station-city-level-20261128-205735-01 (lane REG): the Grand Terminal's own future models (terminal-*.glb; none yet). The
+  // task studio-station-city-level-20261128-205735-01 (lane REG): the Grand Terminal's own models (terminal-*.glb: its Meshy hero props,
+  // assets/terminalProps.generated.ts, task studio-station-city-meshy-auth-recovery-20261128-235333-01). The
   // families it borrows from other levels are added to their owners' `also` lists by the lanes that place them (reactor-city skyline,
   // the mall café / bench / tote / carton pieces, the four Skyways destination pieces above).
   {level: 'terminal', path: /^(?:\.\/)?assets\/models\/terminal-[A-Za-z0-9_-]+\.glb$/},

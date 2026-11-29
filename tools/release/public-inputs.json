@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "assets/CREDITS.md",
-      "bytes": 106674,
-      "sha256": "9da0dc7fce0f04edfb040ea1b194a264cb79791b13f228e199ebde77f78a1444"
+      "bytes": 109849,
+      "sha256": "b052deece48a8f070bec3f88a03bfdd2c76c139cb734d28e82790a546a8f0b79"
     },
     {
       "path": "assets/audio/NOTICE.md",
@@ -3194,6 +3194,11 @@
       "sha256": "7a368e16e106fc732340aa5ed0804105ffdb9ed4386d49430435eae4a61fcbcd"
     },
     {
+      "path": "assets/derivatives/terminal-props-20261129.json",
+      "bytes": 79421,
+      "sha256": "130adaa3f1cc6c65c90447e47d72e6d9d469261ece5d08732d53aee54037a284"
+    },
+    {
       "path": "assets/derivatives/terminal-textures-20261128.json",
       "bytes": 80142,
       "sha256": "97d3b5ef5e7d506b40e61d1d2d80a7463e2cb42e79d1785fe03f3cc1e1dd519b"
@@ -5682,6 +5687,76 @@
       "path": "assets/models/tech-display-t25.glb",
       "bytes": 500576,
       "sha256": "014bc3ef3c6cbc59661b6d51f85f556afd608e33678a058a01ce8261b8e3208e"
+    },
+    {
+      "path": "assets/models/terminal-bamboo-screen.glb",
+      "bytes": 593724,
+      "sha256": "204afcf4674bc2a5644bff2e123c3c41a0fc448020fd7d3a729f8699cb67bfbf"
+    },
+    {
+      "path": "assets/models/terminal-bell-frame.glb",
+      "bytes": 2111388,
+      "sha256": "b4ded5663ea6a989e235f5daf04df4f4028ff1285acfadb9e2831abd002e563d"
+    },
+    {
+      "path": "assets/models/terminal-clock-pewter.glb",
+      "bytes": 1877476,
+      "sha256": "bfa3d2e7a7bb913a157efd1f7a62bc39d9268dc580132bf23880f068a2ea713d"
+    },
+    {
+      "path": "assets/models/terminal-departure-board.glb",
+      "bytes": 335316,
+      "sha256": "d9504fae6ed18680c5abd4cb0d2ee2a1a1d54dc7f2dcf3146e13bda6318e237d"
+    },
+    {
+      "path": "assets/models/terminal-garden-rock.glb",
+      "bytes": 553668,
+      "sha256": "52f57c6ae114e50d97e252e6a35d7b1f069f8598cd2f26621a87a48acbd238b0"
+    },
+    {
+      "path": "assets/models/terminal-message-board.glb",
+      "bytes": 524376,
+      "sha256": "ea0598ad4a4424f720e448db1594cd89d5dd58ad58c20d183f3ea839f7c7a0df"
+    },
+    {
+      "path": "assets/models/terminal-paper-lantern.glb",
+      "bytes": 163796,
+      "sha256": "1de77e0db8c00fb2538230975e9288a06f97fb1a78afbe3f2a8f6f633e7855ae"
+    },
+    {
+      "path": "assets/models/terminal-raised-bed.glb",
+      "bytes": 425432,
+      "sha256": "8a5a14a016096be2a0a6fa69b9ba8e1380bfefc53ac787d8c329589f11d75e0b"
+    },
+    {
+      "path": "assets/models/terminal-roof-shrine.glb",
+      "bytes": 1750892,
+      "sha256": "5ceffebb8255a04fb0db99349cacc54f2f4075560caad87fd921fdce58f5f4c6"
+    },
+    {
+      "path": "assets/models/terminal-stone-basin.glb",
+      "bytes": 549512,
+      "sha256": "e3a7c136996dc8324163d8b3bce1069c1741005157c813e948222d2c4eaf0a54"
+    },
+    {
+      "path": "assets/models/terminal-stone-lantern.glb",
+      "bytes": 637276,
+      "sha256": "b3f6da105c768d74cf25e56273f83a49b185517d7741e742de293db5596ab51c"
+    },
+    {
+      "path": "assets/models/terminal-trellis.glb",
+      "bytes": 716916,
+      "sha256": "21bdc46ff1c4ee9b1b34d625eed61c3488cff36ccb6f7c58ee8dfa817d98f1b0"
+    },
+    {
+      "path": "assets/models/terminal-water-clock.glb",
+      "bytes": 2080496,
+      "sha256": "39983fff1844eca235aa5c7fdced58b8b7b20daa3e59dba4b3e9bcff46d1bc3a"
+    },
+    {
+      "path": "assets/models/terminal-wind-turbine.glb",
+      "bytes": 521948,
+      "sha256": "4c8f0033a027856118864a3f1308603b04fe5648590831648e6ee1710fa59bf1"
     },
     {
       "path": "assets/models/train-armor-end.glb",

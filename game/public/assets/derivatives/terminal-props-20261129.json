@@ -1,0 +1,2748 @@
+{
+ "schema": "terminal-state-derivative-v1",
+ "id": "terminal-props-20261129",
+ "task": "studio-station-city-meshy-auth-recovery-20261128-235333-01 (the Grand Terminal level, studio-station-city-level-20261128-205735-01: the hero-prop rework)",
+ "grant": {
+  "id": "a7150bff-09a2-4300-8651-5e91e4d57d84",
+  "credits": 1500,
+  "summary": "the user's 1,500-credit Meshy grant for the Grand Terminal level (one ledger, one paid writer; continued across the pause, the Meshy-permission and the credential repair)"
+ },
+ "route": "Codex native image_gen INITIAL conditioning image (straight-on, handless, no text) -> Meshy T2.5 image-to-3D (smart topology, 2K PBR texture); the model keeps its own PBR maps (re-encoded / downsized only; no re-texture, projection or hand-painted replacement)",
+ "heldUncertain": [
+  {
+   "res": "R001",
+   "asset": "terminalClockBrass",
+   "at": "2026-11-28T23:33:22+00:00",
+   "note": "the create call returned 401 (authentication) with no task id; kept counted, never re-POSTed: that piece (the brass Meeting Clock) still draws its code version"
+  }
+ ],
+ "pieces": [
+  {
+   "id": "terminal-clock-pewter",
+   "kind": "tmMeetingClock",
+   "variants": [
+    1
+   ],
+   "role": "the pewter \"west\" Meeting Clock: lattice obelisk, four-faced square clock box (handless: the stopped hands are code)",
+   "tier": "hero",
+   "budget": 20000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2241c-f681-79f0-953a-4624bc8ec0a9",
+    "codexAttempt": 1,
+    "sha256": "c278c757e776c1d1fcebdc1204498ebaede6cc8f87db52aae97d37738bfd3781",
+    "bytes": 1409882,
+    "size": "1024x1536",
+    "promptSha256": "8662c93a9c087b0ca6faa5760c8f58813fcea713d43f7fdcc0eb81a4db4ecab2",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalClockPewter-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 20000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R002",
+    "task": "01a224d4-ddc6-77be-9b6b-1e32d3082db8",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:04:16+00:00",
+     "posted": "2026-11-29T01:04:23+00:00",
+     "settle": "2026-11-29T01:05:13+00:00",
+     "raw": "2026-11-29T01:05:19+00:00",
+     "accept": "2026-11-29T01:05:40+00:00"
+    },
+    "acceptNote": "scale-check render qa-artifacts/terminal-meshy/raw-R002.png viewed: pewter lattice obelisk, four-faced square clock box with blank ticked dials (no hands: code hands go over them), granite base; 17,380 tris; one mesh / one material; uniform x5.686 = 1.29 x 5.40 x 1.28 m inside the 1.6 x 5.4 x 1.6 kind box; grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalClockPewter-R002-01a224d4-ddc6-77be-9b6b-1e32d3082db8.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "cfa40e34cc78be172114973dfc4a165e84c267b2d2ea41d24a02d84fec32e966",
+    "bytes": 10042932,
+    "triangles": 17380,
+    "vertices": 14506,
+    "extent": [
+     0.2271,
+     0.9497,
+     0.2246
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2943196,
+      "sha256": "bbbd231a0746b82ceec38c20a572ea8971f361580b4c28bfeb17345993291da4"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 2552116,
+      "sha256": "71c47a660294040a779a272d98a95b8b1f2a3bd7d24719a00c371a6bbac39ec0"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 3872630,
+      "sha256": "1df48eb30c493a840d9e060efabccf11d94388764ca04d21257358ef775f1425"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-clock-pewter.glb",
+    "bytes": 1877476,
+    "sha256": "bfa3d2e7a7bb913a157efd1f7a62bc39d9268dc580132bf23880f068a2ea713d",
+    "triangles": 17380,
+    "dims": [
+     1.291,
+     5.4,
+     1.2771
+    ]
+   },
+   "fit": {
+    "mode": "h",
+    "box": [
+     1.6,
+     5.4,
+     1.6
+    ],
+    "scale": [
+     5.685958,
+     5.685958,
+     5.685958
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     0,
+     2.7,
+     0.001387
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 14506,
+    "verticesAfter": 14506,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 20000 budget",
+    "triangles": 17380,
+    "budget": 20000
+   },
+   "anchors": {
+    "dials": [
+     {
+      "psi": 0,
+      "x": 0,
+      "y": 4.27,
+      "off": 0.394,
+      "size": 0.61
+     },
+     {
+      "psi": -1.5708,
+      "x": -0.004,
+      "y": 4.28,
+      "off": 0.391,
+      "size": 0.61
+     },
+     {
+      "psi": 3.1416,
+      "x": 0.01,
+      "y": 4.275,
+      "off": 0.39,
+      "size": 0.61
+     },
+     {
+      "psi": 1.5708,
+      "x": -0.009,
+      "y": 4.285,
+      "off": 0.368,
+      "size": 0.6
+     }
+    ],
+    "method": "per face (quarter turns of the shipped mesh, 1 cm orthographic map): the light dial blob (base-colour luminance > 0.55) on the axis in the top 30 %; centre = its box centre, size = its smaller side, off = the median surface depth inside it"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 872963,
+     "sha256": "61e173466b1a214b80d58133e7ad4a4034f6772a6c80c535ea017f728e71d4fa"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 209293,
+     "sha256": "54fbcae859391bf7f4ddadb5161a80b544eea537da1c1941ca6cb104a9ac9b2e"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 224883,
+     "sha256": "3d81f9f706993017a0798960773d2a586c906962909d7e0d1b1302df5046c091"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 2048 / 1024 / 1024 px (tier hero), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = a clock face (faces on all four sides); grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-water-clock",
+   "kind": "tmWaterClock",
+   "variants": null,
+   "role": "the Hill Court water clock: carved granite clock wall, bronze dial disc, three vessel niches with spouts, long basin (water, vessels, hands and crest are code)",
+   "tier": "hero",
+   "budget": 20000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248d-7fa1-7c42-af25-01a720f5d8a5",
+    "codexAttempt": 1,
+    "sha256": "7c1f4cc6715cadb8581e2e4fd8895e5467938d88e786cdc14afc75ad6bc4c4ac",
+    "bytes": 3249528,
+    "size": "1024x1536",
+    "promptSha256": "ffb434aa23c2f2a781bd88864ea5d3e7ec9155067d24b63c30f83b107aae8163",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalWaterClock-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 20000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R003",
+    "task": "01a224d5-158e-7105-af05-28c0a48d3f9a",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:04:30+00:00",
+     "posted": "2026-11-29T01:04:38+00:00",
+     "settle": "2026-11-29T01:06:38+00:00",
+     "raw": "2026-11-29T01:06:38+00:00",
+     "accept": "2026-11-29T01:07:05+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R003-R004.png viewed: carved granite clock wall, bronze dial disc upper left of centre, three stepped spouts, long basin (top 0.58 m at h 4.6); the three vessel niches came out as flat recessed-looking panels (the code glass vessels / water stand in front of them, measured in the cook); 17,455 tris; fit h 4.6 -> 3.09 x 4.60 x 1.45 m (depth over the 1.2 box: cook decision)"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalWaterClock-R003-01a224d5-158e-7105-af05-28c0a48d3f9a.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "6477a3b0c14c050b12664657b63ac72e14e91e60be878a583f55292d6f826712",
+    "bytes": 10585732,
+    "triangles": 17455,
+    "vertices": 13952,
+    "extent": [
+     0.6401,
+     0.9517,
+     0.2993
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 3502606,
+      "sha256": "b02265e0b3ab23d7ee6d3649027790d10ba0c26179d28f76618e7ff94afca664"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1776662,
+      "sha256": "0f1a7e3da8debfb86c9d1f3b629bf426883658bb8fe2bd00b4d83662a2dc0566"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 4648293,
+      "sha256": "466ea209263ba11696f7f09e957253ef070c5d2336972e0ce391369dd5e9828f"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-water-clock.glb",
+    "bytes": 2080496,
+    "sha256": "39983fff1844eca235aa5c7fdced58b8b7b20daa3e59dba4b3e9bcff46d1bc3a",
+    "triangles": 17455,
+    "dims": [
+     3.0942,
+     4.6,
+     1.2
+    ]
+   },
+   "fit": {
+    "mode": "h",
+    "box": [
+     3.2,
+     4.6,
+     1.2
+    ],
+    "scale": [
+     4.833659,
+     4.833659,
+     4.009141
+    ],
+    "nonUniform": true,
+    "squash": {
+     "axis": "z",
+     "to": 1.2,
+     "factor": 0.829421,
+     "why": "lead decision (auth-recovery lead, recorded in the ledger accept row): fitted by its 4.6 m height the basin stood 1.45 m deep; squashed to the authored 1.2 m depth so the clock keeps its spot against the court wall"
+    },
+    "normals": "inverse-transpose of the per-axis scale, renormalised",
+    "translate": [
+     0,
+     2.3,
+     -0.00783
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 13952,
+    "verticesAfter": 13952,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 20000 budget",
+    "triangles": 17455,
+    "budget": 20000
+   },
+   "anchors": {
+    "wallZ": -0.4,
+    "dial": {
+     "x": -0.012,
+     "y": 3.42,
+     "z": -0.391,
+     "size": 1.13
+    },
+    "spouts": [
+     {
+      "x": 0.648,
+      "yTop": 2.15,
+      "yBot": 2.08,
+      "z": -0.085
+     },
+     {
+      "x": -0.007,
+      "yTop": 1.57,
+      "yBot": 1.5,
+      "z": -0.091
+     },
+     {
+      "x": -0.662,
+      "yTop": 0.97,
+      "yBot": 0.91,
+      "z": -0.091
+     }
+    ],
+    "panels": [
+     {
+      "x": 0.638,
+      "y": 2.49,
+      "w": 0.43,
+      "h": 0.58
+     },
+     {
+      "x": -0.017,
+      "y": 1.885,
+      "w": 0.42,
+      "h": 0.55
+     },
+     {
+      "x": -0.682,
+      "y": 1.29,
+      "w": 0.43,
+      "h": 0.56
+     }
+    ],
+    "basin": {
+     "x": 0.003,
+     "y": 0.12,
+     "h": 0.396,
+     "w": 2.6,
+     "d": 0.81,
+     "z": 0.075,
+     "rim": 0.576,
+     "cells": 21876
+    },
+    "method": "1 cm front orthographic map of the shipped mesh: wall = the modal surface depth of the upper half; dial = the largest dark (luminance < 0.35) blob above 2.5 m; spouts = blobs >= 0.15 m proud of the wall; niche panels = smooth (7 x 7 base-colour std < 0.03) wall-face blobs just above each spout; basin = on a 1 cm top-down height map of the geometry under rim + 0.3 m (no cornice / spout overhang) the hollow (cells > 0.15 m under the rim, connected round the point midway between the wall and the front), the water from its median floor to 6 cm under the median rim, inset 1 cm"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 1152076,
+     "sha256": "0c58467413e8bfa7b28f29b32cb1e9da863eaf8ccc31e11ce06b5d8c29532c70"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 176811,
+     "sha256": "6c3d0836872cb6321f420493aa3efa96082094b4fb339911a21de7773f07a196"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 198556,
+     "sha256": "1e5d172b99dcaeb7f20c8cd78e9007e6a2f9d0ad0bda9e37789b6e34c0fb701b"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 2048 / 1024 / 1024 px (tier hero), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the dial and the niches (the wall is at -Z); grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-bell-frame",
+   "kind": "tmBellFrame",
+   "variants": null,
+   "role": "the Bell Court bell frame: timber gantry with iron straps, five graded bronze bells, a pull lever on the right post",
+   "tier": "hero",
+   "budget": 21000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2241c-f6bb-7a73-940b-6d47571096e5",
+    "codexAttempt": 1,
+    "sha256": "edae82e644d0d38e86ae8a8c126156e1379a6e4d104d78236e80b86e82f2532a",
+    "bytes": 1678858,
+    "size": "1254x1254",
+    "promptSha256": "d2e00deab88dfab94c3e4c936e5d231ab5b4cd0ca6ae306724438c2d24b07ed1",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalBellFrame-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 20000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R004",
+    "task": "01a224d5-3aa4-75bd-9176-1f23f0a5ed5b",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:04:38+00:00",
+     "posted": "2026-11-29T01:04:46+00:00",
+     "settle": "2026-11-29T01:06:38+00:00",
+     "raw": "2026-11-29T01:06:38+00:00",
+     "accept": "2026-11-29T01:07:05+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R003-R004.png viewed: timber gantry with iron straps, five graded bronze bells on the beam, pull lever on the right post, stone footings; 20,302 tris; x3.6 = 3.42 x 3.35 x 0.58 m (kind box 3.0 x 4.2 x 1.5: the cook refits; bell region split for the swing)"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalBellFrame-R004-01a224d5-3aa4-75bd-9176-1f23f0a5ed5b.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "53487c5c030849b90585719dbd3abe96a04b129d19c49d975407ac4fce12dabb",
+    "bytes": 11147868,
+    "triangles": 20302,
+    "vertices": 15714,
+    "extent": [
+     0.9512,
+     0.9302,
+     0.1606
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 3541480,
+      "sha256": "c43b296647986a240ab70c6fb4235fa2884745d523480dabd802ac85913c45bd"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 2509280,
+      "sha256": "62e548dfaf5b4a44283e414d852e887efcf8c845bccc4929549df4913eaac5e9"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 4348407,
+      "sha256": "40d3b22b580d9d4d9abec9b3b464883caa5f6cc9cb0114df7bfc93700aa858ca"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-bell-frame.glb",
+    "bytes": 2111388,
+    "sha256": "b4ded5663ea6a989e235f5daf04df4f4028ff1285acfadb9e2831abd002e563d",
+    "triangles": 20302,
+    "dims": [
+     4.2948,
+     4.2,
+     0.7254
+    ],
+    "parts": [
+     "frame",
+     "bells",
+     "lever"
+    ]
+   },
+   "fit": {
+    "mode": "h",
+    "box": [
+     4.3,
+     4.2,
+     1.3
+    ],
+    "scale": [
+     4.515275,
+     4.515275,
+     4.515275
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     0.005513,
+     2.102203,
+     0.002206
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 15714,
+    "verticesAfter": 15714,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 21000 budget",
+    "triangles": 20302,
+    "budget": 21000
+   },
+   "anchors": {
+    "bellPivot": [
+     0.013,
+     3.65,
+     -0.015
+    ],
+    "bell": [
+     0.013,
+     3.104,
+     0
+    ],
+    "bellLip": 2.383,
+    "leverPivot": [
+     1.902,
+     1.291,
+     0.229
+    ],
+    "lever": [
+     2.014,
+     2.129,
+     0.33
+    ],
+    "method": "position-connected parts of the shipped mesh: beam = the widest part (> 2.5 m) above 60 % of the height; bells = every part hanging below the beam top, above 40 % of the height, between the posts (bellPivot = the beam axis over them); lever = the tallest part in front of the +X post below the beam (leverPivot = the hub part at its foot; lever = the grip point three quarters up it)"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 1017449,
+     "sha256": "011f66e793b81b4878e2ad4dbd33eefcd09713837f6ab34a22125a1c2782ad53"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 251968,
+     "sha256": "3ebefbe32730a7c470e372ac4b3baf04864bbc92931784804697654d0ac1cf01"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 214802,
+     "sha256": "255ce8a61316c5d09c1b8cad5fe1802440eeecb99942ee99841d8fe7bcd08425"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 2048 / 1024 / 1024 px (tier hero), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the lever side (the lever on the +X post); grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-stone-lantern",
+   "kind": "tmStoneLantern",
+   "variants": null,
+   "role": "tall granite pedestal lantern (lattice light box, curled roof)",
+   "tier": "fixture",
+   "budget": 9000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248d-7fa1-7df0-9627-984eed7208c3",
+    "codexAttempt": 1,
+    "sha256": "e2a61a169455355ff569d2b9afb6202f2b9ada5eab5c774eaa823b262a899b47",
+    "bytes": 1863797,
+    "size": "1024x1536",
+    "promptSha256": "ddb888e27033a7e984a71e75abdfbff5dfb960f78311dae16648a67c0658f013",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalStoneLanternTall-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 8000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R005",
+    "task": "01a224d6-7470-75a1-9c63-a310bf568052",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:06:00+00:00",
+     "posted": "2026-11-29T01:06:08+00:00",
+     "settle": "2026-11-29T01:07:43+00:00",
+     "raw": "2026-11-29T01:07:43+00:00",
+     "accept": "2026-11-29T01:08:03+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R005-R007.png viewed: tall granite pedestal lantern, lattice light box, curled roof, mossy stepped base; 8,350 tris; h 1.85 -> 0.79 x 1.85 x 0.69 m in the 0.8 x 0.8 box; grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalStoneLanternTall-R005-01a224d6-7470-75a1-9c63-a310bf568052.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "d9978ebac395abc84c937c541b8ba25315a9f1903056046b5479db8dc58210ed",
+    "bytes": 10719128,
+    "triangles": 8350,
+    "vertices": 6953,
+    "extent": [
+     0.4053,
+     0.9507,
+     0.3569
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 3772706,
+      "sha256": "97620b1f02723a7f6fb00bb637b9a2fd21168f73f79d5907ccf32c61b2e30fce"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1515580,
+      "sha256": "bf344a3e15d765a54b11a3350fa19fbd855bda7c65d563e4e26c2f4f5cde3997"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 5105882,
+      "sha256": "575f8cffece9b6b5ef2d113fcbaae1dbe55ee4c5b6f8deaefe0231360dd0ba08"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-stone-lantern.glb",
+    "bytes": 637276,
+    "sha256": "b3f6da105c768d74cf25e56273f83a49b185517d7741e742de293db5596ab51c",
+    "triangles": 8350,
+    "dims": [
+     0.7886,
+     1.85,
+     0.6946
+    ]
+   },
+   "fit": {
+    "mode": "h",
+    "box": [
+     0.8,
+     1.85,
+     0.8
+    ],
+    "scale": [
+     1.945967,
+     1.945967,
+     1.945967
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     -0.001425,
+     0.925,
+     0.00095
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 6953,
+    "verticesAfter": 6953,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 9000 budget",
+    "triangles": 8350,
+    "budget": 9000
+   },
+   "anchors": {},
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 286414,
+     "sha256": "dc83f5b4904a7e35194002919379c6600c091b02662381c2c9d50aaedcfd5f68"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 42969,
+     "sha256": "4882edd63f7746ab048e0e344a08f03d8fd1233ca4ce5b5648ce01ff446ff03e"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 33426,
+     "sha256": "78ce4febb217ad38ac8326393a897ec4528b1c483742222afd088987a9595e88"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 1024 / 512 / 512 px (tier fixture), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the concept view (square, the same all round); grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-garden-rock",
+   "kind": "tmGardenRock",
+   "variants": null,
+   "role": "weathered upright feature stone with moss at its foot (the variants are turns of it)",
+   "tier": "fixture",
+   "budget": 9000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2241d-e7a5-77c0-ae29-40e41a6b5ac6",
+    "codexAttempt": 1,
+    "sha256": "dd701fc8921adb65119531f4df5e5172248a46bae69c28878f8ae1e5db122df9",
+    "bytes": 2458559,
+    "size": "1254x1254",
+    "promptSha256": "83af88933e40098ac85fbe2eb39dcaebba424c7f2e7e0c3b8097c416ba0fd08e",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalGardenRock-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 8000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R006",
+    "task": "01a224d6-9450-721c-abf9-c23bdd3c5d7d",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:06:08+00:00",
+     "posted": "2026-11-29T01:06:16+00:00",
+     "settle": "2026-11-29T01:07:43+00:00",
+     "raw": "2026-11-29T01:07:43+00:00",
+     "accept": "2026-11-29T01:08:03+00:00"
+    },
+    "acceptNote": "render viewed: weathered upright feature stone, moss at its foot; 8,420 tris; x1.2 = 1.14 x 0.87 x 1.15 m (the variants become scale / turn of this one model); grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalGardenRock-R006-01a224d6-9450-721c-abf9-c23bdd3c5d7d.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "a4017a894e9ab99b618094ed80f3a46879b24804ec5dcd50cab2f33c4906f26a",
+    "bytes": 11897420,
+    "triangles": 8420,
+    "vertices": 5191,
+    "extent": [
+     0.9521,
+     0.7217,
+     0.957
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 4267063,
+      "sha256": "572f33add7f85f21d8caba8b7c5b11a239b3b55760b69157d743cd0b71ffd8b0"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1925997,
+      "sha256": "ab61321df6e955207d486459176c552469d739d62c8bc898ecd5131b36bf4b4a"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 5434908,
+      "sha256": "4d16f3e806a155ac1b6161a1df8f72a7bcac2d3d7a340c3c6295434d50cf3ec5"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-garden-rock.glb",
+    "bytes": 553668,
+    "sha256": "52f57c6ae114e50d97e252e6a35d7b1f069f8598cd2f26621a87a48acbd238b0",
+    "triangles": 8420,
+    "dims": [
+     1.4,
+     0.8,
+     1
+    ]
+   },
+   "fit": {
+    "mode": "axes",
+    "box": [
+     1.4,
+     0.8,
+     1
+    ],
+    "scale": [
+     1.470358,
+     1.108525,
+     1.044898
+    ],
+    "nonUniform": true,
+    "why": "lead decision (auth-recovery lead, recorded in the ledger accept row): a rock reads the same stretched; per-axis into the authored 1.4 x 0.8 x 1.0 m rock box so the collider is the rock",
+    "normals": "inverse-transpose of the per-axis scale, renormalised",
+    "translate": [
+     -0.003949,
+     0.401894,
+     -0.000255
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 5191,
+    "verticesAfter": 5191,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 9000 budget",
+    "triangles": 8420,
+    "budget": 9000
+   },
+   "anchors": {},
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 278329,
+     "sha256": "379ad370e36cb076ef48f471d14efbd0986241436f151a30609915c4e0558c03"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 31648,
+     "sha256": "2fe8ef88418f263a7b74c5b322030f531a191154e422f460271c88ccfb480989"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 25245,
+     "sha256": "95587d071472afcec19c21c2782f2382b3c3bb55dcc2399a780f155277ea7c34"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 1024 / 512 / 512 px (tier fixture), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the concept view; grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-stone-basin",
+   "kind": "tmTsukubai",
+   "variants": null,
+   "role": "rough round stone water basin with a bamboo spout and river stones",
+   "tier": "fixture",
+   "budget": 9000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2241d-7ad4-7a11-933a-8770c5fd8710",
+    "codexAttempt": 1,
+    "sha256": "4f81c901ea7904b16e6f130ebd95ec8bcde0e802a9eced5715edd9409172c176",
+    "bytes": 1956826,
+    "size": "1536x1024",
+    "promptSha256": "d918d53fc1108ef199d36c1d7d02aca2718c6671997074b18689ac42479c3322",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalStoneBasin-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 8000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R007",
+    "task": "01a224d6-b3c5-7001-beb5-ede262207576",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:06:17+00:00",
+     "posted": "2026-11-29T01:06:23+00:00",
+     "settle": "2026-11-29T01:07:44+00:00",
+     "raw": "2026-11-29T01:07:44+00:00",
+     "accept": "2026-11-29T01:08:03+00:00"
+    },
+    "acceptNote": "render viewed: rough round stone basin, hollow top (water sheet code), bamboo spout, river stones; 8,317 tris; x0.95 = 0.91 x 0.61 x 0.78 m in the 0.9 x 0.9 box; grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalStoneBasin-R007-01a224d6-b3c5-7001-beb5-ede262207576.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "711b6f6246456d3eaa40d75594313a90a24faeb7d00fc193991be8ac19635c46",
+    "bytes": 11605948,
+    "triangles": 8317,
+    "vertices": 5613,
+    "extent": [
+     0.9526,
+     0.6382,
+     0.8193
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 4198011,
+      "sha256": "3d19962648d6c9d3a0e9e5c32416c7b07f872ecee151c5ed93cbc93b6813c0fb"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1780521,
+      "sha256": "ca47b219bfcb805db3fc6b44acbb059a39bebb1ed81c414c6c2fc31f2dbdd2bc"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 5345669,
+      "sha256": "2c7254e0e862e2b60d35ffb1918d0a97b4da4e0a87665a88de9ccbe8ff124482"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-stone-basin.glb",
+    "bytes": 549512,
+    "sha256": "e3a7c136996dc8324163d8b3bce1069c1741005157c813e948222d2c4eaf0a54",
+    "triangles": 8317,
+    "dims": [
+     0.9,
+     0.6029,
+     0.7741
+    ]
+   },
+   "fit": {
+    "mode": "inside",
+    "box": [
+     0.9,
+     0.62,
+     0.9
+    ],
+    "scale": [
+     0.944746,
+     0.944746,
+     0.944746
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     -0.000923,
+     0.303306,
+     -0.000231
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 5613,
+    "verticesAfter": 5613,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 9000 budget",
+    "triangles": 8317,
+    "budget": 9000
+   },
+   "anchors": {},
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 256502,
+     "sha256": "6588de3c9c706833c25b5d52e3796f1db1b79d058b21303e24eece29e29c0d9f"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 38376,
+     "sha256": "326c27df1d103a87863b1557ebfcc32189eaee01798b73dd7becce17b6818a6e"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 23272,
+     "sha256": "5ef459311bde1a4c62a234185d368a9477931e74fdf9c252f8509afb96e95d9a"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 1024 / 512 / 512 px (tier fixture), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the concept view (the spout at the back); grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-bamboo-screen",
+   "kind": "tmBambooScreen",
+   "variants": null,
+   "role": "lashed split-bamboo fence panel on two timber posts",
+   "tier": "fixture",
+   "budget": 8000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248d-7fa3-7a82-b414-93120d7e8307",
+    "codexAttempt": 1,
+    "sha256": "b41a96bd34e7dd60770302f4c8b59ab28c8728b8ddb5277e8f45a40f8382ad54",
+    "bytes": 2217993,
+    "size": "1536x1024",
+    "promptSha256": "91231201105a44878ed4d88f4c4f7bbb27b01e2ad36327047059bfd227d0b18b",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalBambooScreen-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 8000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R008",
+    "task": "01a224d7-746d-7149-a58d-009e93d76e52",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:07:05+00:00",
+     "posted": "2026-11-29T01:07:13+00:00",
+     "settle": "2026-11-29T01:09:16+00:00",
+     "raw": "2026-11-29T01:09:16+00:00",
+     "accept": "2026-11-29T01:09:41+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R008-R011.png viewed: lashed split-bamboo panel on two timber posts with black ties; 7,555 tris; x2.106 = 2.00 x 1.71 x 0.10 m in the 2.0 x 1.8 x 0.14 box; grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalBambooScreen-R008-01a224d7-746d-7149-a58d-009e93d76e52.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "4d5e5a959306b6bb96256e65c7fb1a9d088e01ea0ee7b3f6ac8c92e818f16adb",
+    "bytes": 9048096,
+    "triangles": 7555,
+    "vertices": 6246,
+    "extent": [
+     0.9497,
+     0.813,
+     0.0498
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 3398737,
+      "sha256": "06c3870e5b36f66d4f1b5ea476e51749e4b808a17178b76a7a08b8ecb8388b6c"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1463477,
+      "sha256": "f65b825ff9b88f99a6c8f47b2fd41dca8f673fb7902112e0a47521d16ea16270"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 3893083,
+      "sha256": "162cda099511cda089eb7cfc47385a5f7b50c55949dfaea381d70372607ba443"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-bamboo-screen.glb",
+    "bytes": 593724,
+    "sha256": "204afcf4674bc2a5644bff2e123c3c41a0fc448020fd7d3a729f8699cb67bfbf",
+    "triangles": 7555,
+    "dims": [
+     2,
+     1.7121,
+     0.1049
+    ]
+   },
+   "fit": {
+    "mode": "w",
+    "box": [
+     2,
+     1.8,
+     0.14
+    ],
+    "scale": [
+     2.10591,
+     2.10591,
+     2.10591
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     0,
+     0.855012,
+     -0.005655
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 6246,
+    "verticesAfter": 6246,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 8000 budget",
+    "triangles": 7555,
+    "budget": 8000
+   },
+   "anchors": {},
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 246113,
+     "sha256": "be01c5520c9cd30e7231223530015d8b301255577007aeec96a33ed06c7447fd"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 58402,
+     "sha256": "cc62de825fac97808fef2ff9c681dacb9777d6ca463d2520647f0de009d11dc2"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 42169,
+     "sha256": "8984fe304a5013226ff8efdf42113d28cde23e30b083f572a9a9a39f750c0114"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 1024 / 512 / 512 px (tier fixture), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the concept view; grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-raised-bed",
+   "kind": "tmRaisedBed",
+   "variants": null,
+   "role": "timber raised farm bed of soil with leafy vegetables",
+   "tier": "fixture",
+   "budget": 6000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248d-eeb5-7e81-b4bc-9cbc98f8108c",
+    "codexAttempt": 1,
+    "sha256": "cbd8e413d991f0c1c9da643e7c9b263521155bb2a3e21f225b59644b6d9a63f5",
+    "bytes": 2284737,
+    "size": "1536x1024",
+    "promptSha256": "5272f27093ecc45e6cbf06d1439eefd840fd606997c4d144c01d1b83154e1753",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalRaisedBed-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 6000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R009",
+    "task": "01a224d7-9456-74d4-808e-16a28999a116",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:07:14+00:00",
+     "posted": "2026-11-29T01:07:21+00:00",
+     "settle": "2026-11-29T01:09:16+00:00",
+     "raw": "2026-11-29T01:09:16+00:00",
+     "accept": "2026-11-29T01:09:41+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R008-R011.png viewed: timber raised bed with soil and leafy vegetables; 5,209 tris; per-axis fit 2.40 x 0.55 x 1.00 m (x 2.526, y/z 1.658: planks run along x); grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalRaisedBed-R009-01a224d7-9456-74d4-808e-16a28999a116.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "b7e034ef35ddb09980141507d1eaefae8e293d8b46fcd3e5cc625dbde69cfbb8",
+    "bytes": 7891028,
+    "triangles": 5209,
+    "vertices": 5309,
+    "extent": [
+     0.9502,
+     0.333,
+     0.603
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2663514,
+      "sha256": "e773a0e6bb8a1ebc6106b298633b11bbf0b37759d584ddbadec1f0b3c7299a46"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1482681,
+      "sha256": "c1622f69d844ad7141669f2262722a7064962c70ac12aa05ee79fa7ba7141cc5"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 3510128,
+      "sha256": "e4686dbb3b755207c085a5e6c137625c9951df701bc2dbf64496faee5e817e16"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-raised-bed.glb",
+    "bytes": 425432,
+    "sha256": "8a5a14a016096be2a0a6fa69b9ba8e1380bfefc53ac787d8c329589f11d75e0b",
+    "triangles": 5209,
+    "dims": [
+     2.4,
+     0.5522,
+     1
+    ]
+   },
+   "fit": {
+    "mode": "axes",
+    "box": [
+     2.4,
+     0.55,
+     1
+    ],
+    "scale": [
+     2.525797,
+     1.658298,
+     1.658298
+    ],
+    "nonUniform": true,
+    "why": "lead decision (auth-recovery lead, recorded in the ledger accept row): the bed's planks run along x; per-axis into the authored 2.4 x 1.0 m footprint, the height by the depth's scale",
+    "normals": "inverse-transpose of the per-axis scale, renormalised",
+    "translate": [
+     -0.00185,
+     0.275709,
+     0
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 5309,
+    "verticesAfter": 5309,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 6000 budget",
+    "triangles": 5209,
+    "budget": 6000
+   },
+   "anchors": {},
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 170542,
+     "sha256": "3157915aea3a95b308ec1625d5dbfdf1c46ec621f0110d876d54888e007fdb04"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 32249,
+     "sha256": "d0124dfd8d6e0f482f144d33fc9043b0c19dfd4897b201e643b6505e352f3bac"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 19682,
+     "sha256": "295b9e5d07829bbe8f6807004ee68f5e498b1667f42086132739af3e16a6fe5d"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 1024 / 512 / 512 px (tier fixture), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = a long side; grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-trellis",
+   "kind": "tmTrellis",
+   "variants": null,
+   "role": "timber grape trellis on a planter footing, grown through with a vine",
+   "tier": "fixture",
+   "budget": 9000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248d-f7a9-7e83-9ca2-4f79e7126df7",
+    "codexAttempt": 1,
+    "sha256": "8fe23e188698538e3cb525b4cd92ec50b4ce5525d9844295073d088b950a07ec",
+    "bytes": 2304135,
+    "size": "1254x1254",
+    "promptSha256": "4d235b3f706708ff5e1edb63dc6a934638abd37c791a557041e9be5b307c3783",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalTrellis-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 10000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R010",
+    "task": "01a224d7-b2e7-7195-aa91-dfd981067f54",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:07:22+00:00",
+     "posted": "2026-11-29T01:07:29+00:00",
+     "settle": "2026-11-29T01:09:17+00:00",
+     "raw": "2026-11-29T01:09:17+00:00",
+     "accept": "2026-11-29T01:09:41+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R008-R011.png viewed: timber lattice on a planter, grape vine grown through; 8,783 tris; x2.309 = 1.84 x 2.20 x 0.26 m in the 2.0 x 2.2 x 0.3 box; grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalTrellis-R010-01a224d7-b2e7-7195-aa91-dfd981067f54.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "13038e15d42312e71c7570568c3c2727ae57e7a24118ef286e659c6ea400ad66",
+    "bytes": 10632076,
+    "triangles": 8783,
+    "vertices": 9874,
+    "extent": [
+     0.7974,
+     0.9526,
+     0.1143
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 3719046,
+      "sha256": "6e54ed73020dccae9a82f65c1d7717832e563e5b367b36ea8ea5cbc18c5f8c0f"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 2090460,
+      "sha256": "17687cca6d4fa09ea1e024fb589d7bdc0cd12e7faf5dbcb5eb09d8a180bcb7e8"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 4398973,
+      "sha256": "7a20c231d2fb6439edddce40e2fd4f50439b2ab155f33c050d821f8ca2496d76"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-trellis.glb",
+    "bytes": 716916,
+    "sha256": "21bdc46ff1c4ee9b1b34d625eed61c3488cff36ccb6f7c58ee8dfa817d98f1b0",
+    "triangles": 8783,
+    "dims": [
+     1.8414,
+     2.2,
+     0.2639
+    ]
+   },
+   "fit": {
+    "mode": "h",
+    "box": [
+     2,
+     2.2,
+     0.3
+    ],
+    "scale": [
+     2.309379,
+     2.309379,
+     2.309379
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     0,
+     1.101128,
+     -0.000563
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 9874,
+    "verticesAfter": 9874,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 9000 budget",
+    "triangles": 8783,
+    "budget": 9000
+   },
+   "anchors": {},
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 246170,
+     "sha256": "b62a3fa1fc4c37bb89a34a078b6f607394fafd87d9e8823b8accd44ab8c73098"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 70387,
+     "sha256": "b6c0d776431d75236634373ae05550da73bc023818a31b645979873dc565692a"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 29872,
+     "sha256": "335c498e1e46907da7bbcf7acba26f52da06624b08dd218f55940dfdd0007adb"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 1024 / 512 / 512 px (tier fixture), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the concept view; grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-wind-turbine",
+   "kind": "tmWindTurbine",
+   "variants": null,
+   "role": "small three-blade wind turbine on a tapered steel mast and concrete footing (the rotor is over head height)",
+   "tier": "fixture",
+   "budget": 8000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248e-1814-7e12-b09a-7b7f3ce880ed",
+    "codexAttempt": 1,
+    "sha256": "6731d315ab32eab6e5aeca23e3e8dc7fb114ded2d970b27352c4aba7e34714ee",
+    "bytes": 1214361,
+    "size": "1024x1536",
+    "promptSha256": "25a3dccb9f37727c323d80bef0713a23aa722fe66b2b46c167b7e36ca122e6e5",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalWindTurbine-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 8000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R011",
+    "task": "01a224d8-0b6f-7554-8dc0-6175117a4397",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:07:44+00:00",
+     "posted": "2026-11-29T01:07:53+00:00",
+     "settle": "2026-11-29T01:09:17+00:00",
+     "raw": "2026-11-29T01:09:17+00:00",
+     "accept": "2026-11-29T01:09:41+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R008-R011.png viewed: three-blade turbine on a tapered steel mast and a concrete footing; 7,509 tris; x5.89 = 1.60 x 5.60 x 0.81 m (rotor over head height: underside ~3.9 m; footing 0.82 m in the 1.0 box); grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalWindTurbine-R011-01a224d8-0b6f-7554-8dc0-6175117a4397.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "37870986b23f806b498c0587320dab48dac4624e413c693d39008c7c3f404b60",
+    "bytes": 7809116,
+    "triangles": 7509,
+    "vertices": 5951,
+    "extent": [
+     0.272,
+     0.9507,
+     0.1367
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2970138,
+      "sha256": "3558ceb44b79800c6da67ef35b27b8206525100cad76a336b0658f5a3db9c610"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1014276,
+      "sha256": "39834e86ce55fba96af9a53d07ef702e0c26c438b15b93f516efd8e16737bf7d"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 3541934,
+      "sha256": "7efd812b2046a737181f8f2beb5a3df609e1b97091bd7b8b3ec09fcd0a24793e"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-wind-turbine.glb",
+    "bytes": 521948,
+    "sha256": "4c8f0033a027856118864a3f1308603b04fe5648590831648e6ee1710fa59bf1",
+    "triangles": 7509,
+    "dims": [
+     1.602,
+     5.6,
+     0.8053
+    ]
+   },
+   "fit": {
+    "mode": "h",
+    "box": [
+     1.7,
+     5.6,
+     1
+    ],
+    "over": "x: the rotor (1.6 m) spans past the 1.0 m mast footprint over head height, as the code version (1.7 m)",
+    "scale": [
+     5.890496,
+     5.890496,
+     5.890496
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     0,
+     2.8,
+     -0.00144
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 5951,
+    "verticesAfter": 5951,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 8000 budget",
+    "triangles": 7509,
+    "budget": 8000
+   },
+   "anchors": {},
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 209142,
+     "sha256": "2b71fddebace0e9c56e1933422d558dffc272ed4fd203fcd7ce8452826097de4"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 47521,
+     "sha256": "8784c8c0b7bd9ab06147d9005839c9dff162c040a06837929ec9a13816c6e749"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 27938,
+     "sha256": "e2742b96b0b92deef6b5841b35b3d319f7c9d10277ebe183454b3c75cd72a644"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 1024 / 512 / 512 px (tier fixture), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the rotor face; grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-roof-shrine",
+   "kind": "tmRoofShrine",
+   "variants": null,
+   "role": "small roof shrine: vermilion gate before a timber shrine house with a shingle roof on a paved stone base",
+   "tier": "hero",
+   "budget": 15000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248e-612b-7102-9483-c3320db620cf",
+    "codexAttempt": 1,
+    "sha256": "05198b54e42d8d2a1e5bce3c86dc80b60caeae81b8772b27f37ceea26e7e36f9",
+    "bytes": 2072805,
+    "size": "1254x1254",
+    "promptSha256": "bdf9dc99945bb8e4e2f84ea8487acdfe74e2e186b92a349c4c3417ca8fea4284",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalRoofShrine-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 15000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R012",
+    "task": "01a224d8-5792-755a-93b0-a2e262b18174",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:08:04+00:00",
+     "posted": "2026-11-29T01:08:12+00:00",
+     "settle": "2026-11-29T01:10:04+00:00",
+     "raw": "2026-11-29T01:10:04+00:00",
+     "accept": "2026-11-29T01:10:42+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R012-R015.png viewed: vermilion gate before a timber shrine house with a shingle roof on a paved stone base; 13,921 tris; k = min(2.4/x, 2.4/z) = 2.544 -> 2.28 x 2.42 x 2.40 m; grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalRoofShrine-R012-01a224d8-5792-755a-93b0-a2e262b18174.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "81d2886b0098fbca2a5aa360a6454421a3bbf57ca45eb22d08813b547540cec3",
+    "bytes": 9588400,
+    "triangles": 13921,
+    "vertices": 13090,
+    "extent": [
+     0.896,
+     0.9526,
+     0.9434
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 3230716,
+      "sha256": "a84a8e911ce6fc81e6f51c1d484e53922810ea934ea2c246f657ada896079a97"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1794449,
+      "sha256": "bae3f0e25cf3b1769d808235e789c5c6e972ca5601dcf149f1257c8f98318eda"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 3975066,
+      "sha256": "cc5e5b6eec39b632dde1f5d08598a6cc8861d0787b6027fd4c48827ec802531d"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-roof-shrine.glb",
+    "bytes": 1750892,
+    "sha256": "5ceffebb8255a04fb0db99349cacc54f2f4075560caad87fd921fdce58f5f4c6",
+    "triangles": 13921,
+    "dims": [
+     2.2795,
+     2.4236,
+     2.4
+    ]
+   },
+   "fit": {
+    "mode": "inside",
+    "box": [
+     2.4,
+     2.45,
+     2.4
+    ],
+    "scale": [
+     2.544098,
+     2.544098,
+     2.544098
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     0,
+     1.213044,
+     -0.000621
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 13090,
+    "verticesAfter": 13090,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 15000 budget",
+    "triangles": 13921,
+    "budget": 15000
+   },
+   "anchors": {},
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 908966,
+     "sha256": "5ea1d144ad06f25fe2caffadb757bbd73c8213d17cb69a7a57636460fe5afd00"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 163213,
+     "sha256": "2442deebb7ac115c0984437f7332f1eddbc83939600f8d34caacc76f57790491"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 174451,
+     "sha256": "d7af5f556e3a9af9c9672468e7c447f4c3573b382ba0f27fa9305bb18a037917"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 2048 / 1024 / 1024 px (tier hero), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the gate; grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-departure-board",
+   "kind": "tmDepartureBoard",
+   "variants": null,
+   "role": "freestanding steel departure-board cabinet on two legs (the LED rows are code)",
+   "tier": "fixture",
+   "budget": 6000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248e-74c5-7412-b04f-714057fdf237",
+    "codexAttempt": 1,
+    "sha256": "252a988e3cf46f4ffb723a71265b8aa9a342d1cf41d87b209fe695b8178636b0",
+    "bytes": 1378799,
+    "size": "1536x1024",
+    "promptSha256": "20f918584023a4690fa41b11ff299ef70e0c8a7d744a4ce90fa5c3e5a2f03ebe",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalDepartureBoard-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 6000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R013",
+    "task": "01a224d8-77ed-77b8-98b6-f40a088acae2",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:08:12+00:00",
+     "posted": "2026-11-29T01:08:20+00:00",
+     "settle": "2026-11-29T01:10:05+00:00",
+     "raw": "2026-11-29T01:10:05+00:00",
+     "accept": "2026-11-29T01:10:42+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R012-R015.png viewed: steel departure-board cabinet on two legs, blank dark screen (code LED rows over the measured display rect); 5,146 tris; x2.738 = 2.60 x 2.19 x 0.23 m; grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalDepartureBoard-R013-01a224d8-77ed-77b8-98b6-f40a088acae2.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "70686eeec34fdd3d3f6cbe80d108614e0272e3fca9e30dddaa0b3017216e3fb3",
+    "bytes": 5692864,
+    "triangles": 5146,
+    "vertices": 4369,
+    "extent": [
+     0.9497,
+     0.8013,
+     0.0845
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 1600166,
+      "sha256": "8e965f36bf675a8c792ef6002e7130bdc7779ab58d496bfc707bbbdb3c677d89"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 2108369,
+      "sha256": "51f145ac00bc43259532c11df392b6368081bdf3a1e105ab51c5ae3a0f8f2d42"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1780533,
+      "sha256": "083ef56d04b2afa4481fd2beea69675159dfef0d4e3092ecf1d3e40a558ca6ee"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-departure-board.glb",
+    "bytes": 335316,
+    "sha256": "d9504fae6ed18680c5abd4cb0d2ee2a1a1d54dc7f2dcf3146e13bda6318e237d",
+    "triangles": 5146,
+    "dims": [
+     2.6,
+     2.1936,
+     0.2313
+    ]
+   },
+   "fit": {
+    "mode": "w",
+    "box": [
+     2.6,
+     2.2,
+     0.3
+    ],
+    "scale": [
+     2.737684,
+     2.737684,
+     2.737684
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     0,
+     1.095473,
+     0
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 4369,
+    "verticesAfter": 4369,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 6000 budget",
+    "triangles": 5146,
+    "budget": 6000
+   },
+   "anchors": {
+    "display": {
+     "x": 0,
+     "y": 1.59,
+     "w": 2.42,
+     "h": 0.76,
+     "front": 0.082,
+     "back": -0.022
+    },
+    "screens": {
+     "front": {
+      "x": 0,
+      "y": 1.59,
+      "w": 2.44,
+      "h": 0.78
+     },
+     "back": {
+      "x": 0.005,
+      "y": 1.67,
+      "w": 2.59,
+      "h": 1.04
+     }
+    },
+    "method": "1 cm orthographic maps of the shipped mesh from the front and the back: the screen = the largest blob at the modal surface depth (+-4 mm) of the upper half (the recessed panel inside the cabinet frame); rect = the overlap of the two screens inset 1 cm; front / back = the screen planes + 4 mm (back as a distance behind the centre: z = -back)"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 96483,
+     "sha256": "6d46caea9c7c15125cb72be05c7e8ad585a5d7001c30b2e2bbca6d546a13236d"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 49178,
+     "sha256": "814ae47fa912749f9b0c61952baf768780a0d4802df5edf19b444ccff20cfd91"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 17093,
+     "sha256": "7098fa3e4ab78afd85e785c086550269d2aabddd4b3041b022f495554fd035ec"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 1024 / 512 / 512 px (tier fixture), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the screen (the LED rows are drawn on both faces); grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-message-board",
+   "kind": "tmMessageBoard",
+   "variants": null,
+   "role": "roofed timber message board on two posts (the chalk notes are code)",
+   "tier": "fixture",
+   "budget": 8000,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248e-89c1-7c82-a455-4418b2e5363c",
+    "codexAttempt": 1,
+    "sha256": "8cf472cc7a51a3647d4f1d8b0273da5bc63e68ec4e02587d4103345a6dcba581",
+    "bytes": 1849380,
+    "size": "1536x1024",
+    "promptSha256": "515c5ffacbc6baa689c4d701595f5f32954936b2384c16ec544165a01bb3a3ef",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalMessageBoard-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 8000,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R014",
+    "task": "01a224d8-973a-74ec-b234-ec623d4a74d2",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:08:20+00:00",
+     "posted": "2026-11-29T01:08:30+00:00",
+     "settle": "2026-11-29T01:10:05+00:00",
+     "raw": "2026-11-29T01:10:05+00:00",
+     "accept": "2026-11-29T01:10:42+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R012-R015.png viewed: roofed timber message board on two posts, green board (a pale triangle artefact on the board is under the code chalk-note decal rect); 6,990 tris; x2.316 = 2.20 x 1.92 x 1.31 m (the roof eave at ~1.68 m overhangs: the cook widens the collider depth to the roof); grounded"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalMessageBoard-R014-01a224d8-973a-74ec-b234-ec623d4a74d2.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "4c4b049d377f4037f0e3a92cb030e8d977584f2ea8dda79d09cbf4ef2c4e6f50",
+    "bytes": 8443548,
+    "triangles": 6990,
+    "vertices": 6719,
+    "extent": [
+     0.9497,
+     0.8286,
+     0.5659
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2943431,
+      "sha256": "8dddcf67f34741af5c1b4b1eb6ae7cab91014bd17b78ddf71be1ed16ce6457e5"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1701689,
+      "sha256": "b5f62c66dd33942b949c4ea2b1e458ae3e674a13503397157ac624eb4bd4a866"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 3497312,
+      "sha256": "9357aac5bda03fd0e1107a2eb1f7def88e5a201024a7aac3330e124db50004b8"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-message-board.glb",
+    "bytes": 524376,
+    "sha256": "ea0598ad4a4424f720e448db1594cd89d5dd58ad58c20d183f3ea839f7c7a0df",
+    "triangles": 6990,
+    "dims": [
+     2.2,
+     1.9195,
+     1.3109
+    ]
+   },
+   "fit": {
+    "mode": "w",
+    "box": [
+     2.2,
+     2.05,
+     1.35
+    ],
+    "scale": [
+     2.316502,
+     2.316502,
+     2.316502
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     0,
+     0.952955,
+     0
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 6719,
+    "verticesAfter": 6719,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 8000 budget",
+    "triangles": 6990,
+    "budget": 8000
+   },
+   "anchors": {
+    "board": {
+     "x": 0,
+     "y": 0.995,
+     "w": 1.48,
+     "h": 0.71,
+     "z": 0.019
+    },
+    "method": "1 cm front orthographic map of the shipped mesh: the green board blob (g > r + 0.04); rect = the blob inset 2 cm; z = the median surface depth + 4 mm"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 186106,
+     "sha256": "02872bd774e91cf4d75df7c91853d5f54faafb0657039042787e8a24f54a91c7"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 54052,
+     "sha256": "adf71ef081a6020e587009cdf45e5fa4471d0db729cfe53a4276a965cfc87862"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 25414,
+     "sha256": "33e0d5f03ed7998d3975ffdd733efd744e27986b1929feae909554b4d64f336f"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 1024 / 512 / 512 px (tier fixture), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the board; grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  },
+  {
+   "id": "terminal-paper-lantern",
+   "kind": "tmPaperLantern",
+   "variants": null,
+   "role": "red paper lantern with black rims and a hook (both lantern variants)",
+   "tier": "small",
+   "budget": 2500,
+   "accepted": true,
+   "conditioningImage": {
+    "codexSession": "01a2248e-dd65-7f63-8b77-0e82be372e72",
+    "codexAttempt": 1,
+    "sha256": "b6102b57d8ad0bee4d76c5ab5989cd5af2007ca38d58d3018789549d2bb4e8f4",
+    "bytes": 1734393,
+    "size": "1024x1536",
+    "promptSha256": "2e40f35330ca194e23d166ddfcc55c26759243676f9723a6b920be6f07302c89",
+    "generator": "OpenAI Codex CLI built-in image_gen (image model id not reported)",
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/codex/terminalPaperLantern-a1.png (raw original, outside Git)"
+   },
+   "meshy": {
+    "tool": "mcp__meshy__meshy_image_to_3d",
+    "request": {
+     "ai_model": "meshy-t2.5",
+     "enable_pbr": true,
+     "model_type": "smart-topology",
+     "should_texture": true,
+     "target_formats": [
+      "glb"
+     ],
+     "target_polycount": 2500,
+     "texture_resolution": "2k"
+    },
+    "reservation": "R015",
+    "task": "01a224d8-bd07-7641-bbd1-ab7a686832a0",
+    "status": "SUCCEEDED",
+    "consumedCredits": 15,
+    "priceEvidence": {
+     "sha256": "002aaa3128d6d96e25f712d027ce40d26a948aca937c476dd84fa3ae59f2bb56",
+     "source": "https://docs.meshy.ai/en/api/pricing (saved page)"
+    },
+    "ledger": {
+     "file": "tasks/station-city-level-20261128-205735/finance/ledger.jsonl (outside Git)",
+     "reserve": "2026-11-29T01:08:30+00:00",
+     "posted": "2026-11-29T01:08:37+00:00",
+     "settle": "2026-11-29T01:10:06+00:00",
+     "raw": "2026-11-29T01:10:06+00:00",
+     "accept": "2026-11-29T01:10:42+00:00"
+    },
+    "acceptNote": "render qa-artifacts/terminal-meshy/raw-R012-R015.png viewed: red paper lantern with black rims and a hook; 2,399 tris; x0.757 = 0.36 x 0.72 x 0.36 m; hung (both lantern variants draw this red model: Meshy maps kept, no tint)"
+   },
+   "source": {
+    "file": "tasks/station-city-level-20261128-205735/assets-raw/meshy/terminalPaperLantern-R015-01a224d8-bd07-7641-bbd1-ab7a686832a0.glb (raw original, read-only, outside Git; never shipped)",
+    "sha256": "f40d5c20636e2aee9acca16036c207b382b9500a7cb5123b83b15c705e3328d1",
+    "bytes": 6520340,
+    "triangles": 2399,
+    "vertices": 1801,
+    "extent": [
+     0.478,
+     0.9517,
+     0.4771
+    ],
+    "material": {
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 1,
+     "roughnessFactor": 1,
+     "doubleSided": true
+    },
+    "maps": [
+     {
+      "slot": "baseColor",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2535455,
+      "sha256": "11de70adb871c4c7d0c65a2cd1f1f081ca4b841bad1596f28dfca735f42b3bbf"
+     },
+     {
+      "slot": "metallicRoughness",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 1199285,
+      "sha256": "bc980dd12dbfe65feb0457f07490e57c443fecab8abcc7a4aea4f0a20e4ff1a9"
+     },
+     {
+      "slot": "normal",
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "bytes": 2696918,
+      "sha256": "36ac0902de09f36fbb3a6096bf14c84fc4fca70fd26d5fa8386c749cedaf12c7"
+     }
+    ]
+   },
+   "output": {
+    "url": "assets/models/terminal-paper-lantern.glb",
+    "bytes": 163796,
+    "sha256": "1de77e0db8c00fb2538230975e9288a06f97fb1a78afbe3f2a8f6f633e7855ae",
+    "triangles": 2399,
+    "dims": [
+     0.3617,
+     0.72,
+     0.3609
+    ]
+   },
+   "fit": {
+    "mode": "h",
+    "box": [
+     0.4,
+     0.72,
+     0.4
+    ],
+    "scale": [
+     0.756573,
+     0.756573,
+     0.756573
+    ],
+    "nonUniform": false,
+    "normals": "unchanged (uniform scale)",
+    "translate": [
+     -0.00037,
+     0.36,
+     0
+    ],
+    "rotation": "none (Meshy native front +Z kept)"
+   },
+   "weld": {
+    "verticesBefore": 1801,
+    "verticesAfter": 1801,
+    "degenerateTrianglesDropped": 0
+   },
+   "simplify": {
+    "applied": false,
+    "reason": "already within the 2500 budget",
+    "triangles": 2399,
+    "budget": 2500
+   },
+   "anchors": {},
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 36978,
+     "sha256": "9b34cac9e38c65c3b4537f8f86e864b124bfb7f8c04efbff259bf8c0bb635858"
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 39676,
+     "sha256": "08566eb7ab543982762cca41c1264bad8d7d2af3c9407c0fecb3e2db3e790428"
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 13254,
+     "sha256": "ad36cb2036aa4eee9993f128535246fe7b351368f65f24f6ec7d105d35c93ee7"
+    }
+   ],
+   "texturePolicy": "Meshy's own maps kept slot for slot (base colour / metallic-roughness / normal), lanczos3 resize to 512 / 512 / 512 px (tier small), JPEG q86 4:2:0 / q88 4:4:4 / q90 4:4:4",
+   "convention": "metres at real size, +Y up; front +Z = the concept view (round); grounded (min y = 0), centred on x / z; identity nodes (transform baked into the vertices)"
+  }
+ ],
+ "licence": "generated for this project (Codex initial conditioning image -> Meshy T2.5) under the user's Grand Terminal generation grant; provider terms apply; unapproved prototype assets, no blanket licence or commercial clearance implied",
+ "rebuild": "node tools/asset-pipeline/props/build-terminal-props.mjs [--reference <dir holding tasks/station-city-level-20261128-205735>]"
+}

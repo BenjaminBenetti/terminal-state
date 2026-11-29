@@ -250,7 +250,7 @@ export function buildSkywaysDestProp(group: THREE.Group, kind: SkywaysDestKind, 
   // (task studio-skywalk-variety-20261107-231448-01, lane MERCH) merchandise split off its fixture: the device wall's cut devices, faced LPs
   if (isMerchSplitDrawn(kind)) return buildMerchSplitProp(group, kind, draw, wm, lib);
   if (isSkywaysEventKind(kind)) return buildSkywaysEventProp(group, kind, draw, wm, layout); // task studio-skywalk-events-20261115-193624-01: the version-7 events' kinds
-  if (isTerminalKind(kind)) return buildTerminalProp(group, kind, draw, wm, layout); // task studio-station-city-level-20261128-205735-01 (lane FEAT): the Grand Terminal's textured hero props
+  if (isTerminalKind(kind)) return buildTerminalProp(group, kind, draw, wm, layout, lib); // task studio-station-city-level-20261128-205735-01 (lane FEAT): the Grand Terminal's textured hero props (+ task studio-station-city-meshy-auth-recovery-20261128-235333-01: their Meshy models from lib)
   // (task studio-alpha-skyways-shops-20261107-054512-01, lane STORE-HOCKEY) a store kind drawn by code: its spec's parts, one batch per variant
   const drawn = (SKYWAYS_DEST_SPECS as Readonly<Record<string, {parts?: (variant: number) => readonly DestPart[]}>>)[kind]?.parts;
   if (drawn) {

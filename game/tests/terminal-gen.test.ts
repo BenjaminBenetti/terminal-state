@@ -6,7 +6,7 @@
 import {describe, expect, it} from 'vitest';
 import {generateTerminalLevel, TERMINAL_GEN_STATS} from '../src/gen/terminal/index';
 import {terminalIssues} from '../src/gen/terminal/validate';
-import {TERMINAL_KINDS, TERMINAL_KIND_SPECS, TERMINAL_KIND_SCALE, TERMINAL_KIND_SIZE, type TerminalKind} from '../src/gen/terminal/kinds';
+import {TERMINAL_CODE_PART_H, TERMINAL_KINDS, TERMINAL_KIND_SPECS, TERMINAL_KIND_SCALE, TERMINAL_KIND_SIZE, type TerminalKind} from '../src/gen/terminal/kinds';
 import {BUNKER_SPAWN_PROFILE} from '../src/ai/spawnTables';
 import {BASELINE_PROFILE} from '../src/items/lootTables';
 import {playerTrainPlacement} from '../src/gen/playerTrain';
@@ -192,7 +192,8 @@ describe('Grand Terminal hero kinds', () => {
       expect(Math.max(-lo[0], hi[0]), `${k} v${v}: width`).toBeLessThanOrEqual(s.w / 2 + 0.06);
       expect(Math.max(-lo[2], hi[2]), `${k} v${v}: depth`).toBeLessThanOrEqual(s.d / 2 + 0.06);
       const crops = k === 'tmRaisedBed' || k === 'tmTsukubai' || k === 'tmRillChannel';
-      expect(hi[1], `${k} v${v}: height`).toBeLessThanOrEqual(crops ? 1.6 : s.h + 0.02);
+      // (where a Meshy model is lower than the code stand-in, the collider follows the model: the stand-in's own height is recorded)
+      expect(hi[1], `${k} v${v}: height`).toBeLessThanOrEqual(crops ? 1.6 : Math.max(s.h, TERMINAL_CODE_PART_H[k] ?? 0) + 0.02);
     }
   });
 });

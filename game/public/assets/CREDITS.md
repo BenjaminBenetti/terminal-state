@@ -937,3 +937,24 @@ Original textures and flat artwork generated for this project with Codex native 
 - `assets/textures/terminal/terminal-dials.jpg` — the two Meeting Clocks' handless dials (brass round, pewter square)
 - `assets/textures/terminal/terminal-crest.png` — the gardeners' crest: an original leaf inside a gear-tooth ring, one colour (alpha derived)
 <!-- END terminal-textures-20261128 -->
+
+<!-- BEGIN terminal-props-20261129 (build-terminal-props.mjs) -->
+## Grand Terminal: hero-prop models (Meeting Clock, water clock, bell frame, garden, farm, boards, lanterns)
+
+Generated for this project from one Codex INITIAL conditioning image each (the owned Codex CLI's built-in image_gen tool; original designs, no text, handless clocks) turned into models with Meshy T2.5 image-to-3D (smart topology, 2K PBR) through the Meshy MCP, under the user's 1,500-credit Grand Terminal grant (task studio-station-city-meshy-auth-recovery-20261128-235333-01; 14 models, 210 credits billed, each a first attempt). Every model keeps Meshy's own PBR maps (re-encoded / resized only). The dynamic overlays (clock hands, LED rows, chalk notes, the water and the crest) are drawn by code on anchors measured on the models. Runtime derivatives by `tools/asset-pipeline/props/build-terminal-props.mjs` (weld, a fit inside the level's authored collider boxes, the bell frame split into its static frame, bells and lever; provenance: `assets/derivatives/terminal-props-20261129.json`). AI-generated assets: unapproved prototypes, provider terms apply, no licence or commercial clearance implied. The raw masters, conditioning images and the job ledger are kept outside Git.
+
+- `assets/models/terminal-clock-pewter.glb` — the pewter "west" Meeting Clock: lattice obelisk, four-faced square clock box (handless: the stopped hands are code)
+- `assets/models/terminal-water-clock.glb` — the Hill Court water clock: carved granite clock wall, bronze dial disc, three vessel niches with spouts, long basin (water, vessels, hands and crest are code)
+- `assets/models/terminal-bell-frame.glb` — the Bell Court bell frame: timber gantry with iron straps, five graded bronze bells, a pull lever on the right post
+- `assets/models/terminal-stone-lantern.glb` — tall granite pedestal lantern (lattice light box, curled roof)
+- `assets/models/terminal-garden-rock.glb` — weathered upright feature stone with moss at its foot (the variants are turns of it)
+- `assets/models/terminal-stone-basin.glb` — rough round stone water basin with a bamboo spout and river stones
+- `assets/models/terminal-bamboo-screen.glb` — lashed split-bamboo fence panel on two timber posts
+- `assets/models/terminal-raised-bed.glb` — timber raised farm bed of soil with leafy vegetables
+- `assets/models/terminal-trellis.glb` — timber grape trellis on a planter footing, grown through with a vine
+- `assets/models/terminal-wind-turbine.glb` — small three-blade wind turbine on a tapered steel mast and concrete footing (the rotor is over head height)
+- `assets/models/terminal-roof-shrine.glb` — small roof shrine: vermilion gate before a timber shrine house with a shingle roof on a paved stone base
+- `assets/models/terminal-departure-board.glb` — freestanding steel departure-board cabinet on two legs (the LED rows are code)
+- `assets/models/terminal-message-board.glb` — roofed timber message board on two posts (the chalk notes are code)
+- `assets/models/terminal-paper-lantern.glb` — red paper lantern with black rims and a hook (both lantern variants)
+<!-- END terminal-props-20261129 -->

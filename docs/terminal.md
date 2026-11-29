@@ -36,7 +36,13 @@ them, and the roof carries a garden and a farm. The chain's brand stands on the 
 - Paper map: station kind `'terminal'`, its own glyph (an arched shed with a gable window and mullion) and a "Terminal" legend entry
   (`game/src/ui/paperMap.ts`). Main-menu default name: "Grand Terminal" (`ui/mainMenu.ts` `DEFAULT_LEVEL_NAMES`).
 - Assets: models named `assets/models/terminal-*.glb` belong to the terminal (`assets/levelAssets.ts` `LEVEL_ONLY_RULES`). No other
-  level may load them.
+  level may load them. Since task studio-station-city-meshy-auth-recovery-20261128-235333-01 they are its 14 hero-prop models:
+  - Route: Codex initial conditioning image → Meshy T2.5. Meshy's own maps are kept, and `game/public/assets/CREDITS.md` has their
+    section.
+  - Registry, cook and runtime: `assets/terminalProps.generated.ts`, `tools/asset-pipeline/props/build-terminal-props.mjs` and
+    `world/terminal/terminalModels.ts`.
+  - The level fetches only the ones it placed (`terminalPropModelKeysFor` in `game.ts` `sectionModelKeys`).
+  - Coverage, colliders and anchors are in `docs/prop-affordances.md` (Grand Terminal hero props).
 - Game: the seed literals (`terminal: freshSeed()`, the restore path), the version lane and its `sectionGenInputs` layout version
   (`game/src/game.ts`), the dev seed parameter `terminalSeed` and the win title "<name> clear" (`game/src/main.ts`).
 
@@ -126,3 +132,9 @@ There is no terminal-specific family. Each storey run is tagged with its context
   and arrival poses, a rename through `adoptStationName`).
 - `game/tests/terminal-campaign.test.ts`: the weights and census, new networks, the 300-seed Route sweep, the appended-last
   invariance, old censuses and saves, the `seeds.terminal` back-fill, the version lane, and a real `Game.generateSection` record.
+- `game/tests/terminal-models.test.ts`: the hero-prop models. It covers:
+  - each model inside its collider, with its recorded file;
+  - which kinds and variants are covered, and the level fetching exactly those files;
+  - the drawn models and their code overlays;
+  - the water clock and bell frame on their measured anchors;
+  - the code stand-in when a file is missing.
