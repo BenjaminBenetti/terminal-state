@@ -89,6 +89,12 @@ export interface BodyRecordJSON {
    * rest. Absent = at rest.
    */
   falling?: [number, number, number];
+  /**
+   * Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): an ARMORED soldier zombie's body (ZombieSpawn.armored) — which pieces
+   * it still wore when it was picked up (a plate / helmet shot off stays off), so a rebuilt body is armored the same way (its soldier look,
+   * helmet, plate carrier: Game.buildEnemyActor). Absent = an ordinary body.
+   */
+  armored?: {plate: boolean; helmet: boolean};
 }
 
 /** A body variant id (the archetype's own table decides which exist: an unknown one rebuilds as its default body). */
@@ -99,7 +105,7 @@ export const BODY_ID_RE = /^[A-Za-z0-9_-]{1,32}:[A-Za-z0-9_-]{1,32}#\d{1,6}$/;
 export const bodyId = (section: string, index: number): string => `${section}#${index}`;
 
 const finite = (v: unknown, lim: number): v is number => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= lim;
-const BODY_KEYS = ['id', 'arch', 'seed', 'type', 'look', 'pose', 'x', 'y', 'z', 'q', 'level', 'scale', 'variant', 'bones', 'hips', 'falling'];
+const BODY_KEYS = ['id', 'arch', 'seed', 'type', 'look', 'pose', 'x', 'y', 'z', 'q', 'level', 'scale', 'variant', 'bones', 'hips', 'falling', 'armored'];
 const unitQuat = (q: unknown): boolean => Array.isArray(q) && q.length === 4 && q.every(x => finite(x, 1.0001)) && Math.abs(Math.hypot(q[0], q[1], q[2], q[3]) - 1) <= 1e-3;
 
 /** Lane DROPS: why a 'fallen' pose's bones / pelvis offset are malformed (null = fine). */
@@ -142,6 +148,10 @@ export function bodyProblem(v: unknown, o: {world: boolean; feedable: (arch: str
   if (o.world) { if (typeof b.level !== 'number' || !Number.isInteger(b.level) || b.level < 0 || b.level > 64) return `body ${b.id} needs its storey`; }
   else if (b.level !== undefined) return `body ${b.id} aboard has no storey`;
   if (b.variant !== undefined && (typeof b.variant !== 'string' || !BODY_VARIANT_RE.test(b.variant))) return `body ${b.id} has a malformed body variant`;
+  if (b.armored !== undefined) { // (lane ARMOR) exactly {plate, helmet} booleans
+    const a = b.armored as Record<string, unknown> | null;
+    if (!a || typeof a !== 'object' || Array.isArray(a) || Object.keys(a).some(k => k !== 'plate' && k !== 'helmet') || typeof a.plate !== 'boolean' || typeof a.helmet !== 'boolean') return `body ${b.id} has malformed armour`;
+  }
   if (b.scale !== undefined && (typeof b.scale !== 'number' || !Number.isFinite(b.scale) || b.scale < BODIES.scaleMin || b.scale > BODIES.scaleMax)) return `body ${b.id} size out of range`;
   // lane DROPS: a 'fallen' pose carries its bones (and only it does: an old 'lying' record loads unchanged)
   if (b.pose === 'fallen') return fallenProblem(b);
@@ -169,5 +179,6 @@ export function copyBody(b: BodyRecordJSON): BodyRecordJSON {
   if (b.bones) r.bones = Object.fromEntries(Object.entries(b.bones).map(([k, q]) => [k, [q[0], q[1], q[2], q[3]]])) as BodyRecordJSON['bones'];
   if (b.hips) r.hips = [b.hips[0], b.hips[1], b.hips[2]];
   if (b.falling) r.falling = [b.falling[0], b.falling[1], b.falling[2]];
+  if (b.armored) r.armored = {plate: b.armored.plate, helmet: b.armored.helmet}; // (lane ARMOR)
   return r;
 }

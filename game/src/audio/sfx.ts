@@ -27,7 +27,7 @@
 // 2 convolvers total.
 
 import {ClipBank, type Clip, type CueId} from './bank';
-import {GUN_VOICE_GAINS, gunCue} from './gunVoices'; // task studio-weapon-soundlab-audio-20261110-063407-01: a gun's own shot / reload cues by weapon id
+import {GUN_VOICE_GAINS, gunCue, gunVoiceProcess} from './gunVoices'; // task studio-weapon-soundlab-audio-20261110-063407-01: a gun's own shot / reload cues by weapon id
 import {FAN_SOUND, audibleFans, type FanSource} from './fanSound'; // task studio-alpha-track2-round2-20261031-01 (R4): fan noise
 import {startIR, type IrJob} from './reverb';
 import type {ImpactFamily} from '../physics/chunks';
@@ -1606,7 +1606,11 @@ export class Sfx {
     this.shotConfirms = 0;
     this.shotConfirmed = new WeakSet();
     const own = gunCue(gun, 'Shot'), shared = WEAPON_SHOT_CUES[kind] ?? WEAPON_SHOT_CUES.rifle;
-    const big = kind === 'shotgun', map = own ? {cue: own, rate: 1, gain: 1} : shared, cue: CueId = map.cue;
+    // (task studio-surface-military-base-20261128-204709-01, lane ARMS) a gun's runtime processing of its shot (audio/gunVoices.ts
+    // GUN_VOICE_PROCESS: rate / gain of the existing clip); none = exactly as before
+    const proc = gunVoiceProcess(gun)?.Shot, pr = proc?.rate ?? 1, pg = proc?.gain ?? 1;
+    const base = own ? {cue: own, rate: 1, gain: 1} : shared;
+    const big = kind === 'shotgun', map = proc ? {cue: base.cue, rate: base.rate * pr, gain: base.gain * pg} : base, cue: CueId = map.cue;
     const clip = this.bank.pick(cue);
     if (clip) {
       const rate = rnd(0.97, 1.03) * map.rate;
@@ -1644,11 +1648,13 @@ export class Sfx {
     // `gun` (task studio-weapon-soundlab-audio-20261110-063407-01): the weapon's own magazine out / in (timed like its set's), or a break
     // action's barrels swinging open; the set's shared cues otherwise.
     const out = gunCue(gun, 'MagOut'), inn = gunCue(gun, 'MagIn'), open = gunCue(gun, 'BreakOpen');
+    // (task studio-surface-military-base-20261128-204709-01, lane ARMS) the gun's runtime processing of these cues (none = as before)
+    const proc = gunVoiceProcess(gun), pro = (o: PlayOpts, p?: {rate?: number; gain?: number}): PlayOpts => (p ? {...o, rate: (o.rate ?? 1) * (p.rate ?? 1), gain: (o.gain ?? 1) * (p.gain ?? 1)} : o);
     if (out && inn) {
       const T = time ?? (kind === 'pistol' ? (empty ? 1.65 : 1.4) : (empty ? 2.55 : 2.1));
-      this.play(v, out, {delay: 0.04});
-      if (empty) this.play(v, 'rifleMagDrop', kind === 'pistol' ? {delay: 0.42, gain: 0.6, rate: 1.3} : {delay: 0.62, gain: 0.8});
-      this.play(v, inn, {delay: T * 0.5});
+      this.play(v, out, pro({delay: 0.04}, proc?.MagOut));
+      if (empty) this.play(v, 'rifleMagDrop', pro(kind === 'pistol' ? {delay: 0.42, gain: 0.6, rate: 1.3} : {delay: 0.62, gain: 0.8}, proc?.MagDrop));
+      this.play(v, inn, pro({delay: T * 0.5}, proc?.MagIn));
     } else if (open) {
       this.play(v, open, {delay: 0.02});
     } else if (kind === 'pistol') {
@@ -1666,11 +1672,15 @@ export class Sfx {
       this.play(v, 'equip', {gain: 0.7, rate: 1.05});
     }
   }
-  reloadEnd(kind: WeaponSoundKind): void {
+  /** `gun` (task studio-surface-military-base-20261128-204709-01, lane ARMS): the reloaded weapon's id — its `boltRelease` processing
+   *  (audio/gunVoices.ts GUN_VOICE_PROCESS) replaces the set's release after an empty reload, and a semi-auto SHELL loader with one closes its
+   *  bolt instead of racking a pump; absent / no entry = exactly as before. */
+  reloadEnd(kind: WeaponSoundKind, gun?: string): void {
     this.reloadVoice = null;
-    if (kind === 'shotgun') { this.pump(); return; }
+    const bolt = gunVoiceProcess(gun)?.boltRelease;
+    if (kind === 'shotgun' && !bolt) { this.pump(); return; }
     const v = this.voice({send: 0.2});
-    if (this.lastReloadEmpty) this.play(v, 'rifleCharge', kind === 'pistol' ? {rate: 1.35, gain: 0.8} : {}); // charging handle / slide release
+    if (this.lastReloadEmpty) this.play(v, 'rifleCharge', bolt ? {rate: bolt.rate ?? 1, gain: bolt.gain ?? 1} : kind === 'pistol' ? {rate: 1.35, gain: 0.8} : {}); // charging handle / slide release
     else this.play(v, 'dryFire', {gain: 0.6, rate: 1.15}); // small seat/tap click
   }
   /** A break action closing (task studio-weapon-soundlab-audio-20261110-063407-01): the weapon's own barrels-snapped-shut cue, or the
@@ -1835,6 +1845,17 @@ export class Sfx {
     if (!this.live || !this.take('impact')) return;
     const v = this.voice({at: {x, y, z}, ref: 2, rolloff: 1.05, send: 0.5, pri: 0, maxDist: 50});
     this.play(v, IMPACT_CUE[surface], {delay: Math.random() * 0.008, jitter: 0.08});
+  }
+  /**
+   * Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): an armored zombie's plate / helmet breaking off (combat/armorHit.ts) —
+   * a LOUD clang: the sheet-metal hit layered over the metal impact, a little lower, louder and heard further than a bullet impact; it
+   * skips the impact token bucket (at most two per armored zombie, never lost among a burst's impacts).
+   */
+  armorClang(x: number, y: number, z: number): void {
+    if (!this.live) return;
+    const v = this.voice({at: {x, y, z}, ref: 3, rolloff: 1, send: 0.55, pri: 1, maxDist: 60, gain: 1.45});
+    this.play(v, 'impactSheetMetal', {jitter: 0.05, rate: 0.84});
+    this.play(v, 'impactMetal', {delay: 0.014, jitter: 0.05, rate: 0.9, gain: 0.8});
   }
   /**
    * Iteration 12 (AUDIO, user #5): player-confirmed enemy hit — the impactFlesh clip as a FOREGROUND listener-relative layer

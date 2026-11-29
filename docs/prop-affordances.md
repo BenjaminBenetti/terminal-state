@@ -709,6 +709,31 @@ Skyways / Office wreck models, loaded lazily under the `surface` family. Nothing
 - Tests: `tests/surface-kinds.test.ts` (names / boxes, both audits, physics class, the crate's lid / cavity / loot theme, geometry
   inside its box and grounded, wreck dims / catalogue / level family, renderer names / RenderIndex / sign-name atlas).
 
+#### The Military Base kinds (district version 3; task studio-surface-military-base-20261128-204709-01, lane KIT)
+The base compound's own kinds (`SURFACE_BASE_KINDS` in `gen/surface/kinds.ts`, the contract names / boxes of
+`docs/surface-military-base.md`, + the helipad's `srWindsock`). All are drawn procedurally (`gen/surface/kitMesh.ts`) in existing approved
+sets only: the sandbag plastic set tinted tan / olive (HESCO geotextile, sandbags), the brushed-steel wire / galvanised trim, painted steel
+(`steelDark`, olive enamel), the world ballast set tinted earthy (HESCO fill), the roller-shutter set (the tower's corrugated roof), purpose
+paints (boom arm stripes, windsock bands), the vinyl / canvas olive (flag, bunk pads). No model backs any of them; the contract's
+`srHeliWreck` / `srWreckHumvee` were dropped with the task's model plan (the base uses the existing wreck kinds). Nothing is storage, nothing
+is loose: every kind is static with its reason.
+
+| Kind | Openables audit | Physics audit | Scale check W×H×D (contact) |
+|---|---|---|---|
+| `srHesco` | `none` (decor; filled earthwork) | static `too heavy` (~3 t of fill) | see `SURFACE_SCALE` |
+| `srConcertina` | `none` (decor) | static `anchored` (picketed coil) | see `SURFACE_SCALE` |
+| `srWatchtower` | `none` (decor; open tower) | static `structure` | see `SURFACE_SCALE` |
+| `srBoomGate` | `exception` (equipment; sealed housing) | static `anchored`; the arm is visual only (raised / broken variants) | see `SURFACE_SCALE` |
+| `srGuardBooth` | `exception` (decor; a closed booth, door jammed, bare inside) | static `structure` | see `SURFACE_SCALE` |
+| `srFlagpole` | `none` (decor) | static `anchored` | see `SURFACE_SCALE` |
+| `srWeaponRack` | `none` (**surface**: open shelves, `PropDef.shelves`) | static `anchored` (arms racks are fastened to the structure) | see `SURFACE_SCALE` |
+| `srBunkBed` | `none` (decor; fixed pads, no drawers) | static `too heavy` (~65 kg welded double bunk) | see `SURFACE_SCALE` |
+| `srWindsock` | `none` (decor) | static `anchored` | see `SURFACE_SCALE` |
+
+- The weapon rack's shelves are declared open supports (`SR_WEAPON_RACK.shelves` → `PropDef.shelves`): the base-only guns lie on them
+  as layout pickups (lanes ARMS / GEN), never baked into the rack. The rack's own parts stay out of every shelf's clear volume (tested).
+- The bunk bed carries no loose bedding; its thin pads are fixed to the sprung decks like the cot's canvas.
+
 ## 6. Player-train fixtures (not layout prop kinds)
 Task train-lockbox-windows-20261101-232156. The player train's parts are built by `world/playerTrain.ts`, not from `PROP_DEFS`, so
 they sit outside the two audits; their classification is recorded here.

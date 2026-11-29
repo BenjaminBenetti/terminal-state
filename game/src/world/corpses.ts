@@ -56,6 +56,7 @@
 
 import * as THREE from 'three';
 import {archetypeOf, type EnemyActor} from '../ai/creatureArchetypes';
+import {applyArmorWorn, armorWorn} from '../ai/armoredGear'; // task studio-surface-military-base-20261128-204709-01 (lane ARMOR)
 import {CORPSE_TRAITS, corpseCarriable} from '../ai/corpseTrait'; // (task studio-corpse-market-shop-20261114-031614-01: every undead body is carriable — BB's too; the chipper keeps its own feedable check)
 import {enemyModelKeysFor} from '../ai/enemyModels';
 import {cosplayModelKeysFor, lingerieModelKeysFor} from '../ai/spawnLook';
@@ -375,11 +376,13 @@ export class CorpseSystem implements CorpseSystemApi {
     const h = this.host;
     if (!h.buildEnemyActor || !corpseCarriable(rec.arch)) return null;
     const index = Number(rec.id.slice(rec.id.lastIndexOf('#') + 1));
-    const spawn: ZombieSpawn = {x: 0, z: 0, yaw: 0, type: rec.type, area: 0, ...(rec.arch !== 'zombie' ? {archetype: rec.arch} : {}), ...(rec.look ? {look: rec.look} : {}), ...(rec.variant !== undefined ? {variant: rec.variant} : {})};
+    const spawn: ZombieSpawn = {x: 0, z: 0, yaw: 0, type: rec.type, area: 0, ...(rec.arch !== 'zombie' ? {archetype: rec.arch} : {}), ...(rec.look ? {look: rec.look} : {}), ...(rec.variant !== undefined ? {variant: rec.variant} : {}),
+      ...(rec.armored ? {armored: true as const} : {})}; // (task studio-surface-military-base-20261128-204709-01, lane ARMOR: an armored body is rebuilt armored)
     let built: {actor: EnemyActor; fallback: boolean};
     try { built = h.buildEnemyActor(spawn, index, rec.seed >>> 0, mulberry32((hashString(rec.id) ^ rec.seed) >>> 0)); } catch (err) { console.warn('corpses: a body could not be built', rec.id, err); this.counts.failed++; return null; }
     const a = built.actor;
     if (built.fallback || archetypeOf(a) !== rec.arch) { a.dispose(); this.counts.failed++; return null; } // (never another body standing in)
+    if (rec.armored && a.armor) applyArmorWorn(a.armor, rec.armored); // (lane ARMOR: a piece shot off before it died stays off)
     a.beginRagdoll(); // the mixer stops; animate / syncTransform leave the bones alone
     a.brain.damage(1e9, rec.x, rec.z); // (a corpse's brain: dead — a hit target like any corpse, never an enemy; it is in no AI list)
     const s = rec.scale ?? a.scale;
@@ -529,6 +532,7 @@ export class CorpseSystem implements CorpseSystemApi {
       x: 0, y: 0, z: 0, q: [0, 0, 0, 1], scale: r5(z.scale)};
     if (spawn?.look) rec.look = spawn.look;
     if (spawn?.variant !== undefined) rec.variant = spawn.variant; // (a family with several bodies: the Screacher's sc01..sc04)
+    if (z.armor) rec.armored = armorWorn(z.armor); // (task studio-surface-military-base-20261128-204709-01, lane ARMOR: the pieces it still wears)
     // the world forgets the enemy: no AI / hit list / identity; its kill is remembered now (never respawned, whatever happens to the body)
     const i = h.zombies.indexOf(z);
     if (i >= 0) h.zombies.splice(i, 1);

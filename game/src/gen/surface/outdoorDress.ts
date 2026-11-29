@@ -60,6 +60,11 @@ export interface DressCtx {
   /** The checkpoint's no-clutter box (m) and street ids per segment (SurfaceStreet ids). */
   safe: SRect;
   streetOfSegment: number[];
+  /**
+   * (district v3 only, task studio-surface-military-base-20261128-204709-01) The truck's route to the Military Base's access road
+   * (gen/surface/baseSite.ts truckRouteKeep): no blocked span, roadblock or rubble on these segments / junction groups. Absent = v1 / v2.
+   */
+  keep?: {segments: ReadonlySet<number>; groups: ReadonlySet<number>};
 }
 
 const toM = (r: CR): SRect => ({x0: r.x0 * CELL, z0: r.y0 * CELL, x1: r.x1 * CELL, z1: r.y1 * CELL});
@@ -157,7 +162,7 @@ function blockedSpans(c: DressCtx, out: DressOut): void {
   const {f, plans} = c;
   const P = f.blocks[plans.portal], D = f.blocks[plans.depot];
   const cand = f.segments.filter(s => s.line.rank === 'street' && !s.line.perimeter && (s.run === 'z' ? crH(s.r) : crW(s.r)) >= 60
-    && !rectsTouch(s.r, P.kerb, 2) && !rectsTouch(s.r, D.kerb, 2) && !inSafe(c.safe, s.r) && !c.gm.rail.some(r => rectsTouch(r, s.r)));
+    && !rectsTouch(s.r, P.kerb, 2) && !rectsTouch(s.r, D.kerb, 2) && !inSafe(c.safe, s.r) && !c.gm.rail.some(r => rectsTouch(r, s.r)) && !c.keep?.segments.has(s.id));
   rng.shuffle(cand);
   const target = rng.int(3, 5);
   const cut = new Set<number>();
@@ -199,6 +204,14 @@ function blockedSpans(c: DressCtx, out: DressOut): void {
 // ---------------------------------------------------------------------------------------------------------------------------
 // Ruin: spills beside collapsed buildings, collapsed corners of damaged shells
 
+/** (v3) Does a cell rect reach a carriageway (segment or junction group) of the truck's kept route? */
+function onRoute(c: DressCtx, r: CR): boolean {
+  const k = c.keep!;
+  for (const id of k.segments) if (rectsTouch(c.f.segments[id].r, r)) return true;
+  for (const id of k.groups) if (rectsTouch(c.gm.groupRect[id], r)) return true;
+  return false;
+}
+
 function spills(c: DressCtx, out: DressOut): void {
   const rng = c.rng.fork('ruin');
   const g = c.kit.g, cls = c.gm.cls;
@@ -211,6 +224,7 @@ function spills(c: DressCtx, out: DressOut): void {
     const rect: CR = s === 'N' ? {x0: a0, x1: a1, y0: r.y0 - depth, y1: r.y0} : s === 'S' ? {x0: a0, x1: a1, y0: r.y1, y1: r.y1 + depth}
       : s === 'W' ? {x0: r.x0 - depth, x1: r.x0, y0: a0, y1: a1} : {x0: r.x1, x1: r.x1 + depth, y0: a0, y1: a1};
     if (inSafe(c.safe, rect)) return false;
+    if (c.keep && onRoute(c, rect)) return false; // (v3: never rubble on the truck's route to the base)
     let n = 0;
     for (let y = rect.y0; y < rect.y1; y++) for (let x = rect.x0; x < rect.x1; x++) if (g.inBounds(x, y) && spillOk(g.idx(x, y))) n++;
     if (n < Math.max(6, (crW(rect) * crH(rect)) * 0.6)) return false;
@@ -253,7 +267,7 @@ function spills(c: DressCtx, out: DressOut): void {
 function roadblockAndBus(c: DressCtx, out: DressOut): void {
   const rng = c.rng.fork('roadblock');
   const sc = {x: (c.safe.x0 + c.safe.x1) / 2, z: (c.safe.z0 + c.safe.z1) / 2};
-  const avs = c.f.segments.filter(s => s.line.rank === 'avenue' && (s.run === 'z' ? crH(s.r) : crW(s.r)) >= 80 && !inSafe(c.safe, s.r) && !out.blocked.has(s.id));
+  const avs = c.f.segments.filter(s => s.line.rank === 'avenue' && (s.run === 'z' ? crH(s.r) : crW(s.r)) >= 80 && !inSafe(c.safe, s.r) && !out.blocked.has(s.id) && !c.keep?.segments.has(s.id));
   const far = avs.filter(s => Math.hypot((s.r.x0 + s.r.x1) / 2 * CELL - sc.x, (s.r.y0 + s.r.y1) / 2 * CELL - sc.z) > 110);
   const rb = far.length ? rng.pick(far) : null;
   if (rb) {

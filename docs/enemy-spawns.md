@@ -908,6 +908,78 @@ is unchanged, and the roster censuses on this page do not include them.
   them, once: the same seed gives the same additions on every revisit, Continue, Retry and import, and a killed one stays dead.
 - **Tests.** `game/tests/irradiated-spawns.test.ts`.
 
+### Armored soldier zombies (the Military Base only)
+
+<!-- Task studio-surface-military-base-20261128-204709-01 (lane ARMOR). User: "Add visibly distinct, stronger armored zombie enemies
+exclusive to the base. Give their body armor a real, readable gameplay effect, not just a tint." -->
+
+`game/src/ai/armoredZombie.ts` (the rule and numbers), `game/src/ai/armoredGear.ts` (the worn pieces), `game/src/ai/armorGrade.ts`
+(their drab), `game/src/combat/armorHit.ts` (the one armour step of every bullet path). Placement belongs to the district generator:
+`docs/surface-military-base.md`.
+
+- **Who.** A spawn tagged `ZombieSpawn.armored = true`. Only the surface district's Military Base places them. They are ordinary
+  infected of either type: `isArmored` ignores the tag on a special family. Every other spawn of every level is unchanged.
+- **The zombie.** `ARMORED_STATS` (`ai/brain.ts`) has priority over the irradiated and sprinter stats and over the plain type (`spawnStats`). An
+  armored zombie never sprints, and the sprinter roll skips it by index, so no other spawn's tag moves. It has 1.4× its type's hp (shambler 140,
+  coated 231) and 1.25× its swipe (12.5 / 18.75). A hit staggers it only from 35 damage (`ZombieStats.staggerMin`; 20 for everyone
+  else). Its speed, senses and reach are its type's.
+- **The armour.** A **plate** (the plate carrier, 120 hp) covers the torso hit zone and a **helmet** (60 hp) covers the head zone. Limbs are
+  bare.
+  - A round, pellet or blow on a standing piece passes only `pen` of its damage. The pen applies after falloff and the part
+    multiplier, so the headshot bonus applies to what gets through.
+  - The rest of the hit is spent on the piece's hp. When that is used up, the piece breaks off and the remainder of that hit goes
+    through. Later hits on that zone deal full damage.
+  - `pen` is `WeaponDef.armorPen` when the weapon sets one (the base's three guns). Otherwise it is the per-caliber default:
+    9 mm 0.15, 12 gauge 0.2 per pellet, 5.56 0.35, .50 AE 0.8, melee 0.3, any other caliber 0.25. It is at least 0.05, so no hit is
+    ever zero.
+  - Fire, explosions, acid, the Blightbelly burst and the train's armour deal damage without a hit zone, so they ignore the armour.
+- **What the player sees and hears.**
+  - **A hit a standing piece took.** Metal sparks with no decal (`fx.impact` 'metal') and the metal ring (`sfx.impact` 'metal'),
+    rung once per enemy per trigger pull for a shotgun's pellets. There is no wound, blood, flesh piece, flesh hit confirm or skull
+    crack, and a helmet-stopped round is no headshot. When every hit of a trigger pull or swing met armour, the hit marker is the
+    blue-grey "steel" X.
+  - **A break.** The louder clang (`sfx.armorClang`). The worn piece disappears, and a rigid copy of it is thrown off along the
+    shot through the bounded chunk physics (`physics/chunks.ts spawnFlesh`, at most 24 chunks, sleeping, faded). The rest of a pellet
+    volley then hits flesh normally.
+  - **Kill and ragdoll** work as for any zombie.
+  - **Paths.** The player's rounds and pellets (`Game.fire`), melee (`Game.meleeContact`) and the train's roof sentry
+    (`world/sentryTurret.ts`) all go through `enemyArmorHit`.
+- **The look.**
+  - The helmet and plate carrier are the EXISTING approved gear derivatives (`office-gear-helmet.glb`, `office-gear-armor-vest.glb`;
+    they are preloaded at boot with the gear icons, so no level asset family changes). They are rigid meshes on the Head and Chest
+    bones, so they follow every clip, the ragdoll and a carried body.
+  - Each piece is fitted per look from the body's measured skin-weighted bounds at the rest pose. The helmet is scaled uniformly to
+    the cranium; the carrier sits just outside the torso and its worn top.
+  - Their base colour maps get a deterministic OKLab drab grade on a cloned material (`ARMOR_DRAB`: olive-drab helmet, olive / khaki
+    carrier). This is processing of the generated maps: the gear items and the shipped files keep their own look.
+  - The wardrobe is the soldier pool (`ARMORED_LOOK_POOL`): cargo pants, no hat, a gas mask or respirator on about half, and a plain
+    top or a trench coat.
+  - Without the gear files (Node, a failed load) the pieces are a labelled olive stand-in of primitives.
+- **Streams.** An armored spawn's actor draws from its own stream (`mulberry32(hashString('armored-actor:<index>', seed))`, like the
+  irradiated). The level stream never moves for it, and the look is hash-seeded like every look.
+- **Saves.** A kill is remembered by spawn index (`memory.killed`) like every spawn. The armour state is NOT saved: a living armored
+  zombie is rebuilt with full armour on a revisit, Continue or Retry. A carried body records which pieces it still wore
+  (`BodyRecordJSON.armored`), so a piece shot off stays off on the rebuilt body.
+- **Shots to kill** (full-damage range, every hit on the named zone; `armored-zombie.test.ts` pins the numbers). The base guns use the
+  brief's figures (lane ARMS owns the final defs) and a head multiplier of 2.4 is assumed for them:
+
+  | Weapon | Shambler 140: torso / head / limbs | Coated 231: torso / head / limbs | Plate off after (torso pulls) | Plain shambler: torso / head |
+  |---|---|---|---|---|
+  | Pistol (17, 9 mm 0.15) | 16 / 5 / 12 | 21 / 8 / 20 | 9 | 6 / 3 |
+  | Rifle (24, 5.56 0.35) | 11 / 4 / 9 | 15 / 5 / 14 | 8 | 5 / 2 |
+  | Pump shotgun (15 × 9, 0.2) | 2 / 1 / 2 | 3 / 2 / 3 | 2 | 1 / 1 |
+  | Barrage (22, pen 0.45) | 12 / 4 / 10 | 16 / 6 / 15 | 10 | 5 / 2 |
+  | Breacher (11 × 13, pen 0.2) | 2 / 1 / 2 | 3 / 2 / 3 | 2 | 1 / 1 |
+  | Magistrate (75, pen 0.85) | 3 / 1 / 3 | 4 / 2 / 5 | 11 (it kills first) | 2 / 1 |
+
+- **Tests.**
+  - `game/tests/armored-zombie.test.ts`: the rule, numbers, stats priority, sprinter exclusion and wardrobe pool.
+  - `game/tests/armored-zombie-actor.test.ts`: the real `Game.buildEnemyActor` and `Game.fire` on shells over a generated station;
+    pellets, the helmet, an untagged zombie unchanged, the roof sentry, determinism, the body record and the drab on the shipped
+    maps.
+  - Opt-in CPU pictures: `ARMOR_PICTURES=1` with `game/tests/armored-zombie-pictures.preview.test.ts`, written to
+    `qa-artifacts/surface-military-base/`.
+
 ### Census with the roster
 
 100 generated levels per level kind, level seeds `1201 + 7919 k`, k = 0..99, through the registered generators, then the pass at

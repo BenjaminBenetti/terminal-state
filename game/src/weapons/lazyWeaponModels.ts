@@ -11,12 +11,20 @@ import {WEAPON_VARIETY_MODELS} from '../assets/weaponVarietyModels.generated';
 import {FLAMETHROWER_ID} from '../fire/flamethrowerSpec';
 import {VARIETY_WEAPON_IDS, isVarietyWeapon} from './varietyIds';
 import {PUTTER_MODEL} from '../assets/putterModel.generated'; // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY)
+import {BASE_ARMS_MODELS} from '../assets/baseArmsModels.generated'; // task studio-surface-military-base-20261128-204709-01 (lane ARMS)
+import {BASE_WEAPON_IDS} from '../items/militaryBaseIds';
 
 /**
  * The lazily delivered weapon models that are not weapon-variety identities: item id -> its cooked registry row. Task
  * studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): + the mini-golf PUTTER (placed only on the course's front desk; never a find).
+ * Task studio-surface-military-base-20261128-204709-01 (lane ARMS): + the Military Base's three base-only guns (items/militaryBaseIds.ts;
+ * placed only in the base: never a find). They always take the lazy route; until the cook has delivered a model (assets/baseArmsModels.
+ * generated.ts) its url is empty, so lazyWeaponModelUrl answers null ('undelivered': no fetch, the stand-in / no held model).
  */
-const EXTRA_MODELS: Readonly<Record<string, {readonly url: string}>> = {[FLAMETHROWER_ID]: FLAMETHROWER_MODEL, [PUTTER_MODEL.itemId]: PUTTER_MODEL};
+const EXTRA_MODELS: Readonly<Record<string, {readonly url: string}>> = {
+  [FLAMETHROWER_ID]: FLAMETHROWER_MODEL, [PUTTER_MODEL.itemId]: PUTTER_MODEL,
+  ...Object.fromEntries(BASE_WEAPON_IDS.map(id => [id, {url: BASE_ARMS_MODELS[id]?.url ?? ''}])),
+};
 
 /** Their ids (sorted). */
 export const LAZY_EXTRA_WEAPON_IDS: readonly string[] = Object.keys(EXTRA_MODELS).sort();
