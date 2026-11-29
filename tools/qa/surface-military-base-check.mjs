@@ -16,7 +16,7 @@ const ARGS = process.argv.slice(2), POS = ARGS.filter(a => !a.startsWith('--'));
 const opt = (k, d) => (ARGS.find(a => a.startsWith(`--${k}=`)) ?? `--${k}=${d}`).slice(k.length + 3);
 const out = path.resolve(POS[0] ?? 'qa-artifacts/surface-military-base/browser');
 const SIZE = opt('size', '640x360').split('x').map(Number), QUALITY = opt('quality', 'low'), LIGHTING = opt('lighting', 'off');
-const NETWORK_SEED = Number(opt('network', '1')), GUARD_GIB = 10, STOP_GIB = Number(opt('stop', '9.8'));
+const NETWORK_SEED = Number(opt('network', '1')), GUARD_GIB = 10, STOP_GIB = Number(opt('stop', '9.8')), VIEWS = opt('views', 'all').split(',');
 fs.mkdirSync(out, {recursive: true});
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const anon = () => { try { const s = fs.readFileSync('/sys/fs/cgroup/memory.stat', 'utf8'); const g = k => Number(new RegExp(`^${k} (\\d+)$`, 'm').exec(s)?.[1] ?? 0); return g('anon') + g('shmem'); } catch { return 0; } };
@@ -61,12 +61,13 @@ await withBrowserLock(async () => {
       await sleep(400);
       const file = path.join(out, `${String(report.shots.length + 1).padStart(2, '0')}-${name}.png`);
       await page.screenshot({path: file});
-      const pos = await ev(() => { const g = window.__game; return {x: +g.player.x.toFixed(1), z: +g.player.z.toFixed(1), hp: g.player.hp, exposure: g.gas?.exposure ? {...g.gas.exposure} : null}; }).catch(e => String(e));
+      const pos = await ev(() => { const g = window.__game; return {x: +g.player.x.toFixed(1), y: +g.player.y.toFixed(2), z: +g.player.z.toFixed(1), hp: g.player.hp, exposure: g.gas?.exposure ? {...g.gas.exposure} : null}; }).catch(e => String(e));
       report.shots.push({name, file: path.basename(file), note, gib: gib(), draws: await drawStats(), hud: await hudText(), pos, ...extra});
       step(`shot ${name}`, {note});
       save();
     };
     const pose = async (name, note, x, z, tx, tz, ty, extra) => {
+      if (!VIEWS.includes('all') && !VIEWS.includes(name)) return false;
       if (!headroom(name)) return false;
       await heal(); await face(x, z, tx, tz, ty); await frames(45); await heal();
       await shot(name, note, extra);
@@ -89,6 +90,15 @@ await withBrowserLock(async () => {
     step('rode up', {up, seconds: (Date.now() - t2) / 1000, state: await ev(() => window.__game.state).catch(e => String(e))});
     if (!up?.ok) throw new Error(`ride up failed: ${JSON.stringify(up)}`);
     await waitState('playing', 300);
+    // (tent-first staging, PR #151: the up-crossing releases into the STAGED tent while the street is still being built behind the held
+    // flap — wait for the swap to the district's real tent and the flap's release before any view leaves the tent)
+    const waitFor = async (fn, capS) => { const r0 = Date.now(); while (Date.now() - r0 < capS * 1000 && !report.guard) { if (await ev(fn).catch(() => false)) return true; await sleep(1000); } return false; };
+    const tSwap = Date.now();
+    const swapped = await waitFor(() => !window.__game.surfaceTentShell && !window.__game.transitGap, 1500);
+    const released = await waitFor(() => window.__game.surfaceTentStage?.phase === 'idle', 1500);
+    step('street built and released', {swapped, released, waitedS: (Date.now() - tSwap) / 1000, stage: await ev(() => window.__LL.surfaceTentStage()).catch(e => String(e)),
+      build: await ev(() => { const b = window.__game.journeyBuildStats; return b && {workMs: Math.round(b.workMs), steps: b.steps, last: Object.keys(b.stages).slice(-2)}; }).catch(e => String(e))});
+    if (!swapped || !released) throw new Error('the district street never finished building');
     await frames(60);
     step('district draws (arrival)', await drawStats());
     const S = await ev(() => { const L = window.__game.layout, s = L.surface, b = s?.base; if (!b) return {v: s?.v ?? null, base: null};
@@ -106,11 +116,13 @@ await withBrowserLock(async () => {
     const city = dA > dB ? {x: R.ax, z: R.az} : {x: R.bx, z: R.bz};
     const ux = (G.x - city.x) / Math.hypot(G.x - city.x, G.z - city.z), uz = (G.z - city.z) / Math.hypot(G.x - city.x, G.z - city.z);
     await pose('road-approach', 'the access road ~45 m out, facing the gate: HESCO front, watchtowers, gate dressing, restricted boards', G.x - ux * 45, G.z - uz * 45, G.x, G.z, 2.5);
-    await pose('gate', 'the vehicle gate ~12 m out: Meshy boom gate + guard booth, HESCO units, boards', G.x - ux * 12 + uz * 3, G.z - uz * 12 - ux * 3, G.x, G.z, 1.4);
+    const boom = S.props.find(p => p.kind === 'srBoomGate') ?? G;
+    await pose('gate', 'the vehicle gate ~8 m out, aimed at the boom gate: Meshy boom gate + guard booth, HESCO units, boards', G.x - ux * 8 + (boom.x - G.x) * 0.5, G.z - uz * 8 + (boom.z - G.z) * 0.5, boom.x, boom.z, 1.0);
     const tower = S.props.find(p => p.kind === 'srWatchtower');
     if (tower) await pose('watchtower', 'a corner watchtower (Meshy) from ~10 m', tower.x - ux * 10, tower.z - uz * 10, tower.x, tower.z, 4.5);
     const heli = S.props.find(p => p.kind === 'srHeliWreck'), pad = S.helipad;
-    if (heli && pad) await pose('helipad', 'the helipad: pad paint, the helicopter wreck beside it, the windsock', pad.x + (pad.x - heli.x) * 1.4 + 6, pad.z + (pad.z - heli.z) * 1.4 + 6, heli.x, heli.z, 2);
+    if (heli && pad) { const hd = Math.hypot(pad.x - heli.x, pad.z - heli.z) || 1;
+      await pose('helipad', 'from the helipad marking ~6 m past its centre, facing the helicopter wreck beside the pad', pad.x + (pad.x - heli.x) / hd * 6, pad.z + (pad.z - heli.z) / hd * 6, heli.x, heli.z, 1.5); }
     const hum = S.props.find(p => p.kind === 'srWreckHumvee');
     if (hum) await pose('hardstand', 'the motor-pool hardstand: the utility-truck wreck among the army trucks', hum.x + 7, hum.z + 7, hum.x, hum.z, 1.2);
     const rackFind = S.finds.find(f => f.itemId === 'barrage') ?? S.finds[0];
@@ -119,7 +131,9 @@ await withBrowserLock(async () => {
       const fx = rack ? -Math.sin(rack.rot) : 0, fz = rack ? -Math.cos(rack.rot) : 1;
       // stand in front of the rack (its front = local +Z rotated by rot)
       const sx = rack ? rack.x + Math.sin(rack.rot) * 1.9 : rackFind.x + 1.5, sz = rack ? rack.z + Math.cos(rack.rot) * 1.9 : rackFind.z;
-      await pose('armory-rack', `an armory weapon rack (Meshy) with the ${rackFind.itemId} pickup on its shelf`, sx, sz, rack?.x ?? rackFind.x, rack?.z ?? rackFind.z, (rackFind.y ?? 0) + 0.6, {rack, find: rackFind, fx, fz});
+      // (the vault is unlit: the flashlight on for this view, key F as a player would)
+      if (VIEWS.includes('all') || VIEWS.includes('armory-rack')) { await page.keyboard.press('KeyF'); await frames(5); }
+      await pose('armory-rack', `an armory weapon rack (Meshy) with the ${rackFind.itemId} pickup on its shelf (flashlight on)`, sx, sz, rack?.x ?? rackFind.x, rack?.z ?? rackFind.z, (rackFind.y ?? 0) + 0.6, {rack, find: rackFind, fx, fz});
     }
     const crate = S.crates?.[0];
     if (crate) await pose('ammo-crate', `an ammo crate (Meshy body on the hand truck), table ${crate.table}`, crate.pose.x + 1.6, crate.pose.z + 1.2, crate.pose.x, crate.pose.z, 0.5);

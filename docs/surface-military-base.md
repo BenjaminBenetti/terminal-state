@@ -94,8 +94,17 @@ derivatives are cooked by `tools/asset-pipeline/props/build-military-base-kit.mj
   Credits are in the marked `CREDITS.md` section.
 - `world/surface/kit.ts` instances the models at scale 1 through the lazy library (`SURFACE_KIT_MODEL_FILES` /
   `surfaceKitModelKeysFor`). A missing model draws a plain stand-in box, never nothing.
+- The same route made two more model sets, each with its own cook, registry, provenance and `CREDITS.md` section:
+  - **The wheeled ammo crate** (`train-ammo-crate.glb`, `tools/asset-pipeline/props/build-ammo-crate.mjs`). The Meshy body sits on
+    the existing hand truck. Its lid is the model's own island, split at the seam and hinged. It is in the player train's model
+    catalogue, so a crate brought home draws at every later stop.
+  - **The armored zombies' helmet and plate carrier** (`enemy-armored-{helmet,carrier}.glb`,
+    `tools/asset-pipeline/enemy/build-armored-gear.mjs`). They are fitted per body at runtime on the Head / Chest bones and loaded
+    at boot in every level, so a carried armored corpse still draws in the train.
 - The raw masters, conditioning images and job ledger stay private in the task folder (outside Git).
 - The concertina and the flagpole stay procedural in existing approved sets.
+- The three guns stay processed from approved models (see the weapons table). The Magistrate keeps its processed pistol body: its
+  Meshy request is held as uncertain in the ledger and is never re-sent.
 
 ## Armored zombies (lane ARMOR)
 
