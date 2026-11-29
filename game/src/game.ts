@@ -1341,8 +1341,8 @@ export class Game {
     await preloadSprayCan();
     await preloadFuelCanModel(); // task train-fuel-system (lane PORT): the fuel-can GLB before item templates / icons (a failure -> the fallback box)
     await preloadGrenadeModels(); // task studio-refinement-batch-20261113-035659-01: the acid / lure grenade GLBs (a failure -> the fallback cylinder)
-    await preloadBeerLabels(); // task studio-market-bar-20261108-225231-01 (lane BEER): the beer bottles' Codex label atlas (a failure -> plain paper labels)
     await armorPieces; // task studio-surface-military-base-20261128-204709-01 (lane ARMOR): the armored zombies' Meshy helmet / plate carrier, resident in every level (a failure -> the worn stand-in)
+    await preloadBeerLabels(); // task studio-market-bar-20261108-225231-01 (lane BEER): the beer bottles' Codex label atlas (a failure -> plain paper labels)
     registerItemModels(m as unknown as Record<string, import('three/addons/loaders/GLTFLoader.js').GLTF | undefined>);
     const consumables: Record<string, THREE.Object3D> = {};
     for (const id of Object.values(ITEMS).filter(d => d.kind === 'consumable' || d.kind === 'throwable').map(d => d.id)) {
