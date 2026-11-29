@@ -26,6 +26,10 @@ export const SURFACE_FACADES = [
   {id: 'civic-stone', look: 'stone / dressed-block civic building: tall windows, a stepped entrance with a canopy, the institution name over the door', kinds: ['civic']},
   {id: 'transit-headhouse', look: 'subway entrance headhouse: low steel-and-glass canopy over a stair down, the line roundel / station name over the mouth', kinds: ['civic']},
   {id: 'tent-canvas', look: 'military command tent: olive canvas over a frame, a roll-up flap door, guy ropes / stakes', kinds: ['civic']},
+  // (task studio-surface-military-base-20261128-204709-01, lane LOOK: district v3, the Military Base's buildings only)
+  {id: 'military-block', look: 'painted concrete-block barracks / HQ / gatehouse / armory: small punched (or high) windows, a flat roof behind a plain parapet, the building number stencilled on a plaque by the door (runtime text)',
+    kinds: ['military']},
+  {id: 'military-hangar', look: 'corrugated steel motor-pool garage: large roller doors along the apron, a high clerestory band, a low-pitch roof behind a short parapet', kinds: ['military']},
 ] as const satisfies readonly SurfaceFacade[];
 
 export type SurfaceFacadeId = typeof SURFACE_FACADES[number]['id'];
