@@ -95,7 +95,8 @@ function checkCrates(L: StationLayout, tag: string): string {
   expect(recs.map(r => r.uid), tag).toEqual(['eq-1', 'eq-2', 'eq-3']);
   expect(stationEquipmentProblem({v: 1, here: recs}), tag).toBeNull();
   recs.forEach((r, i) => {
-    const p = crates[i].pose, rows = new Set(AMMO_CRATE_LOOT[crates[i].table].items.map(x => x[0]));
+    // (the table names were checked above: exactly AMMO_CRATE_TABLES' own)
+    const p = crates[i].pose, rows = new Set(AMMO_CRATE_LOOT[crates[i].table as (typeof AMMO_CRATE_TABLES)[number]].items.map(x => x[0]));
     expect([r.kind, r.x, r.y, r.z, r.yaw, r.level], `${tag} record ${i}`).toEqual([AMMO_CRATE_KIND, r4(p.x), r4(p.y), r4(p.z), r4(p.yaw), p.level]);
     const st = (r.slots ?? []).filter(Boolean);
     expect(st.length, `${tag} record ${i} holds rounds`).toBeGreaterThan(0);
