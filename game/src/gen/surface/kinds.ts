@@ -14,8 +14,11 @@
 //  - rule 4: nothing loose is part of any kind (the radio's handset is on its cord; the cot has no bedding; the map table is bare —
 //    lane LIFE draws the dynamic map onto its top);
 //  - rule 5: SURFACE_SCALE (scale-check renders beside the runtime-scaled zombie, viewed).
-// (Task studio-surface-military-base-20261128-204709-01, lane KIT: + SURFACE_BASE_KINDS, the Military Base's kinds — all procedural, all
-// static, none storage; the same shared-table spreads carry them.)
+// (Task studio-surface-military-base-20261128-204709-01, lane KIT: + SURFACE_BASE_KINDS, the Military Base's kinds — all static, none
+// storage; the same shared-table spreads carry them. Auth-recovery continuation: the model-backed ones (SURFACE_BASE_MODEL_KINDS) draw the
+// accepted Meshy models of assets/surfaceBaseKit.generated.ts — Codex initial design -> Meshy T2.5, Meshy maps kept — and their boxes /
+// shapes are the cooked models' MEASURED ones; the concertina and the flagpole stay procedural, the windsock is the model's head on a
+// procedural mast.)
 // Wrecks reuse EXISTING models only (no generation): the Skyways street wrecks (assets/skywaysProps.generated.ts, user-supplied community
 // Meshy sources, provenance in assets/derivatives/) and the Office's car / bus wrecks (assets/officeAssets.ts). Their boxes are the
 // models' MEASURED runtime bounds (w = length along X, nose +X): instanced at scale 1 by the builder's non-uniform fit.
@@ -23,6 +26,7 @@
 import type {PropDef} from '../props';
 import type {DamageClass, PhysMat, StaticWhy} from '../../damage/materials';
 import {SKYWAYS_PROP_MODELS} from '../../assets/skywaysProps.generated';
+import {SURFACE_BASE_KIT, SURFACE_BASE_KIT_SHAPE, type SurfaceBaseKitModel} from '../../assets/surfaceBaseKit.generated';
 
 export const SURFACE_STREET_KINDS = ['srSandbagWall', 'srJerseyBarrier', 'srTrafficCone', 'srFireHydrant', 'srStreetLamp', 'srTrafficSignal', 'srStreetSign',
   'srChainFence', 'srBollard'] as const;
@@ -30,26 +34,40 @@ export const SURFACE_CHECKPOINT_KINDS = ['srMapTable', 'srFieldRadio', 'srCot', 
 export const SURFACE_WRECK_KINDS = ['srWreckSedanStripped', 'srWreckSedanRust', 'srWreckSedanBurnt', 'srWreckSuv', 'srWreckArmyTruck', 'srWreckCar', 'srWreckBus'] as const;
 /**
  * (task studio-surface-military-base-20261128-204709-01, lane KIT) THE MILITARY BASE kinds (district v3: docs/surface-military-base.md, the
- * contract's names and boxes; + srWindsock, the helipad's windsock). All procedurally drawn in existing approved material sets (gen/surface/
- * kitMesh.ts) — the final look: no model backs any of them (the contract's srHeliWreck / srWreckHumvee were dropped with the task's Meshy
- * plan; the base's vehicle wrecks are the existing SURFACE_WRECK_KINDS).
+ * contract's names; + srWindsock, the helipad's windsock; + the auth-recovery continuation's srHeliWreck / srWreckHumvee, appended). The
+ * model-backed ones are SURFACE_BASE_MODEL_KINDS; srConcertina / srFlagpole stay procedural (gen/surface/kitMesh.ts), srWindsock draws its
+ * model head on a procedural mast.
  */
 export const SURFACE_BASE_KINDS = ['srHesco', 'srConcertina', 'srWatchtower', 'srBoomGate', 'srGuardBooth', 'srFlagpole', 'srWeaponRack', 'srBunkBed',
-  'srWindsock'] as const;
+  'srWindsock', 'srHeliWreck', 'srWreckHumvee'] as const;
+/**
+ * (auth-recovery continuation, lane KIT) The base kinds drawn from an accepted Meshy model (assets/surfaceBaseKit.generated.ts; world/surface/
+ * kit.ts instances it at scale 1 in the cooked prop frame; the lazy library's 'surface' family). srWindsock: only its head (+ the procedural
+ * mast).
+ */
+export const SURFACE_BASE_MODEL_KINDS = ['srHesco', 'srWatchtower', 'srBoomGate', 'srGuardBooth', 'srWeaponRack', 'srBunkBed', 'srWindsock', 'srHeliWreck',
+  'srWreckHumvee'] as const;
 export const SURFACE_KINDS = [...SURFACE_STREET_KINDS, ...SURFACE_CHECKPOINT_KINDS, ...SURFACE_WRECK_KINDS, ...SURFACE_BASE_KINDS] as const;
 export type SurfaceWreckKind = (typeof SURFACE_WRECK_KINDS)[number];
 export type SurfaceBaseKind = (typeof SURFACE_BASE_KINDS)[number];
+export type SurfaceBaseModelKind = (typeof SURFACE_BASE_MODEL_KINDS)[number];
 export type SurfaceKind = (typeof SURFACE_KINDS)[number];
-/** The procedurally drawn kinds (gen/surface/kitMesh.ts): everything but the wrecks (models) and the crate (world/openables.ts draws it). */
-export type SurfaceDrawnKind = Exclude<SurfaceKind, SurfaceWreckKind | 'srMilitaryCrate'>;
+/**
+ * The procedurally drawn kinds (gen/surface/kitMesh.ts): everything but the wrecks (models), the base's model kinds (except the windsock's
+ * mast) and the crate (world/openables.ts draws it).
+ */
+export type SurfaceDrawnKind = Exclude<SurfaceKind, SurfaceWreckKind | Exclude<SurfaceBaseModelKind, 'srWindsock'> | 'srMilitaryCrate'>;
 
 const KIND_SET: ReadonlySet<string> = new Set(SURFACE_KINDS);
 const WRECK_SET: ReadonlySet<string> = new Set(SURFACE_WRECK_KINDS);
 const BASE_SET: ReadonlySet<string> = new Set(SURFACE_BASE_KINDS);
+const BASE_MODEL_SET: ReadonlySet<string> = new Set(SURFACE_BASE_MODEL_KINDS);
 export const isSurfaceKind = (k: string): k is SurfaceKind => KIND_SET.has(k);
 export const isSurfaceWreckKind = (k: string): k is SurfaceWreckKind => WRECK_SET.has(k);
 export const isSurfaceBaseKind = (k: string): k is SurfaceBaseKind => BASE_SET.has(k);
-export const isSurfaceDrawnKind = (k: string): k is SurfaceDrawnKind => KIND_SET.has(k) && !WRECK_SET.has(k) && k !== 'srMilitaryCrate';
+export const isSurfaceBaseModelKind = (k: string): k is SurfaceBaseModelKind => BASE_MODEL_SET.has(k);
+export const isSurfaceDrawnKind = (k: string): k is SurfaceDrawnKind =>
+  KIND_SET.has(k) && !WRECK_SET.has(k) && k !== 'srMilitaryCrate' && (!BASE_MODEL_SET.has(k) || k === 'srWindsock');
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // Shapes the other lanes read (prop frame, metres)
@@ -77,47 +95,95 @@ export const srStreetSignVariant = (a: number, b?: number): number => (a + 1) + 
 /** The street ids a street-sign variant names (-1 = none). */
 export const srStreetSignStreets = (variant: number): {a: number; b: number} => ({a: (variant % SIGN_SPAN) - 1, b: Math.floor(variant / SIGN_SPAN) - 1});
 
-// (task studio-surface-military-base-20261128-204709-01, lane KIT) the Military Base kinds' shapes other lanes read (prop frame, metres)
+// (task studio-surface-military-base-20261128-204709-01, lane KIT) the Military Base kinds' shapes other lanes read (prop frame, metres).
+// Auth-recovery continuation: the model-backed kinds' boxes and shapes are what the cook MEASURED on the accepted models
+// (SURFACE_BASE_KIT_SHAPE / SURFACE_BASE_KIT dims, tools/asset-pipeline/props/build-military-base-kit.mjs): a box = the model's footprint
+// rounded up to the centimetre, its height the model's (parts above head height may overhang it: recorded in SURFACE_SCALE).
 
-/** HESCO bastion section: two 1.05 m cells along local X, a welded-mesh cage round a geotextile-lined fill; `pitch` = the mesh grid. */
-export const SR_HESCO = {w: 2.1, d: 1.05, h: 1.4, cell: 1.05, pitch: 0.15} as const;
+const KS = SURFACE_BASE_KIT_SHAPE, KM = SURFACE_BASE_KIT;
+/** A measured size rounded UP to the centimetre (a collision / placement box never smaller than the drawn model). */
+const cm = (v: number) => Math.ceil(v * 100 - 1e-6) / 100;
+/** The symmetric box size of a measured footprint span (the cooked models are centred on their bounds, a PropDef box on the origin). */
+const span = (a0: number, a1: number) => cm(2 * Math.max(Math.abs(a0), Math.abs(a1)));
+
+/**
+ * HESCO bastion section: TWO model cells side by side along local X (the accepted model is ONE welded-mesh / geotextile cell filled to a
+ * sand top: srHesco instances it twice per section, at x = +-cell / 2). w = two cells; d / h = the cell's.
+ */
+export const SR_HESCO = {w: 2 * KS.hesco.cell[0], d: cm(KS.hesco.cell[2]), h: cm(KS.hesco.cell[1]), cell: KS.hesco.cell[0]} as const;
 /** Concertina coil run along local X: loops of radius `r` (centre at y = r + 0.02), `loops` of them; two end pickets. */
 export const SR_CONCERTINA = {w: 3.0, d: 0.9, h: 0.9, r: 0.43, loops: 17} as const;
 /**
- * Steel-leg watchtower: four square-tube legs from the base corners (±legBase, footing pads to the box edge) to the platform corners
- * (±legTop at `deckY`); the platform deck (top `deckTop`) with a sandbagged rail (`railTop`), corner posts and a corrugated roof (to `h`).
- * The ladder climbs the back (-Z) face. `legs` = the four legs' FOOTPRINTS at ground level (prop frame: x, z, half size) — the parts that
- * stand on walkable ground under the platform.
+ * Steel-leg watchtower (the model): four braced legs on footing pads, the sandbagged platform (deck top `deckTop`), a corrugated roof (to
+ * `h`); its ladder climbs the back (-Z) face. The box (w x d) is the FOOTPRINT below `foot.below` (the legs, their pads and bracing: the
+ * collider; the platform rail and the roof overhang it above 5 m). `legs` = the four footing pads (prop frame: x, z, half size).
  */
 export const SR_WATCHTOWER = {
-  w: 3.2, d: 3.2, h: 8.0, legBase: 1.38, legTop: 1.25, legW: 0.16, deckY: 5.0, deckTop: 5.1, railTop: 5.72, roofY: 7.62,
-  legs: [[-1.38, -1.38], [1.38, -1.38], [-1.38, 1.38], [1.38, 1.38]].map(([x, z]) => ({x, z, half: 0.22})),
+  w: span(KS.watchtower.foot.x0, KS.watchtower.foot.x1), d: span(KS.watchtower.foot.z0, KS.watchtower.foot.z1), h: cm(KM.watchtower.dims[1]),
+  deckTop: KS.watchtower.deckTop, roof: KS.watchtower.roof, legs: KS.watchtower.legs, foot: KS.watchtower.foot,
 } as const;
 /**
- * Boom gate post: a steel housing on a concrete pad; the arm pivots at (0, pivotY, armZ) and swings in the local XY plane toward +X (closed
- * it would span local +X). Variant 0 = the arm RAISED (stood up `raisedDeg` from horizontal: it reaches ~5.6 m), variant 1 = BROKEN (a
- * `brokenL` stub left, which the counterweight on its `tail` has swung up to `brokenDeg`). The arm is VISUAL ONLY (no collider beyond the
- * post's box: docs/surface-military-base.md); both variants leave the post's footprint only above ~1.9 m.
+ * Boom gate post (the model, origin on its base plate's centre): the yellow housing, the hub and counterweight; the red / white double-bar
+ * arm swings in the local XY plane toward +X. Variant 0 = the arm RAISED (the model as generated), variant 1 = BROKEN (the same model's two
+ * arm bars clipped short: a processed second node of the same file). The box is the post (housing + hub + counterweight, `post`); the arm
+ * is VISUAL ONLY (no collider beyond the post's box) and leaves its footprint only above `armExitY`.
  */
-export const SR_BOOM_GATE = {w: 0.6, d: 0.6, h: 1.25, pivotY: 1.12, armZ: 0.215, armL: 4.6, raisedDeg: 82, brokenL: 1.35, brokenDeg: 70, tail: 0.5} as const;
+export const SR_BOOM_GATE = {
+  w: cm(KS.boomGate.post.w), d: cm(KS.boomGate.post.d), h: cm(KS.boomGate.post.h), plate: KS.boomGate.plate, armExitY: KS.boomGate.armExitY,
+  armTop: KS.boomGate.armTop, armReachX: KS.boomGate.armReachX, brokenTop: KS.boomGate.broken.top,
+} as const;
 export const SR_BOOM_RAISED = 0;
 export const SR_BOOM_BROKEN = 1;
-/** Sentry booth: a closed prefab steel booth on a concrete plinth, windows on four sides, its door on the front (+Z), flat roof. */
-export const SR_GUARD_BOOTH = {w: 2.2, d: 2.2, h: 2.8, plinth: 0.12, sill: 1.05, head: 2.25, roofY: 2.58} as const;
+/**
+ * Sentry booth (the model): an olive prefab booth on a concrete plinth, its door on the front (+Z), window bands, a roof overhang. The box
+ * is its footprint below `foot.below` (plinth + walls; the roof slab overhangs it at the top).
+ */
+export const SR_GUARD_BOOTH = {
+  w: span(KS.guardBooth.foot.x0, KS.guardBooth.foot.x1), d: span(KS.guardBooth.foot.z0, KS.guardBooth.foot.z1), h: cm(KM.guardBooth.dims[1]), foot: KS.guardBooth.foot,
+} as const;
 /** Flagpole: concrete footing, tapered pole to `h`, the tattered flag hoisted on its +X side between flagY0 and flagY1, flying toward +X. */
 export const SR_FLAGPOLE = {w: 0.5, d: 0.5, h: 10, base: 0.35, flagY0: 8.25, flagY1: 9.55, flagL: 2.1} as const;
 /**
- * Armory weapon rack: an open steel shelving rack (back mesh, end frames, three rubber-matted shelves, a top cap). The `shelves` are its
- * OPEN support surfaces (PropDef.shelves: the base-only guns lie on them as pickups — lanes ARMS / GEN place them; never baked in).
+ * Armory weapon rack (the model): an empty olive steel rack, four posts, three open shelves under a top shelf, a back X brace; the front
+ * (+Z) open. The `shelves` are its MEASURED open support surfaces (PropDef.shelves: each board's top, x between the posts, z clear of the
+ * brace, `clear` to the board above): the base-only guns lie on them as pickups (lanes ARMS / GEN), never baked in.
  */
 export const SR_WEAPON_RACK = {
-  w: 1.6, d: 0.5, h: 1.7,
-  shelves: [0.32, 0.87, 1.42].map((y, i) => ({y, x0: -0.74, x1: 0.74, z0: -0.19, z1: 0.21, clear: i < 2 ? 0.5 : 0.245})),
+  w: cm(KM.weaponRack.dims[0]), d: cm(KM.weaponRack.dims[2]), h: cm(KM.weaponRack.dims[1]), shelves: KS.weaponRack.shelves, topShelf: KS.weaponRack.topShelf,
 } as const;
-/** Steel double bunk: four corner posts, two sprung decks with fixed thin pads (`lowerTop` / `upperTop`), a guard rail, the end ladder (+X). */
-export const SR_BUNK_BED = {w: 2.0, d: 0.95, h: 1.75, lowerTop: 0.45, upperTop: 1.38} as const;
-/** Helipad windsock: a guyed steel mast to `h`, the swivel frame at `sockY`, the striped sock streaming toward +X (`sockL`, drooping). */
-export const SR_WINDSOCK = {w: 0.5, d: 0.5, h: 6.0, sockY: 5.55, sockL: 2.3, mouthR: 0.3} as const;
+/**
+ * Steel double bunk (the model): two bare canvas mattresses (tops `lowerTop` / `upperTop`), the side ladder and the upper guard rail; no
+ * loose bedding. A LOW-profile bunk (the accepted model's proportions at its real 2 m length: SURFACE_SCALE).
+ */
+export const SR_BUNK_BED = {w: cm(KM.bunkBed.dims[0]), d: cm(KM.bunkBed.dims[2]), h: cm(KM.bunkBed.dims[1]), lowerTop: KS.bunkBed.lowerTop, upperTop: KS.bunkBed.upperTop} as const;
+/**
+ * Helipad windsock: a procedural steel mast (concrete footing, tapered pole: gen/surface/kitMesh.ts) to `mount`, where the model head's
+ * spindle stands (the accepted model: swivel spindle, mouth hoop, the orange / white sock streaming toward +X to `sockX1`). The box is the
+ * mast's footing; the head overhangs it above 4.9 m.
+ */
+export const SR_WINDSOCK = {
+  w: 0.5, d: 0.5, mount: 4.9, h: cm(4.9 + KM.windsockHead.dims[1]), base: 0.3, spindleR: KS.windsockHead.spindle.r, sockX1: KS.windsockHead.sock.x1,
+} as const;
+
+/** (auth-recovery continuation, lane KIT) The model-backed base kinds' registry rows (lazy library key, file, bytes, tris per node, dims). */
+export const SURFACE_BASE_MODEL: Readonly<Record<SurfaceBaseModelKind, SurfaceBaseKitModel>> = {
+  srHesco: KM.hesco, srWatchtower: KM.watchtower, srBoomGate: KM.boomGate, srGuardBooth: KM.guardBooth, srWeaponRack: KM.weaponRack,
+  srBunkBed: KM.bunkBed, srWindsock: KM.windsockHead, srHeliWreck: KM.heliWreck, srWreckHumvee: KM.utilityTruckWreck,
+};
+/**
+ * How a model-backed base kind instances its model (world/surface/kit.ts and the scale check share this): the GLB node drawn for the
+ * placement's variant, its offsets in the prop frame (one instance each, scale 1), and the InstancedMesh name tag (`prop-<kind>[-tag]`).
+ */
+export function surfaceBaseModelParts(kind: SurfaceBaseModelKind, variant = 0): {node: string; at: readonly (readonly [number, number, number])[]; tag: string} {
+  const key = SURFACE_BASE_MODEL[kind].key;
+  if (kind === 'srHesco') return {node: key, at: [[-SR_HESCO.cell / 2, 0, 0], [SR_HESCO.cell / 2, 0, 0]], tag: ''};
+  if (kind === 'srBoomGate') {
+    const broken = (variant & 1) === SR_BOOM_BROKEN;
+    return {node: `${key}-${broken ? 'broken' : 'raised'}`, at: [[0, 0, 0]], tag: broken ? 'broken' : ''};
+  }
+  if (kind === 'srWindsock') return {node: key, at: [[0, SR_WINDSOCK.mount, 0]], tag: 'head'};
+  return {node: key, at: [[0, 0, 0]], tag: ''};
+}
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // Wreck models (existing files only)
@@ -147,13 +213,21 @@ export const SURFACE_WRECK_MODEL: Readonly<Record<SurfaceWreckKind, SurfaceWreck
   // 1.3x a real coach): k 0.78 draws it at real size beside the zombie (scale check 2026-11-16) — 9.36 m long, roof ~3.2 m, wheels ~1.1 m
   srWreckBus: {key: 'office-bus-wreck', url: 'assets/models/office-bus-wreck.glb', bytes: 757148, k: 0.78, w: 9.36, h: 3.3865, d: 2.9337, tris: 9565, source: 'assets/officeAssets.ts bus-wreck [12, 4.3417, 3.7612] x 0.78'},
 };
-/** Lazy library files the Surface kit adds (game.ts propModels catalogue): the Skyways wrecks (the Office wrecks are catalogued already). */
-export const SURFACE_KIT_MODEL_FILES: Readonly<Record<string, {url: string; bytes: number}>> = Object.fromEntries(
-  Object.values(SURFACE_WRECK_MODEL).filter(m => !m.key.startsWith('office-')).map(m => [m.key, {url: m.url, bytes: m.bytes}]));
-/** Game.sectionModelKeys: the wreck models a layout placed (fetched under its asset family; the Skyways files allow 'surface'). */
+/**
+ * Lazy library files the Surface kit adds (game.ts propModels catalogue): the Skyways wrecks (the Office wrecks are catalogued already) and
+ * (lane KIT, Military Base) the base's models, surface-base-*.glb.
+ */
+export const SURFACE_KIT_MODEL_FILES: Readonly<Record<string, {url: string; bytes: number}>> = Object.fromEntries([
+  ...Object.values(SURFACE_WRECK_MODEL).filter(m => !m.key.startsWith('office-')).map(m => [m.key, {url: m.url, bytes: m.bytes}] as const),
+  ...Object.values(SURFACE_BASE_KIT).map(m => [m.key, {url: m.url, bytes: m.bytes}] as const),
+]);
+/** Game.sectionModelKeys: the wreck / base models a layout placed (fetched under its asset family; the Skyways files allow 'surface'). */
 export function surfaceKitModelKeysFor(layout: {props?: readonly {kind: string}[]}): string[] {
   const s = new Set<string>();
-  for (const p of layout.props ?? []) if (isSurfaceWreckKind(p.kind)) s.add(SURFACE_WRECK_MODEL[p.kind].key);
+  for (const p of layout.props ?? []) {
+    if (isSurfaceWreckKind(p.kind)) s.add(SURFACE_WRECK_MODEL[p.kind].key);
+    else if (isSurfaceBaseModelKind(p.kind)) s.add(SURFACE_BASE_MODEL[p.kind].key);
+  }
   return [...s].sort();
 }
 
@@ -265,7 +339,7 @@ export const SURFACE_SPECS: Readonly<Record<SurfaceKind, SurfaceKindSpec>> = {
   // (task studio-surface-military-base-20261128-204709-01, lane KIT) the Military Base kinds: nothing here is storage; none is loose
   srHesco: {
     def: {w: SR_HESCO.w, d: SR_HESCO.d, h: SR_HESCO.h, blocksSight: true},
-    phys: {dynamic: false, why: 'too heavy', how: 'HESCO bastion section: two 1.05 m welded-mesh cells lined with geotextile and filled with earth / gravel (~3 t): bullets bury in it, nothing shifts it'},
+    phys: {dynamic: false, why: 'too heavy', how: 'HESCO bastion section: two 1.05 m welded-mesh cells lined with geotextile and filled with sand / earth (~2.5 t): bullets bury in it, nothing shifts it'},
     damage: 'fabric',
     open: {cls: 'none', role: 'decor', how: 'filled earthwork bastion (open-topped cells full of fill): nothing to open'},
   },
@@ -277,13 +351,13 @@ export const SURFACE_SPECS: Readonly<Record<SurfaceKind, SurfaceKindSpec>> = {
   },
   srWatchtower: {
     def: {w: SR_WATCHTOWER.w, d: SR_WATCHTOWER.d, h: SR_WATCHTOWER.h, blocksSight: false},
-    phys: {dynamic: false, why: 'structure', how: 'steel-leg guard tower (~2.5 t): four square-tube legs on concrete footing pads, the sandbagged platform at 5 m and a corrugated roof — an anchored structure'},
+    phys: {dynamic: false, why: 'structure', how: 'steel-leg guard tower (~2.5 t): four braced legs on footing pads, the sandbagged platform at ~5.2 m and a corrugated roof — an anchored structure; its collision box is the legs\' footprint (the ladder is not climbable)'},
     damage: 'steel',
     open: {cls: 'none', role: 'decor', how: 'open steel tower (ladder, platform, sandbag rail): nothing to open'},
   },
   srBoomGate: {
     def: {w: SR_BOOM_GATE.w, d: SR_BOOM_GATE.d, h: SR_BOOM_GATE.h, blocksSight: false},
-    phys: {dynamic: false, why: 'anchored', how: 'vehicle barrier post: a steel housing bolted to its concrete pad, the counterweighted arm on its pivot stood raised or snapped off (visual only: no collider beyond the post)'},
+    phys: {dynamic: false, why: 'anchored', how: 'vehicle barrier post: a steel housing bolted down on its base plate, the counterweighted arm on its hub stood raised or snapped short (visual only: no collider beyond the post)'},
     damage: 'sheetMetal',
     open: {cls: 'exception', role: 'equipment', how: 'barrier post: the housing hides the dead arm motor / counterweight linkage (sealed equipment; no storage)'},
   },
@@ -307,15 +381,28 @@ export const SURFACE_SPECS: Readonly<Record<SurfaceKind, SurfaceKindSpec>> = {
   },
   srBunkBed: {
     def: {w: SR_BUNK_BED.w, d: SR_BUNK_BED.d, h: SR_BUNK_BED.h, blocksSight: false},
-    phys: {dynamic: false, why: 'too heavy', how: 'welded steel double bunk (~65 kg, two sprung decks, the upper pinned on the lower) standing in a barracks row: a walker or a bullet does not shift it'},
+    phys: {dynamic: false, why: 'too heavy', how: 'welded steel double bunk (~65 kg with its two canvas mattresses, the side ladder welded on) standing in a barracks row: a walker or a bullet does not shift it'},
     damage: 'steel',
-    open: {cls: 'none', role: 'decor', how: 'steel double bunk: two decks with fixed thin pads on the springs (no drawers, no loose bedding baked in)'},
+    open: {cls: 'none', role: 'decor', how: 'steel double bunk: two bare mattresses fixed on the frame (no drawers, no loose bedding baked in)'},
   },
   srWindsock: {
     def: {w: SR_WINDSOCK.w, d: SR_WINDSOCK.d, h: SR_WINDSOCK.h, blocksSight: false},
     phys: {dynamic: false, why: 'anchored', how: 'helipad windsock: a steel mast (~40 kg) bolted to its concrete footing; the canvas sock streams from its swivel above 5 m'},
     damage: 'steel',
     open: {cls: 'none', role: 'decor', how: 'windsock mast and sock: nothing to open'},
+  },
+  // (auth-recovery continuation, lane KIT) the Meshy wrecks: static like every wreck, their boxes the cooked models' measured bounds
+  srHeliWreck: {
+    def: {w: cm(KM.heliWreck.dims[0]), d: cm(KM.heliWreck.dims[2]), h: cm(KM.heliWreck.dims[1]), blocksSight: KM.heliWreck.dims[1] >= 1.7},
+    phys: {dynamic: false, why: 'too heavy', how: 'crashed twin-engine utility helicopter (~5 t) down on its collapsed wheels beside the pad, the broken blades drooping to the ground: never shoved by a walker or a bullet; its collision box is the model\'s measured bounds'},
+    damage: 'sheetMetal',
+    open: {cls: 'exception', role: 'decor', how: 'crashed helicopter: the open cabin door is a fixed gap in the wreck (no separable leaf), the cabin bare; the engine / avionics bays are sealed equipment; not storage'},
+  },
+  srWreckHumvee: {
+    def: {w: cm(KM.utilityTruckWreck.dims[0]), d: cm(KM.utilityTruckWreck.dims[2]), h: cm(KM.utilityTruckWreck.dims[1]), blocksSight: KM.utilityTruckWreck.dims[1] >= 1.7},
+    phys: {dynamic: false, why: 'too heavy', how: 'wrecked four-door military utility truck (~2.5 t) on a flat tyre: never shoved by a walker or a bullet; its collision box is the model\'s measured bounds'},
+    damage: 'sheetMetal',
+    open: {cls: 'exception', role: 'decor', how: 'wrecked utility truck: its doors and short bed are rusted shut in the model (no separable leaf, nothing stored inside); not storage'},
   },
 };
 
@@ -360,14 +447,17 @@ export const SURFACE_SCALE: Readonly<Record<SurfaceKind, string>> = {
   srWreckCar: '4.60 x 1.306 x 1.781 m; grounded (rims / sills, base 0)',
   srWreckArmyTruck: '7.60 x 3.259 x 2.867 m; grounded (tyres, base 0.003); canvas top 3.13 m',
   srWreckBus: '9.36 x 3.387 x 2.934 m (the 12 m catalogue file x 0.78); grounded (tyres, base 0); ~1 m wheels, roof 3.2 m',
-  // (task studio-surface-military-base-20261128-204709-01, lane KIT) designed boxes; the scale-check numbers replace these (step 6)
-  srHesco: '2.10 x 1.40 x 1.05 m (design; scale check pending); two 1.05 m cells, chest-high cover',
-  srConcertina: '3.00 x 0.90 x 0.90 m (design; scale check pending); 0.86 m coil on two pickets',
-  srWatchtower: '3.20 x 8.00 x 3.20 m (design; scale check pending); platform deck 5.1 m, rail top 5.72 m, roof 7.6-8.0 m',
-  srBoomGate: '0.60 x 1.25 x 0.60 m post (design; scale check pending); raised arm visual only to ~5.6 m',
-  srGuardBooth: '2.20 x 2.80 x 2.20 m (design; scale check pending); sill 1.05 m, roof 2.6-2.8 m',
-  srFlagpole: '0.50 x 10.0 x 0.50 m (design; scale check pending); flag 8.25-9.55 m flying 2.1 m toward +X',
-  srWeaponRack: '1.60 x 1.70 x 0.50 m (design; scale check pending); shelves 0.32 / 0.87 / 1.42 m',
-  srBunkBed: '2.00 x 1.75 x 0.95 m (design; scale check pending); lower pad 0.45 m (seat height), upper 1.38 m',
-  srWindsock: '0.50 x 6.00 x 0.50 m mast (design; scale check pending); sock 5.3-5.85 m streaming 2.3 m toward +X',
+  // (task studio-surface-military-base-20261128-204709-01, lane KIT; auth-recovery continuation: the Meshy models, scale check 2026-11-29
+  // beside zombie lastshift x 1.0, front + side viewed)
+  srHesco: '2.10 x 1.26 x 1.05 m (two 1.05 x 1.26 x 1.046 model cells); grounded (8 contacts, span 2.10 x 1.05, base 0); sand top 1.25 m: chest-high cover on the zombie',
+  srConcertina: '2.93 x 0.88 x 0.86 m inside the 3.00 x 0.90 x 0.90 m box (procedural); grounded (2 picket contacts, span 2.55 m, base 0); 0.86 m coil, knee-to-hip on the zombie',
+  srWatchtower: '3.61 x 8.00 x 3.43 m with the roof (the leg footprint = the box 3.21 x 3.00); grounded (40 contacts on the four footing pads, span 3.21 x 3.00); platform deck 5.22 m, sandbag rail to ~6.1 m, roof 7.9-8.0 m; ladder on the back face',
+  srBoomGate: 'post box 0.63 x 1.39 x 0.49 m; raised 1.10 x 3.87 x 0.49 m, broken 0.78 x 2.20 x 0.49 m (the arm visual only: out of the post footprint above 1.37 m); grounded (4 contacts, base plate 0.49 x 0.49); housing top 1.10 m, hub 1.27-1.37 m',
+  srGuardBooth: '2.60 x 2.80 x 2.62 m with the roof overhang (plinth / walls = the box 2.41 x 2.51); grounded (5 contacts, span 2.40 x 2.46); door ~2.1 m beside the zombie, roof 2.79 m',
+  srFlagpole: '2.31 x 10.00 x 0.50 m with the flag (the box = the 0.50 x 0.50 footing, procedural); grounded (4 contacts, footing top 0.35 m); flag 8.25-9.55 m reaching 2.06 m toward +X',
+  srWeaponRack: '1.60 x 1.63 x 0.79 m; grounded (4 post feet, span 1.60 x 0.79); open shelves 0.24 / 0.68 / 1.24 m (clear 0.40 / 0.52 / 0.35 m), top 1.63 m',
+  srBunkBed: '2.00 x 1.15 x 0.88 m; grounded (4 post feet, span 2.00 x 0.87); mattress tops 0.30 / 0.99 m, 0.56 m between: a LOW-profile bunk (the model\'s proportions at its real 2 m length; a typical bunk stands ~1.6-1.8 m)',
+  srWindsock: '3.14 x 6.00 x 0.87 m (the head streams +X above 5 m; the box = the mast footing 0.50 x 0.50); grounded (4 contacts); spindle on the 4.9 m mast, the sock 5.2-6.0 m streaming 2.5 m',
+  srHeliWreck: '16.00 x 4.08 x 7.05 m; grounded (27 contacts: collapsed wheels / belly, span 6.19 x 3.11, base 0); cabin door ~1.9 m, rotor head ~3.6-4.1 m, blades drooping',
+  srWreckHumvee: '4.90 x 1.87 x 2.18 m; grounded (12 contacts on the four tyres incl. the flat front one, span 3.39 x 1.74); roof 1.87 m, bed floor ~0.77 m, wheels ~0.9 m',
 };

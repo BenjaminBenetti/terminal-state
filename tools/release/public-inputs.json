@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "assets/CREDITS.md",
-      "bytes": 105409,
-      "sha256": "917b1ff30cbcb1b237790e2c9d9d9a3cf2f8291d30ccc06636a8c385b7c6e030"
+      "bytes": 108658,
+      "sha256": "4ab332827ef2c3784431075d74612767ece1275f1163457a939ea7bacbaf789f"
     },
     {
       "path": "assets/audio/NOTICE.md",
@@ -3189,6 +3189,11 @@
       "sha256": "f4afbcc0bdf057e4ba76dd7a1886a00273470db91370a5552fda286ff9a01e61"
     },
     {
+      "path": "assets/derivatives/surface-base-kit-20261129.json",
+      "bytes": 18450,
+      "sha256": "28153b63cb8c2bab088f613451dbd7ac05768ae2bbf0f5b7b8a01dabae96a113"
+    },
+    {
       "path": "assets/derivatives/surface-military-truck.json",
       "bytes": 30184,
       "sha256": "7a368e16e106fc732340aa5ed0804105ffdb9ed4386d49430435eae4a61fcbcd"
@@ -5687,6 +5692,51 @@
       "path": "assets/models/stall-t25.glb",
       "bytes": 646764,
       "sha256": "f3d8902c1c6c5dafd795ad18178012bfa4bcce90c606c009ddd1b6421cfa147c"
+    },
+    {
+      "path": "assets/models/surface-base-boom-gate.glb",
+      "bytes": 860136,
+      "sha256": "cf4f2561fca6e5bb851a55375c9dcf180411e33908664e9f5b27385fb8be4387"
+    },
+    {
+      "path": "assets/models/surface-base-bunk-bed.glb",
+      "bytes": 521088,
+      "sha256": "e67be797cf665535db2aebd3c7944c6bbefbc3347c1fd8ce4369efbcd8332d4f"
+    },
+    {
+      "path": "assets/models/surface-base-guard-booth.glb",
+      "bytes": 494392,
+      "sha256": "59578851226a5e26be2ca4049866a821fdbbfda26ab2507c3b185b16373576ac"
+    },
+    {
+      "path": "assets/models/surface-base-heli-wreck.glb",
+      "bytes": 2418252,
+      "sha256": "16a2c73faa15c39d9cb9905943ad3e01d07cbaa4528415da477c28509118b5fe"
+    },
+    {
+      "path": "assets/models/surface-base-hesco.glb",
+      "bytes": 359828,
+      "sha256": "fdf441acc7606b1bd35acd10cb4e6b6fcbd251d60553a4bd493f4a4ab503f2dd"
+    },
+    {
+      "path": "assets/models/surface-base-utility-truck-wreck.glb",
+      "bytes": 1205000,
+      "sha256": "63cd42b61cbd216ad0741d649ccfd93f4132df3eeebf6a890d45b56dd4eb3e23"
+    },
+    {
+      "path": "assets/models/surface-base-watchtower.glb",
+      "bytes": 1937636,
+      "sha256": "ea4fa7e16f538b2a78e098ed291f7b775b40da1b5aa5d57f58545c3e621f36e5"
+    },
+    {
+      "path": "assets/models/surface-base-weapon-rack.glb",
+      "bytes": 450828,
+      "sha256": "d230254ff0cef66d75576852a4ed63b906b1498ad87fa3e54aaafa8a1f14e20f"
+    },
+    {
+      "path": "assets/models/surface-base-windsock-head.glb",
+      "bytes": 537848,
+      "sha256": "b87d858089e29c1c700b54e45f701cf27799a345b3e5759efc62316d7c3887d5"
     },
     {
       "path": "assets/models/surface-military-truck.glb",
