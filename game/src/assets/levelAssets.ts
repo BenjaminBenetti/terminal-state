@@ -45,12 +45,19 @@ export const LEVEL_ONLY_RULES: readonly LevelOnlyRule[] = [
   // task studio-skyways-level-20261106-054448-01: the mall's café furniture (its family stays the mall's) also furnishes the Skyways
   // ramen restaurant (gen/skyways/ramen.ts RAMEN_SEATING) — matched before the general mall rule; (task studio-market-bar-20261108-225231-01,
   // lane BAR) and the Survivor Market's upper-level bar (gen/market/v3/barDress.ts: its bistro tables and chairs)
-  {level: 'mall', also: ['skyways', 'market', 'surface'], path: /^(?:\.\/)?assets\/models\/mall-(?:cafe-bistro-table|cafe-chair|food-court-table-set)\.glb$/},
+  // (task studio-station-city-level-meshy-continuation-20261128-232504-01: + 'terminal', whose dresser seats the Clock Plaza kissa with the
+  // bistro tables and café chairs: gen/terminal/dress.ts; only the two pieces it places, never the food-court set)
+  {level: 'mall', also: ['skyways', 'market', 'surface', 'terminal'], path: /^(?:\.\/)?assets\/models\/mall-(?:cafe-bistro-table|cafe-chair)\.glb$/},
+  {level: 'mall', also: ['skyways', 'market', 'surface'], path: /^(?:\.\/)?assets\/models\/mall-food-court-table-set\.glb$/},
   // task studio-survivor-market-20261108-005807-01 (lane LEVEL): the mall's gun rack, plank shelving and camping tent also furnish the
   // Survivor Market's stalls / housing deck (gen/market/dress.ts; still the mall's family) — matched before the general mall rule
   {level: 'mall', also: ['skyways', 'market', 'surface'], path: /^(?:\.\/)?assets\/models\/mall-(?:gun-wall-rack|outdoors-plank-shelving|camping-tent-display)\.glb$/},
   // (task studio-skyways-rework-20261107-054512-01: the Skyways stores reuse the mall's furniture / fixtures / textures — user: "unique
   // proper stores remixed from Subway / Mall / Office assets"; still the mall's family, never fetched by any other level)
+  // task studio-station-city-level-meshy-continuation-20261128-232504-01: the Grand Terminal's dresser also places the mall's benches,
+  // storage totes and flapped cartons (gen/terminal/dress.ts: plaza / court benches, the Lost & Found and Greenhouse holders; still the
+  // mall's family, the terminal fetches only these keys) — matched before the general mall rule
+  {level: 'mall', also: ['skyways', 'surface', 'terminal'], path: /^(?:\.\/)?assets\/models\/mall-(?:mall-bench|storage-tote|cardboard-box-flaps)\.glb$/},
   {level: 'mall', also: ['skyways', 'surface'], path: /^(?:\.\/)?assets\/(?:models\/mall-[A-Za-z0-9_-]+\.glb|textures\/mall\/[A-Za-z0-9_/-]+\.(?:png|jpg|jpeg|webp|ktx2))$/},
   // task studio-survivor-market-crevice-20261116-074419 (lane ARCH): the Survivor Market's version 5 (THE CREVICE) draws its cast walls,
   // rock-cut rooms and steel landings with the Reactor family's EXISTING surface sets (world/marketTextures.ts CREVICE_TEXTURES): exactly
@@ -76,6 +83,10 @@ export const LEVEL_ONLY_RULES: readonly LevelOnlyRule[] = [
   {level: 'skyways', also: ['surface', 'mall'], path: /^(?:\.\/)?assets\/models\/skyways-wreck-[A-Za-z0-9_-]+\.glb$/},
   // task studio-skyways-level-20261106-054448-01: Skyways' kit (skyways-*.glb: the prize car, the mascot statues, street wrecks, the
   // ramen kitchen; textures/skyways/**: the convention / prize / ramen art atlases). The edible food models (item-*.glb) are shared.
+  // task studio-station-city-level-meshy-continuation-20261128-232504-01: the Grand Terminal's dresser also places four Skyways
+  // destination pieces (gen/terminal/dress.ts: the garden benches, potted palms, the wheelbarrow and the landmark tree in the plaza /
+  // court / roof; still the Skyways family, the terminal fetches only these keys) — matched before the general Skyways rule
+  {level: 'skyways', also: ['surface', 'terminal'], path: /^(?:\.\/)?assets\/models\/skyways-d-(?:gd-bench|gd-palm|gd-barrow|lm-tree)\.glb$/},
   {level: 'skyways', also: ['surface'], path: /^(?:\.\/)?assets\/(?:models\/skyways-[A-Za-z0-9_-]+\.glb|textures\/skyways\/[A-Za-z0-9_/-]+\.(?:png|jpg|jpeg|webp|ktx2))$/},
   // task studio-survivor-market-20261108-005807-01 (lanes LEVEL + HUMANS): THE SURVIVOR MARKET's own files — market-*.glb (the friendly
   // humans' market-human-cast.glb: market/humanLooks.ts) and textures/market/** (the Codex-authored corrugated / plywood / tarp surfaces,
@@ -83,7 +94,8 @@ export const LEVEL_ONLY_RULES: readonly LevelOnlyRule[] = [
   // task studio-bunker-level-20261109-072224-01: the Bunker's own flavour models (assets/bunkerKit.generated.ts; build-bunker-kit.mjs)
   {level: 'bunker', path: /^(?:\.\/)?assets\/models\/bunker-[A-Za-z0-9_-]+\.glb$/},
   // task studio-station-city-level-20261128-205735-01 (lane REG): the Grand Terminal's own future models (terminal-*.glb; none yet). The
-  // families it borrows from other levels are added to their owners' `also` lists by the lanes that place them.
+  // families it borrows from other levels are added to their owners' `also` lists by the lanes that place them (reactor-city skyline,
+  // the mall café / bench / tote / carton pieces, the four Skyways destination pieces above).
   {level: 'terminal', path: /^(?:\.\/)?assets\/models\/terminal-[A-Za-z0-9_-]+\.glb$/},
   {level: 'market', path: /^(?:\.\/)?assets\/(?:models\/market-[A-Za-z0-9_-]+\.glb|textures\/market\/[A-Za-z0-9_/-]+\.(?:png|jpg|jpeg|webp|ktx2))$/},
   // task studio-surface-run-opus-rebuild-20261116-020827-01: SURFACE RUN — the district's own files (surface-*.glb: the military truck …;
