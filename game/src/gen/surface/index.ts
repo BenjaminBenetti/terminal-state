@@ -26,7 +26,7 @@ import type {Level, LevelLink} from '../levels';
 import {deriveRails, registerApertures} from '../levelGen';
 import type {StairFlight} from '../traversal';
 import type {SectionGenContext} from '../../levels/types';
-import {districtVersionOf, surfaceFeatures, surfaceSeed, type SurfaceHost} from './surfaceRun';
+import {generatorDistrictVersion, surfaceFeatures, surfaceSeed, type SurfaceHost} from './surfaceRun';
 import type {SRect, SurfaceBlock, SurfaceBuilding, SurfaceInfo, SurfaceRecoverable} from './surfaceTypes';
 import type {InteriorPlanner} from './rooms/api';
 import {planInterior} from './rooms/index';
@@ -41,6 +41,8 @@ import {OutdoorProps, type PlannedProp} from './outdoorKinds';
 import {dressOutdoors, reserveFronts} from './outdoorDress';
 import {districtNotes, junctionRecords, lotRecords, spawnZones, streetRecords} from './cityData';
 import {carveFogApron, fogBoundaryRecord, padFrame, planFogBoundary, type FogApron} from './fogFiller';
+import {baseBoundaryRecord, planBaseSite, truckRouteKeep} from './baseSite';
+import {buildBase} from './baseLayout';
 
 /**
  * The district frame's numbers (metres unless noted). The original contract keys keep their meaning as NOMINAL values (the real frame is
@@ -88,6 +90,8 @@ export interface SurfaceGenDebug {
   compoundArea: number;
   /** Checkpoint placements that did not fit (kind, position, reason). */
   misses: {kind: string; x: number; z: number; role: string; why: string}[];
+  /** (v3) The Military Base's outdoor placements that did not fit, its pending (not yet defined) item ids, its planner ms. */
+  base?: {misses: {kind: string; x: number; z: number; role: string; why: string}[]; pending: string[]; ms: number};
 }
 const DEBUG = new WeakMap<StationLayout, SurfaceGenDebug>();
 let keepDebug = false;
@@ -156,20 +160,28 @@ export function generateSurfaceDistrict(host: SurfaceHost, ctx: SectionGenContex
   const rng = new Rng(seed);
   // (task studio-surface-run-field-followup-20261116-211729-01) the district's version = its host's record (1 when absent): every v2 stage
   // is gated on surfaceFeatures(version) and a v1 district stays byte-identical (tests/surface-v1-compat.test.ts)
-  const version = districtVersionOf(ctx.surfaceVersion);
+  // (task studio-surface-military-base-20261128-204709-01) + the DISTRICT version: SectionGenContext.districtVersion when the game passes it
+  // (its own record / the realization rule), else exactly the host-derived rule above (every direct call and pinned fixture unchanged)
+  const version = generatorDistrictVersion(ctx);
 
   // --- 1-2. frame and block plans ---------------------------------------------------------------------------------------------
   // (task studio-surface-run-field-followup-20261116-211729-01, lane FOG) v2: the fog-pressure boundary instead of the cordon wall — the
   // same frame (no draw), moved onto a grid padded where the edge needs room (gen/surface/fogFiller.ts); v1: exactly the first release's
   const f0 = planFrame(rng.fork('frame'));
-  const fog = surfaceFeatures(version).fogBoundary ? planFogBoundary(f0) : null;
-  const f = fog ? padFrame(f0, fog) : f0;
+  const fog2 = surfaceFeatures(version).fogBoundary ? planFogBoundary(f0) : null;
+  const f2 = fog2 ? padFrame(f0, fog2) : f0;
   const dn = districtName(rng.fork('district-name'));
-  const plans = planBlocks(rng.fork('blocks'), f, host, dn.root);
-  repairGuarantees(rng.fork('repair'), f, plans, dn.root);
+  const plans = planBlocks(rng.fork('blocks'), f2, host, dn.root);
+  repairGuarantees(rng.fork('repair'), f2, plans, dn.root);
   // (v2, lane INTERIOR) the deep interiors' storey plans: upper floors / roofs of the destinations (no draws)
   const deep = surfaceFeatures(version).deepInteriors;
   if (deep) deepStoreyPlans(plans);
+  // (district v3, task studio-surface-military-base-20261128-204709-01) the MILITARY BASE's site: the city exactly as v2 (planned above on
+  // the v2 frame), the grid grown on the base side only (the frame / plans moved when that is N / W; gen/surface/baseSite.ts)
+  const grown = surfaceFeatures(version).militaryBase && fog2 ? planBaseSite(rng.fork('base-site'), f2, plans, fog2) : null;
+  const f = grown?.f ?? f2;
+  const fog = grown?.fog ?? fog2;
+  const site = grown?.site ?? null;
 
   // --- 3-4. the ground, the portal and the tent -------------------------------------------------------------------------------
   const kit = new Kit(rng.fork('kit'), {w: f.W, h: f.H, levels: SURFACE_LEVELS});
@@ -220,7 +232,11 @@ export function generateSurfaceDistrict(host: SurfaceHost, ctx: SectionGenContex
   // draw, is gone; a fork never moved this stream, so every other draw is exactly as before)
   const cd = dressCheckpoint(op, kit, pc, host, compoundArea);
   const streets = streetRecords(f, plans);
-  const dress = dressOutdoors({kit, f, gm, plans, op, rng: rng.fork('outdoors'), safe: cd.safe, streetOfSegment: f.segments.map(q => q.id)});
+  // (v3) the truck's road-graph route to the base's access road kept clear of blocked spans / the roadblock / rubble, the road's kerb cut
+  // through the perimeter road's outer sidewalk kept free of street furniture (carved after the dressing)
+  const keep = site ? truckRouteKeep(f, gm, kit.g, cd.truck, site.junction) : undefined;
+  if (site) op.reserveRect(site.cut.x0 - 2, site.cut.y0 - 2, site.cut.x1 + 2, site.cut.y1 + 2);
+  const dress = dressOutdoors({kit, f, gm, plans, op, rng: rng.fork('outdoors'), safe: cd.safe, streetOfSegment: f.segments.map(q => q.id), ...(keep ? {keep} : {})});
   for (const [seg, rs] of dress.blocked) streets[seg].blocked = rs;
   for (const [id, c] of dress.collapse) {
     const b = plans.buildings[id];
@@ -228,8 +244,15 @@ export function generateSurfaceDistrict(host: SurfaceHost, ctx: SectionGenContex
     rec[id].collapse = {corner: c.corner, rect: toM({x0, y0, x1: x0 + c.w, y1: y0 + c.d})};
   }
 
-  // (lane FOG) v2: the open rubble apron out to the edge (after the dressing: nothing is placed on it)
-  const apron: FogApron | null = fog ? carveFogApron(kit, f, fog, gm, plans.lots.length) : null;
+  // (v3) THE MILITARY BASE: its access road, compound, buildings and interiors, the irregular walkable apron, the fence / gate / dressing,
+  // its enemies and records (gen/surface/baseLayout.ts; every list appended after the city's). Its plans join plans.buildings now (ids
+  // continue the city's: the window re-base below reads plans.buildings[id]).
+  const base = site ? buildBase({kit, gm, f, site, plans, rec, outdoor, props, op, rng: rng.fork('base'), streets, lotId0: plans.lots.length,
+    pickups0: cd.pickups.length + inner.pickups.length, zombies0: inner.zombies.length, record: b => buildingRecord(b, kit, gm, outdoor)}) : null;
+  if (base) { plans.buildings.push(...base.plans); streets.push(base.street); }
+
+  // (lane FOG) v2: the open rubble apron out to the edge (after the dressing: nothing is placed on it); v3: the base's walkable apron
+  const apron: FogApron | null = base ? base.apron : fog ? carveFogApron(kit, f, fog, gm, plans.lots.length) : null;
   // (task studio-surface-host-ground-connectors-20261118-053602-01) the connector tube's footprint: SOLID (after every placement: the
   // compound's dressing, reserves and draws are the lift era's exactly; nothing stood on the strip — tests/surface-connector-pins.test.ts)
   if (pc.portal.connector) carveConnectorFootprint(kit.g, pc.portal.connector);
@@ -246,9 +269,11 @@ export function generateSurfaceDistrict(host: SurfaceHost, ctx: SectionGenContex
     return Number.isFinite(m) ? m : Math.round((KERB + 4.6 * k) * 100) / 100;
   };
   const levels: Level[] = grids.slice(0, nLevels).map((grid, id) => ({id, role: id === 0 ? 'main' : 'office', grid, baseY: baseY(id)}));
+  // (v3) the base's interiors' lists after the city's
+  const windows = base ? [...inner.windows, ...base.windows] : inner.windows;
   // (v2, lane INTERIOR) every reader of an upper-storey window span adds its LEVEL's base (the median storey floor) to the sill / head the
   // planner gave relative to the building's OWN storey floor: re-based here so the opening is cut where the room is (v1 keeps its numbers)
-  if (deep) for (const w of inner.windows) {
+  if (deep) for (const w of windows) {
     const fl = w.level > 0 && w.level < nLevels ? floorsOf(plans.buildings[w.building])[w.level] : undefined;
     if (!fl) continue;
     const d = fl.y - levels[w.level].baseY;
@@ -258,7 +283,7 @@ export function generateSurfaceDistrict(host: SurfaceHost, ctx: SectionGenContex
   registerApertures(levels);
   const rails = deriveRails(levels);
   const flights = flightsOf(kit, grids.slice(0, nLevels));
-  const links: LevelLink[] = inner.links.filter(l => l.lower < nLevels && l.upper < nLevels);
+  const links: LevelLink[] = (base ? [...inner.links, ...base.links] : inner.links).filter(l => l.lower < nLevels && l.upper < nLevels);
   links.forEach((l, i) => { l.id = i; });
 
   // --- area moods: outdoors in daylight (LOOK's sky), the tent lit, the headhouse stair dim (interiors: the planner's own) ----------
@@ -271,28 +296,33 @@ export function generateSurfaceDistrict(host: SurfaceHost, ctx: SectionGenContex
   const coreBlocks = f.blocks.filter(b => b.core);
   const core: SRect = {x0: Math.min(...coreBlocks.map(b => b.kerb.x0)) * CELL, z0: Math.min(...coreBlocks.map(b => b.kerb.y0)) * CELL,
     x1: Math.max(...coreBlocks.map(b => b.kerb.x1)) * CELL, z1: Math.max(...coreBlocks.map(b => b.kerb.y1)) * CELL};
-  const windows = inner.windows;
   const yard = plans.lots.find(l => l.block === D.id && l.use === 'loading') ?? plans.lots.find(l => l.block === D.id && l.use === 'yard');
   const tentM = toM(pc.tent.rect);
   const notes = districtNotes(rng.fork('notes'), {buildings: rec, depot: depotPlan.id, tent: tentM, yard: yard ? toM(yard.r) : null, rubble: dress.rubble, streets,
     roadblock: dress.roadblock?.rect ?? null, enemies: inner.enemies, checkpoint: {x: (tentM.x0 + tentM.x1) / 2, z: (tentM.z0 + tentM.z1) / 2}});
+  if (base) notes.push(...base.notes);
   const storeys = levels.map(L => ({level: L.id, label: L.id === 0 ? 'Street' : L.id === 1 ? 'Upper floor' : 'Top floor', y: L.baseY}));
+  const junctions = junctionRecords(f, gm);
+  // (v3) the access road meets the perimeter road at the avenue's junction
+  if (base && site) junctions[gm.junctionGroup[site.junction]]?.streets.push(base.street.id);
   const surface: SurfaceInfo = {
     v: version as SurfaceInfo['v'], name: dn.name, host, seed, extent: toM(f.ext), core, cols: BLOCKS, rows: BLOCKS, blocks, streets, buildings: rec, windows, outdoorAreas: [...gm.outdoor],
     portal: pc.portal, checkpoint: cd.checkpoint, truck: cd.truck,
     depot: {building: depotPlan.id, recoverables, ...(inner.depotFeatures ? {features: inner.depotFeatures} : {})}, // (+ features: lane ROOMS, for LOOK)
-    outdoor: {areas: [...gm.outdoor], spawnZones: spawnZones(f, plans, cd.safe), safe: cd.safe}, notes, storeys,
-    lots: [...lotRecords(plans, gm), ...(apron?.lots ?? [])], junctions: junctionRecords(f, gm), rubble: dress.rubble, rail: {rects: gm.rail.map(toM), dir: plans.spur.dir, centre: (plans.spur.v + 0.5) * CELL},
+    outdoor: {areas: [...gm.outdoor], spawnZones: [...spawnZones(f, plans, cd.safe), ...(base?.spawnZones ?? [])], safe: cd.safe}, notes, storeys,
+    lots: [...lotRecords(plans, gm), ...(base?.lots ?? []), ...(apron?.lots ?? [])], junctions, rubble: dress.rubble, rail: {rects: gm.rail.map(toM), dir: plans.spur.dir, centre: (plans.spur.v + 0.5) * CELL},
     ...(dress.roadblock ? {roadblock: dress.roadblock.rect} : {}),
     // (lane FOG) v1: the cordon wall band; v2: no wall — the fog-pressure boundary (world/surface/fogPressure.ts reads it: hazard + visual)
-    ...(fog ? {boundary: fogBoundaryRecord(fog)} : {cordon: {x0: 0, z0: 0, x1: f.W * CELL, z1: f.H * CELL}}),
+    // (v3) the boundary's clear UNION (the road corridor, the compound + its band) and the irregular walkable ground (gen/surface/baseSite.ts)
+    ...(base && site && fog ? {boundary: baseBoundaryRecord(fog, site), base: base.base} : fog ? {boundary: fogBoundaryRecord(fog)} : {cordon: {x0: 0, z0: 0, x1: f.W * CELL, z1: f.H * CELL}}),
   };
 
   const g0 = kit.g;
   const layout: StationLayout = {
     seed, attempt: 0, name: dn.name, archetype: 'side-mezzanine', towards: ['', ''], grid: g0, areas: kit.areas, doors: kit.doors, props,
     // (the checkpoint's spare filter first: its pickup index never moves with the interiors; lane TENT: index 0 was the tent's free mask)
-    lights: [...inner.lights, ...cd.lights], signs: inner.signs, pickups: [...cd.pickups, ...inner.pickups], zombies: inner.zombies, storefronts: [], decor: [],
+    lights: [...inner.lights, ...cd.lights, ...(base?.lights ?? [])], signs: base ? [...inner.signs, ...base.signs] : inner.signs,
+    pickups: [...cd.pickups, ...inner.pickups, ...(base?.pickups ?? [])], zombies: base ? [...inner.zombies, ...base.zombies] : inner.zombies, storefronts: [], decor: [],
     playerSpawn: {x: pc.portal.pose.x, z: pc.portal.pose.z, yaw: pc.portal.pose.yaw},
     trench: {x0: 0, x1: 0, z0: 0, z1: 0, floorY: 0, platformX0: 0, platformX1: 0, tracks: [], third: [], columns: false, ceil: 0}, trenches: [],
     platform: compoundArea, platforms: [compoundArea], traversal: {stairs: flights, ladders: [], underpasses: []}, levels, levelLinks: links, rails,
@@ -305,11 +335,12 @@ export function generateSurfaceDistrict(host: SurfaceHost, ctx: SectionGenContex
   for (const p of op.planned) if (p.index < 0) pending[p.kind] = (pending[p.kind] ?? 0) + 1;
   const counts = {...dress.counts, ...guaranteeCounts(rec)} as Record<string, number>;
   Object.assign(SURFACE_GEN_STATS, {
-    ms: Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) * 10) / 10, interiorMs: Math.round(inner.ms * 10) / 10, w: f.W, h: f.H,
+    ms: Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) * 10) / 10, interiorMs: Math.round((inner.ms + (base?.ms ?? 0)) * 10) / 10, w: f.W, h: f.H,
     levels: nLevels, bytesPerStorey: bytes(g0), gridBytes: levels.reduce((sum, L) => sum + bytes(L.grid), 0), props: props.length, planned: op.planned.length, pending, counts,
     buildings: rec.length, enterable: rec.filter(r => r.enterable).length, areas: kit.areas.length,
   });
-  if (keepDebug) DEBUG.set(layout, {frame: f, plans, ground: gm, planned: op.planned, taken: op.taken, compoundArea, misses: op.missLog});
+  if (keepDebug) DEBUG.set(layout, {frame: f, plans, ground: gm, planned: op.planned, taken: op.taken, compoundArea, misses: op.missLog,
+    ...(base ? {base: {misses: base.misses, pending: base.pending, ms: Math.round(base.ms * 10) / 10}} : {})});
   return layout;
 }
 

@@ -13,7 +13,7 @@ import {BODY_CLEAR, levelsOf, type Levels} from './gen/levels';
 import type {StationLayout} from './gen/station';
 import {PropModelLibrary, loadAssets, type AssetBundle} from './assets/loader';
 import {foreignTo, levelWorkingSet, selectLevelKeys} from './assets/levelAssets';
-import {SURFACE_LANE, hostKeyOf, isSurfaceHost, isSurfaceKey, sectionAssetLevel, surfaceKeyOf, surfaceVersionFor} from './gen/surface/surfaceRun';
+import {SURFACE_DISTRICT_LANE, SURFACE_LANE, districtVersionFor, hostKeyOf, isSurfaceHost, isSurfaceKey, sectionAssetLevel, surfaceKeyOf, surfaceVersionFor} from './gen/surface/surfaceRun';
 import {abortCrossers, arriveCrossers, departCrossers, surfaceCrossRefusal, surfaceCrossers, type SurfaceCrosser, type SurfaceCrossGate, type SurfaceCrossRefusal, type SurfaceCrossResult} from './world/surface/crossing'; // (lane ACCESS: Game.crossSurface)
 import {LIFT_RIDE_COMPILE, LIFT_RIDE_WAIT, liftOfLayout, type SurfaceLiftRuntime} from './world/surface/liftRuntime'; // (lane ACCESS follow-up: the v2 crossing is a cargo-lift ride)
 import {connectorOfLayout, type SurfaceConnectorRuntime} from './world/surface/connectorRuntime'; // (task studio-surface-host-ground-connectors-20261118-053602-01: the Office / Mall connector tube)
@@ -374,6 +374,15 @@ function* stageLabels<T>(steps: BuildSteps<T>, on: (stage: string) => void): Bui
   } finally {
     if (!done) steps.return(undefined as never); // (an abandoned paced build closes the inner build too)
   }
+}
+
+/**
+ * (task studio-surface-military-base-20261128-204709-01) A Surface district's generator inputs: its HOST station's recorded Surface version
+ * (a v1 world stays v1) and its own DISTRICT version (gen/surface/surfaceRun.ts districtVersionFor, from the district's own memory).
+ */
+function surfaceDistrictInputs(run: RunState, key: SectionKey): {surfaceVersion: number; districtVersion: number} {
+  const surfaceVersion = surfaceVersionFor(run.peekMemory(hostKeyOf(key)));
+  return {surfaceVersion, districtVersion: districtVersionFor(surfaceVersion, run.peekMemory(key))};
 }
 
 /** RT Flashlight: the most bytes each of the traced scene's two BLAS streams may use (WebGPU's default storage binding limit). */
@@ -1400,6 +1409,9 @@ export class Game {
     // with (gen/surface/surfaceRun.ts: a station visited before the feature stays 0 — no access, its world exact; a new one gets the current)
     // (task studio-surface-run-field-followup-20261116-211729-01: stamped on the host's 'main' memory only — a district reads its host's record)
     if (key.section === 'main' && ctx.surfaceVersion !== undefined && run.laneStore(SURFACE_LANE, key) === undefined) run.setLaneStore(SURFACE_LANE, {v: ctx.surfaceVersion}, key);
+    // (task studio-surface-military-base-20261128-204709-01) a district: the DISTRICT version it was first realized with, on its own memory
+    // (gen/surface/surfaceRun.ts districtVersionFor: a realized district keeps it forever; one realized before the record stays host-derived)
+    if (isSurfaceKey(key) && ctx.districtVersion !== undefined && run.laneStore(SURFACE_DISTRICT_LANE, key) === undefined) run.setLaneStore(SURFACE_DISTRICT_LANE, {v: ctx.districtVersion}, key);
     const node = key.station ? run.node(key.station) : null;
     if (node) adoptStationName(layout, node.name); // campaign: the map's / save's name is the one on the signs and the HUD
     return layout;
@@ -1421,7 +1433,9 @@ export class Game {
       // (task studio-surface-run-opus-rebuild-20261116-020827-01) a host station's own world: its recorded Surface Run version (explicit)
       ...(key.section === 'main' && isSurfaceHost(key.level) ? {surfaceVersion: surfaceVersionFor(run.peekMemory(key))} : {}),
       // (task studio-surface-run-field-followup-20261116-211729-01) a district: its HOST station's recorded version (a v1 world stays v1)
-      ...(isSurfaceKey(key) && isSurfaceHost(key.level) ? {surfaceVersion: surfaceVersionFor(run.peekMemory(hostKeyOf(key)))} : {})}};
+      // (task studio-surface-military-base-20261128-204709-01) + its own DISTRICT version: its record, else host-derived for a district realized
+      // before the record (any memory), else the current one for a v2+ host (gen/surface/surfaceRun.ts districtVersionFor)
+      ...(isSurfaceKey(key) && isSurfaceHost(key.level) ? surfaceDistrictInputs(run, key) : {})}};
   }
 
   /**
