@@ -922,3 +922,19 @@ Task studio-surface-military-base-20261128-204709-01. No new model was generated
 - `assets/models/weapon-breacher.glb` — the Breacher; from `assets/models/weapon-thresher.glb`; runtime derivative by `tools/asset-pipeline/weapons/build-base-arms.mjs` (provenance: `assets/derivatives/weapon-breacher.json`).
 - `assets/models/weapon-magistrate.glb` — the Magistrate; from `assets/models/pistol.glb`; runtime derivative by `tools/asset-pipeline/weapons/build-base-arms.mjs` (provenance: `assets/derivatives/weapon-magistrate.json`).
 <!-- END base-arms-20261128 -->
+
+<!-- BEGIN surface-base-kit-20261129 (build-military-base-kit.mjs) -->
+## The Surface Run Military Base kit
+
+Generated for this project from one Codex INITIAL design image each (the owned Codex CLI's built-in image_gen tool) turned into models with Meshy T2.5 image-to-3D (smart topology, 2K PBR) through the Meshy MCP; every model keeps Meshy's own PBR maps (resized / re-encoded only: no reprojection, retexture or repaint). Task studio-surface-military-base-20261128-204709-01 (continuation studio-surface-military-base-meshy-auth-recovery-20261128-235333-01) under the user's credit grant (one generation each, 15 credits each). The broken boom gate is a processed variant of the same model (its own arm bars clipped short). AI-generated assets: provider terms apply; unapproved prototypes, no licence or commercial clearance implied (the same prototype licensing status as the other Meshy assets). The raw masters, conditioning images and job ledger are kept outside Git. Runtime derivatives by `tools/asset-pipeline/props/build-military-base-kit.mjs` (provenance: `assets/derivatives/surface-base-kit-20261129.json`).
+
+- `assets/models/surface-base-hesco.glb` — one HESCO bastion cell: a galvanised welded-mesh cage lined with khaki geotextile, filled to a sand top (two per srHesco section) (Meshy task 01a22498-cced-76c9-94ac-e92f6cf7ca7f).
+- `assets/models/surface-base-watchtower.glb` — a steel-leg guard tower: four legs with X bracing, the ladder up its back face, a sandbagged platform rail and a corrugated roof (Meshy task 01a2249b-6190-748d-be3f-c488528141b0).
+- `assets/models/surface-base-guard-booth.glb` — an olive prefab sentry booth on a concrete plinth: the door with its window on the front, side window bands, a roof overhang (Meshy task 01a2249b-841e-74f6-b11e-31243d99d10d).
+- `assets/models/surface-base-boom-gate.glb` — a vehicle barrier post: a yellow housing on its base plate, the hub and counterweight, the red / white double-bar arm stood raised (+ the broken variant: the arm snapped short) (Meshy task 01a2249b-a6ab-7625-8f04-df36253d4775).
+- `assets/models/surface-base-weapon-rack.glb` — an empty olive steel armory rack: four posts, three open shelves under a top shelf, a back X brace (the guns are separate pickups) (Meshy task 01a2249b-cb08-7170-a07d-26cc0a386d32).
+- `assets/models/surface-base-bunk-bed.glb` — an olive steel double bunk: two bare canvas mattresses, the side ladder and the upper guard rail (no loose bedding) (Meshy task 01a2249d-0820-7677-82f4-ec3d07bfe4df).
+- `assets/models/surface-base-windsock-head.glb` — a helipad windsock head: the swivel spindle, the mouth hoop and the orange / white sock streaming toward +X (on a simple pole mast) (Meshy task 01a2249d-2921-7142-b8a2-dd98715b8174).
+- `assets/models/surface-base-heli-wreck.glb` — a wrecked twin-engine utility helicopter: collapsed wheels, an open cabin door, drooping broken blades, the tail boom and rotor (Meshy task 01a22498-efab-75fd-8e55-d594b5abd9bf).
+- `assets/models/surface-base-utility-truck-wreck.glb` — a wrecked olive four-door military utility truck with a short bed, chunky tyres and a flat front tyre (Meshy task 01a22499-1150-7315-b11a-b3c3bc35e3b2).
+<!-- END surface-base-kit-20261129 -->

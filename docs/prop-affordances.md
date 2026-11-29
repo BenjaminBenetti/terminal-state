@@ -710,13 +710,14 @@ Skyways / Office wreck models, loaded lazily under the `surface` family. Nothing
   inside its box and grounded, wreck dims / catalogue / level family, renderer names / RenderIndex / sign-name atlas).
 
 #### The Military Base kinds (district version 3; task studio-surface-military-base-20261128-204709-01, lane KIT)
-The base compound's own kinds (`SURFACE_BASE_KINDS` in `gen/surface/kinds.ts`, the contract names / boxes of
-`docs/surface-military-base.md`, + the helipad's `srWindsock`). All are drawn procedurally (`gen/surface/kitMesh.ts`) in existing approved
-sets only: the sandbag plastic set tinted tan / olive (HESCO geotextile, sandbags), the brushed-steel wire / galvanised trim, painted steel
-(`steelDark`, olive enamel), the world ballast set tinted earthy (HESCO fill), the roller-shutter set (the tower's corrugated roof), purpose
-paints (boom arm stripes, windsock bands), the vinyl / canvas olive (flag, bunk pads). No model backs any of them; the contract's
-`srHeliWreck` / `srWreckHumvee` were dropped with the task's model plan (the base uses the existing wreck kinds). Nothing is storage, nothing
-is loose: every kind is static with its reason.
+The base compound's own kinds (`SURFACE_BASE_KINDS` in `gen/surface/kinds.ts`, the contract names of `docs/surface-military-base.md`, +
+the helipad's `srWindsock`, + the auth-recovery continuation's `srHeliWreck` / `srWreckHumvee`). The model-backed kinds
+(`SURFACE_BASE_MODEL_KINDS`) draw the **accepted Meshy models** (Codex initial design → Meshy T2.5, Meshy maps kept; cooked by
+`tools/asset-pipeline/props/build-military-base-kit.mjs`, `assets/surfaceBaseKit.generated.ts`) at scale 1 (`world/surface/kit.ts`
+drawBaseModel). Their boxes are the cooked models' measured footprints: the HESCO section is two model cells; the tower's box is its legs;
+the boom post's box its housing / hub / counterweight (the arm visual only); the windsock is the model head on a procedural mast. The
+concertina and the flagpole stay procedural (`gen/surface/kitMesh.ts`) in existing approved sets. Nothing is storage, nothing is loose:
+every kind is static with its reason.
 
 | Kind | Openables audit | Physics audit | Scale check W×H×D (contact) |
 |---|---|---|---|
@@ -729,10 +730,15 @@ is loose: every kind is static with its reason.
 | `srWeaponRack` | `none` (**surface**: open shelves, `PropDef.shelves`) | static `anchored` (arms racks are fastened to the structure) | see `SURFACE_SCALE` |
 | `srBunkBed` | `none` (decor; fixed pads, no drawers) | static `too heavy` (~65 kg welded double bunk) | see `SURFACE_SCALE` |
 | `srWindsock` | `none` (decor) | static `anchored` | see `SURFACE_SCALE` |
+| `srHeliWreck` | `exception` (decor; the open cabin door is a fixed gap, bays sealed) | static `too heavy` (~5 t wreck) | see `SURFACE_SCALE` |
+| `srWreckHumvee` | `exception` (decor; doors / bed rusted shut) | static `too heavy` (~2.5 t wreck) | see `SURFACE_SCALE` |
 
-- The weapon rack's shelves are declared open supports (`SR_WEAPON_RACK.shelves` → `PropDef.shelves`): the base-only guns lie on them
-  as layout pickups (lanes ARMS / GEN), never baked into the rack. The rack's own parts stay out of every shelf's clear volume (tested).
-- The bunk bed carries no loose bedding; its thin pads are fixed to the sprung decks like the cot's canvas.
+- The weapon rack's shelves are MEASURED on the model (`SR_WEAPON_RACK.shelves` → `PropDef.shelves`: each board's top, x between the
+  posts, z clear of the back brace): the base-only guns lie on them as layout pickups (lanes ARMS / GEN), never baked into the rack. No
+  model vertex lies in any shelf's clear volume, and every find of a real v3 district lies on a shelf (tested).
+- The bunk bed carries no loose bedding; its two bare mattresses are part of the frame model.
+- Tests: `tests/surface-kinds.test.ts` (kinds, boxes, cooked GLBs vs the registry, maps, allowlist / provenance, the rack shelves, the
+  broken boom, the instancer) and `tests/surface-base-kit.test.ts` (the wrecks' placements and the finds on the shelves in real districts).
 
 ## 6. Player-train fixtures (not layout prop kinds)
 Task train-lockbox-windows-20261101-232156. The player train's parts are built by `world/playerTrain.ts`, not from `PROP_DEFS`, so

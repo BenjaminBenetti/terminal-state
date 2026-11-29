@@ -312,7 +312,8 @@ describe('the Military Base kinds (task studio-surface-military-base-20261128-20
     for (const v of [PROP_DEFS.srWatchtower.w, PROP_DEFS.srWatchtower.d]) { expect(v).toBeGreaterThan(2.8); expect(v).toBeLessThan(3.4); }
     expect(SR_WATCHTOWER.deckTop).toBeGreaterThan(4.8); expect(SR_WATCHTOWER.deckTop).toBeLessThan(5.6);
     expect(SR_WATCHTOWER.legs).toHaveLength(4);
-    for (const l of SR_WATCHTOWER.legs) { expect(Math.abs(l.x) + l.half).toBeLessThanOrEqual(PROP_DEFS.srWatchtower.w / 2 + 1e-9); expect(Math.abs(l.z) + l.half).toBeLessThanOrEqual(PROP_DEFS.srWatchtower.d / 2 + 1e-9); }
+    // (half = the pad's larger half-size: within 1 cm of the box edge on either axis)
+    for (const l of SR_WATCHTOWER.legs) { expect(Math.abs(l.x) + l.half).toBeLessThanOrEqual(PROP_DEFS.srWatchtower.w / 2 + 0.01); expect(Math.abs(l.z) + l.half).toBeLessThanOrEqual(PROP_DEFS.srWatchtower.d / 2 + 0.01); }
     // the boom post (its arm visual only), the booth, the rack, the bunk, the windsock, the wrecks
     expect(PROP_DEFS.srBoomGate.h).toBeGreaterThan(1.1); expect(PROP_DEFS.srBoomGate.h).toBeLessThan(1.5);
     expect(SR_BOOM_GATE.armExitY).toBeGreaterThanOrEqual(PROP_DEFS.srBoomGate.h - 0.05);

@@ -339,7 +339,7 @@ export const SURFACE_SPECS: Readonly<Record<SurfaceKind, SurfaceKindSpec>> = {
   // (task studio-surface-military-base-20261128-204709-01, lane KIT) the Military Base kinds: nothing here is storage; none is loose
   srHesco: {
     def: {w: SR_HESCO.w, d: SR_HESCO.d, h: SR_HESCO.h, blocksSight: true},
-    phys: {dynamic: false, why: 'too heavy', how: 'HESCO bastion section: two 1.05 m welded-mesh cells lined with geotextile and filled with earth / gravel (~3 t): bullets bury in it, nothing shifts it'},
+    phys: {dynamic: false, why: 'too heavy', how: 'HESCO bastion section: two 1.05 m welded-mesh cells lined with geotextile and filled with sand / earth (~2.5 t): bullets bury in it, nothing shifts it'},
     damage: 'fabric',
     open: {cls: 'none', role: 'decor', how: 'filled earthwork bastion (open-topped cells full of fill): nothing to open'},
   },
@@ -351,13 +351,13 @@ export const SURFACE_SPECS: Readonly<Record<SurfaceKind, SurfaceKindSpec>> = {
   },
   srWatchtower: {
     def: {w: SR_WATCHTOWER.w, d: SR_WATCHTOWER.d, h: SR_WATCHTOWER.h, blocksSight: false},
-    phys: {dynamic: false, why: 'structure', how: 'steel-leg guard tower (~2.5 t): four square-tube legs on concrete footing pads, the sandbagged platform at 5 m and a corrugated roof — an anchored structure'},
+    phys: {dynamic: false, why: 'structure', how: 'steel-leg guard tower (~2.5 t): four braced legs on footing pads, the sandbagged platform at ~5.2 m and a corrugated roof — an anchored structure; its collision box is the legs\' footprint (the ladder is not climbable)'},
     damage: 'steel',
     open: {cls: 'none', role: 'decor', how: 'open steel tower (ladder, platform, sandbag rail): nothing to open'},
   },
   srBoomGate: {
     def: {w: SR_BOOM_GATE.w, d: SR_BOOM_GATE.d, h: SR_BOOM_GATE.h, blocksSight: false},
-    phys: {dynamic: false, why: 'anchored', how: 'vehicle barrier post: a steel housing bolted to its concrete pad, the counterweighted arm on its pivot stood raised or snapped off (visual only: no collider beyond the post)'},
+    phys: {dynamic: false, why: 'anchored', how: 'vehicle barrier post: a steel housing bolted down on its base plate, the counterweighted arm on its hub stood raised or snapped short (visual only: no collider beyond the post)'},
     damage: 'sheetMetal',
     open: {cls: 'exception', role: 'equipment', how: 'barrier post: the housing hides the dead arm motor / counterweight linkage (sealed equipment; no storage)'},
   },
@@ -381,15 +381,28 @@ export const SURFACE_SPECS: Readonly<Record<SurfaceKind, SurfaceKindSpec>> = {
   },
   srBunkBed: {
     def: {w: SR_BUNK_BED.w, d: SR_BUNK_BED.d, h: SR_BUNK_BED.h, blocksSight: false},
-    phys: {dynamic: false, why: 'too heavy', how: 'welded steel double bunk (~65 kg, two sprung decks, the upper pinned on the lower) standing in a barracks row: a walker or a bullet does not shift it'},
+    phys: {dynamic: false, why: 'too heavy', how: 'welded steel double bunk (~65 kg with its two canvas mattresses, the side ladder welded on) standing in a barracks row: a walker or a bullet does not shift it'},
     damage: 'steel',
-    open: {cls: 'none', role: 'decor', how: 'steel double bunk: two decks with fixed thin pads on the springs (no drawers, no loose bedding baked in)'},
+    open: {cls: 'none', role: 'decor', how: 'steel double bunk: two bare mattresses fixed on the frame (no drawers, no loose bedding baked in)'},
   },
   srWindsock: {
     def: {w: SR_WINDSOCK.w, d: SR_WINDSOCK.d, h: SR_WINDSOCK.h, blocksSight: false},
     phys: {dynamic: false, why: 'anchored', how: 'helipad windsock: a steel mast (~40 kg) bolted to its concrete footing; the canvas sock streams from its swivel above 5 m'},
     damage: 'steel',
     open: {cls: 'none', role: 'decor', how: 'windsock mast and sock: nothing to open'},
+  },
+  // (auth-recovery continuation, lane KIT) the Meshy wrecks: static like every wreck, their boxes the cooked models' measured bounds
+  srHeliWreck: {
+    def: {w: cm(KM.heliWreck.dims[0]), d: cm(KM.heliWreck.dims[2]), h: cm(KM.heliWreck.dims[1]), blocksSight: KM.heliWreck.dims[1] >= 1.7},
+    phys: {dynamic: false, why: 'too heavy', how: 'crashed twin-engine utility helicopter (~5 t) down on its collapsed wheels beside the pad, the broken blades drooping to the ground: never shoved by a walker or a bullet; its collision box is the model\'s measured bounds'},
+    damage: 'sheetMetal',
+    open: {cls: 'exception', role: 'decor', how: 'crashed helicopter: the open cabin door is a fixed gap in the wreck (no separable leaf), the cabin bare; the engine / avionics bays are sealed equipment; not storage'},
+  },
+  srWreckHumvee: {
+    def: {w: cm(KM.utilityTruckWreck.dims[0]), d: cm(KM.utilityTruckWreck.dims[2]), h: cm(KM.utilityTruckWreck.dims[1]), blocksSight: KM.utilityTruckWreck.dims[1] >= 1.7},
+    phys: {dynamic: false, why: 'too heavy', how: 'wrecked four-door military utility truck (~2.5 t) on a flat tyre: never shoved by a walker or a bullet; its collision box is the model\'s measured bounds'},
+    damage: 'sheetMetal',
+    open: {cls: 'exception', role: 'decor', how: 'wrecked utility truck: its doors and short bed are rusted shut in the model (no separable leaf, nothing stored inside); not storage'},
   },
 };
 
@@ -444,4 +457,6 @@ export const SURFACE_SCALE: Readonly<Record<SurfaceKind, string>> = {
   srWeaponRack: '1.60 x 1.70 x 0.50 m (design; scale check pending); shelves 0.32 / 0.87 / 1.42 m',
   srBunkBed: '2.00 x 1.75 x 0.95 m (design; scale check pending); lower pad 0.45 m (seat height), upper 1.38 m',
   srWindsock: '0.50 x 6.00 x 0.50 m mast (design; scale check pending); sock 5.3-5.85 m streaming 2.3 m toward +X',
+  srHeliWreck: 'pending',
+  srWreckHumvee: 'pending',
 };
