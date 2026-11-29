@@ -991,3 +991,12 @@ Generated for this project from one Codex INITIAL conditioning image each (the o
 - `assets/models/terminal-message-board.glb` — roofed timber message board on two posts (the chalk notes are code)
 - `assets/models/terminal-paper-lantern.glb` — red paper lantern with black rims and a hook (both lantern variants)
 <!-- END terminal-props-20261129 -->
+
+<!-- BEGIN enemy-armored-gear-20261129 (build-armored-gear.mjs) -->
+## The Military Base's armored soldier zombies: helmet and plate carrier
+
+Generated for this project from one Codex INITIAL design image each (the owned Codex CLI's built-in image_gen tool) turned into models with Meshy T2.5 image-to-3D (smart topology, 2K PBR) through the Meshy MCP; both keep Meshy's own PBR maps (resized / re-encoded only: no reprojection, retexture, repaint or colour grade). Task studio-surface-military-base-20261128-204709-01 (continuation studio-surface-military-base-meshy-auth-recovery-20261128-235333-01) under the user's credit grant (one generation each). Worn by the base's armored zombies on their Head / Chest bones (fitted per body at runtime). AI-generated assets: provider terms apply; unapproved prototypes, no licence or commercial clearance implied (the same prototype licensing status as the other Meshy assets). The raw masters, conditioning images and job ledger are kept outside Git. Runtime derivatives by `tools/asset-pipeline/enemy/build-armored-gear.mjs` (provenance: `assets/derivatives/enemy-armored-gear-20261129.json`).
+
+- `assets/models/enemy-armored-helmet.glb` — an olive protective combat helmet: the shell with side rails, a front mount plate and a hanging chin strap (worn on the Head bone) (Meshy task 01a2249d-4a68-70bd-a855-b7ea1a6e68db).
+- `assets/models/enemy-armored-carrier.glb` — a hollow olive plate carrier: front and back plate panels, shoulder straps, a cummerbund, three front pouches and a back drag handle (worn on the Chest bone, wrapping the torso) (Meshy task 01a2249d-6dcd-7210-94c5-fbaa90940c62).
+<!-- END enemy-armored-gear-20261129 -->

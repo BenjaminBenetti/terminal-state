@@ -8,6 +8,7 @@ import {
 import {ARMORED_STATS, IRRADIATED_STATS, SPRINTER_STATS, ZOMBIE_STATS, ZombieBrain, spawnStats} from '../src/ai/brain';
 import {applySprinters, isSprinter, sprinterEligible} from '../src/ai/sprinter';
 import {WEAPONS} from '../src/weapons/weapons';
+import {ZOMBIE_BODIES, ZOMBIE_WEARABLES} from '../src/ai/outfits';
 import type {ZombieSpawn} from '../src/gen/stationTypes';
 
 const PISTOL: ArmorSource = {caliber: '9x19mm'};
@@ -148,13 +149,40 @@ describe('the numbers (shots to kill at point blank, torso / head / limb)', () =
     expect(shotsToKill(hp, R, R.damage, 1, 'head', R.headMult)).toBe(4);
     expect(shotsToKill(hp, R, R.damage, 1, 'limb', R.limbMult)).toBe(9);
     expect(shotsToKill(hp, S, S.damage, S.pellets, 'torso')).toBe(2);
-    // lane ARMS's planned base guns (Barrage ~22 pen 0.45, Breacher 11 x 13 pen 0.2, Magistrate ~75 pen 0.85)
-    expect(shotsToKill(hp, {armorPen: 0.45}, 22, 1, 'torso')).toBe(12);
-    expect(shotsToKill(hp, {armorPen: 0.2}, 11, 13, 'torso')).toBe(2);
-    expect(shotsToKill(hp, {armorPen: 0.85}, 75, 1, 'torso')).toBe(3);
     // the ordinary shambler for comparison (no armour)
     expect(Math.ceil(100 / P.damage)).toBe(6);
     expect(Math.ceil(100 / R.damage)).toBe(5);
+  });
+
+  // lane ARMS's REAL base guns (weapons/baseArms.ts: Barrage 26 pen 0.45, Breacher 13 x 10 pen 0.2, Magistrate 74 pen 0.85) and the
+  // ordinary pistol / rifle / pump shotgun (caliber defaults): torso / head / limb shots at point blank, armored vs the same type bare
+  const table = (type: 'shambler' | 'coated', id: string, armored: boolean) => {
+    const W = WEAPONS[id], h = ZOMBIE_STATS[type].hp * (armored ? ARMORED.hpScale : 1);
+    const bare = (mult: number) => Math.ceil(h / (W.damage * W.pellets * mult));
+    return (['torso', 'head', 'limb'] as const).map(part => {
+      const mult = part === 'head' ? W.headMult : part === 'limb' ? W.limbMult : 1;
+      return armored ? shotsToKill(h, W, W.damage, W.pellets, part, mult) : bare(mult);
+    }).join('/');
+  };
+  it('the shots-to-kill table with the real weapon defs (armored vs bare)', () => {
+    const rows: Record<string, string> = {};
+    for (const type of ['shambler', 'coated'] as const) {
+      for (const id of ['pistol', 'rifle', 'shotgun', 'barrage', 'breacher', 'magistrate']) rows[`${type} ${id}`] = `${table(type, id, true)} vs ${table(type, id, false)}`;
+    }
+    expect(rows).toEqual({
+      'shambler pistol': '16/5/12 vs 6/3/9',
+      'shambler rifle': '11/4/9 vs 5/2/6',
+      'shambler shotgun': '2/1/2 vs 1/1/1',
+      'shambler barrage': '11/4/8 vs 4/2/6',
+      'shambler breacher': '3/1/2 vs 1/1/2',
+      'shambler magistrate': '3/1/3 vs 2/1/2',
+      'coated pistol': '21/8/20 vs 10/5/14',
+      'coated rifle': '15/5/14 vs 7/3/10',
+      'coated shotgun': '3/2/3 vs 2/1/2',
+      'coated barrage': '14/5/13 vs 7/3/10',
+      'coated breacher': '3/2/3 vs 2/1/2',
+      'coated magistrate': '4/2/5 vs 3/1/3',
+    });
   });
 });
 
@@ -230,10 +258,17 @@ describe('stats: armored wins over every variant, never sprints', () => {
 });
 
 describe('the soldier look pool', () => {
-  it('cargo pants always, no hat, masks or a plain top, never the hi-vis / blazer / parka', () => {
+  it('cargo pants always, no hat, masks; a drab top whenever one fits (blazer / trench only), never a bright one; no pale body', () => {
     const w = ARMORED_LOOK_POOL.wearables!;
     expect(w.cargo).toBeGreaterThan(0);
-    for (const k of ['jeans', 'slacks', 'hardhat', 'cap', 'beanie', 'hivis', 'blazer', 'coat']) expect(w[k], k).toBe(0);
+    for (const k of ['jeans', 'slacks', 'hardhat', 'cap', 'beanie']) expect(w[k], k).toBe(0);
     expect(ARMORED_LOOK_POOL.none?.lower).toBe(0);
+    expect(ARMORED_LOOK_POOL.none?.upper).toBe(0);
+    // every upper garment of the registry is decided: only the drab ones (their shipped maps: armored-zombie-actor.test.ts) may be worn
+    const tops = ZOMBIE_WEARABLES.filter(x => x.slot === 'upper').map(x => x.id);
+    for (const t of tops) expect(w[t], t).toBeTypeOf('number');
+    expect(tops.filter(t => w[t]! > 0).sort()).toEqual(['blazer', 'trench']);
+    for (const b of ZOMBIE_BODIES.filter(b => b.nude)) expect(ARMORED_LOOK_POOL.bodies?.[b.id], b.id).toBe(0);
+    expect(ARMORED_LOOK_POOL.bodies?.agent).toBe(0); // (no top fits the station agent: its light-blue shirt would show)
   });
 });

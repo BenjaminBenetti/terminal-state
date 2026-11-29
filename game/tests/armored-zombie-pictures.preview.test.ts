@@ -1,9 +1,9 @@
 // Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): opt-in CPU review pictures of ARMORED soldier zombies (ai/armoredGear.ts)
-// on the REAL shipped zombie bodies / garments and the REAL approved gear models (office-gear-helmet / office-gear-armor-vest), at the game's
+// on the REAL shipped zombie bodies / garments and the REAL cooked armour (enemy-armored-helmet / -carrier: Meshy, maps as generated), at the game's
 // runtime fit — the rest pose and an animated frame (the pieces ride the bones), front / side / three-quarter views, beside an unarmored
 // zombie of the same look for scale:
 //   ARMOR_PICTURES=1 ./node_modules/.bin/vitest run --config game/vitest.config.ts --maxWorkers=1 --no-file-parallelism game/tests/armored-zombie-pictures.preview.test.ts
-// Writes qa-artifacts/surface-military-base/armor-*.png + armor-fit.txt (never committed). Approximate lighting (helpers/meshPreview.ts:
+// Writes qa-artifacts/surface-military-base/armor-*.png + armor-fit.txt (never committed; ARMOR_OUT: another folder). Approximate lighting (helpers/meshPreview.ts:
 // albedo x a flashlight + ambient fill; base colour maps only, no normal / PBR): fit / silhouette review, not the game's look.
 import {describe, it} from 'vitest';
 import * as THREE from 'three';
@@ -16,13 +16,12 @@ import {KHRMeshQuantization} from '@gltf-transform/extensions';
 import {installCanvasShim} from './helpers/canvas2d';
 import {renderMeshes, type PreviewCam} from './helpers/meshPreview';
 import {MODEL_FILES} from '../src/assets/manifest';
-import {OFFICE_ASSETS} from '../src/assets/officeAssets';
+import {ARMORED_GEAR_MODELS} from '../src/assets/armoredGear.generated';
 import {ZombieLookLibrary, pickZombieLook} from '../src/ai/outfits';
 import {ZombieActor} from '../src/ai/zombieActor';
 import {mulberry32} from '../src/core/rng';
-import {registerGearModel} from '../src/gear/models';
 import {ARMORED_LOOK_POOL} from '../src/ai/armoredZombie';
-import {installArmor, measureArmorFit, resetArmorFits, breakArmorPiece} from '../src/ai/armoredGear';
+import {installArmor, measureArmorFit, registerArmorPieceModel, resetArmorFits, breakArmorPiece} from '../src/ai/armoredGear';
 import type {ZombieSpawn} from '../src/gen/stationTypes';
 
 const GAME = fileURLToPath(new URL('..', import.meta.url));
@@ -88,7 +87,7 @@ describe.runIf(!!process.env.ARMOR_PICTURES)('armored zombie pictures (ARMOR_PIC
   it('renders armored looks (rest + animated) beside an unarmored zombie, and logs the fit', async () => {
     installCanvasShim(true);
     const sharp = (await import('sharp')).default;
-    const outDir = path.resolve(GAME, '..', 'qa-artifacts', 'surface-military-base');
+    const outDir = process.env.ARMOR_OUT ?? path.resolve(GAME, '..', 'qa-artifacts', 'surface-military-base'); // (ARMOR_OUT: another review folder)
     fs.mkdirSync(outDir, {recursive: true});
     const models: Record<string, GLTF> = {};
     for (const [k, f] of Object.entries(MODEL_FILES) as [string, {url: string}][]) {
@@ -96,8 +95,8 @@ describe.runIf(!!process.env.ARMOR_PICTURES)('armored zombie pictures (ARMOR_PIC
       if (fs.existsSync(pub(f.url))) models[k] = await loadTextured(f.url);
     }
     if (process.env.ARMOR_STANDIN !== '1') {
-      registerGearModel('armor_vest', await loadTextured(OFFICE_ASSETS['gear-armor-vest'].url!));
-      registerGearModel('helmet', await loadTextured(OFFICE_ASSETS['gear-helmet'].url!));
+      registerArmorPieceModel('plate', await loadTextured(ARMORED_GEAR_MODELS.carrier.url));
+      registerArmorPieceModel('helmet', await loadTextured(ARMORED_GEAR_MODELS.helmet.url));
     }
     resetArmorFits();
     const lib = new ZombieLookLibrary(models);
@@ -108,9 +107,13 @@ describe.runIf(!!process.env.ARMOR_PICTURES)('armored zombie pictures (ARMOR_PIC
       await sharp(px, {raw: {width: W, height: H, channels: 3}}).png().toFile(path.join(outDir, `${name}.png`));
       log.push(`wrote ${name}.png`);
     };
-    const ids = (process.env.ARMOR_LOOKS ?? '0,3,5,8').split(',').map(Number);
     const types = (process.env.ARMOR_TYPES ?? 'shambler').split(',') as ('shambler' | 'coated')[];
-    for (const type of types) for (const i of ids) {
+    // ARMOR_BODIES=courier,agent: per type, the first pool look (index order) on each named body; else the looks of ARMOR_LOOKS indices
+    const byBody = process.env.ARMOR_BODIES?.split(',');
+    const idsFor = (type: 'shambler' | 'coated') => byBody
+      ? byBody.map(b => { for (let i = 0; i < 400; i++) if (pickZombieLook(1234, i, type, lib.available, ARMORED_LOOK_POOL).body === b) return i; return -1; }).filter(i => i >= 0)
+      : (process.env.ARMOR_LOOKS ?? '0,3,5,8').split(',').map(Number);
+    for (const type of types) for (const i of idsFor(type)) {
       const look = pickZombieLook(1234, i, type, lib.available, ARMORED_LOOK_POOL);
       const spawn: ZombieSpawn = {x: 0, z: 0, yaw: 0, type, area: 0, armored: true};
       const a = new ZombieActor(lib.build(look), spawn, mulberry32(7));

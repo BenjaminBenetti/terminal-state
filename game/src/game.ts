@@ -158,7 +158,7 @@ import {isIrradiated} from './ai/irradiated';
 // task studio-surface-military-base-20261128-204709-01 (lane ARMOR): the Military Base's armored soldier zombies — the rule, the worn pieces,
 // the one armour step of every bullet path
 import {ARMORED, ARMORED_LOOK_POOL, isArmored} from './ai/armoredZombie';
-import {installArmor} from './ai/armoredGear';
+import {installArmor, preloadArmorPieces} from './ai/armoredGear';
 import {enemyArmorHit, type ArmorHitHost} from './combat/armorHit';
 import {installReactorAir} from './world/reactor/generators'; // task reactor-build-20261101 (lane AIR): Reactor depth gas + auxiliary generators
 import {installBlightBurst, type BlightBurstSystem, type BlightEnemy} from './ai/blightBurst'; // Task track1-siren-blightbelly-20261031 (lane BLIGHT): the Blightbelly's once-only death burst
@@ -1326,6 +1326,7 @@ export class Game {
 
   // ---------------------------------------------------------------------------------------
   async load(onProgress: (f: number, label: string) => void): Promise<void> {
+    const armorPieces = preloadArmorPieces(); // (lane ARMOR: fetched alongside the boot assets; awaited with the item models below)
     this.assets = await loadAssets(onProgress);
     const m = this.assets.models;
     for (const g of Object.values(m)) g.scene.traverse(o => { const mesh = o as THREE.Mesh; if (mesh.isMesh) this.sharedGeometries.add(mesh.geometry); });
@@ -1341,6 +1342,7 @@ export class Game {
     await preloadFuelCanModel(); // task train-fuel-system (lane PORT): the fuel-can GLB before item templates / icons (a failure -> the fallback box)
     await preloadGrenadeModels(); // task studio-refinement-batch-20261113-035659-01: the acid / lure grenade GLBs (a failure -> the fallback cylinder)
     await preloadBeerLabels(); // task studio-market-bar-20261108-225231-01 (lane BEER): the beer bottles' Codex label atlas (a failure -> plain paper labels)
+    await armorPieces; // task studio-surface-military-base-20261128-204709-01 (lane ARMOR): the armored zombies' Meshy helmet / plate carrier, resident in every level (a failure -> the worn stand-in)
     registerItemModels(m as unknown as Record<string, import('three/addons/loaders/GLTFLoader.js').GLTF | undefined>);
     const consumables: Record<string, THREE.Object3D> = {};
     for (const id of Object.values(ITEMS).filter(d => d.kind === 'consumable' || d.kind === 'throwable').map(d => d.id)) {
@@ -4142,7 +4144,7 @@ export class Game {
       // wears its fitted set (ai/lingerie.ts lingerieLook(seed, i), when buildable top + bottom); every other spawn the ordinary pick
       // (lane COSPLAY: + a spawn tagged look 'cosplay' — the Skyways convention's costumed zombies — wears its costume the same way)
       const special = s.look === 'lingerie' ? this.lingerieLookLibrary(models) : s.look === 'cosplay' ? this.cosplayLookLibrary(models) : null;
-      // (lane ARMOR: an armored spawn wears the soldier pool — cargo pants, a mask or a plain top, no hat — and its helmet + plate carrier,
+      // (lane ARMOR: an armored spawn wears the soldier pool — cargo pants, a mask, a drab top, no hat — and its helmet + plate carrier,
       // fitted at the rest pose right after the actor is made; a carried armored body is rebuilt here the same way)
       const armored = isArmored(s);
       const pick = looks.bodies.length ? chooseSpawnLook(seed, i, s, looks, special, armored ? ARMORED_LOOK_POOL : undefined) : null;

@@ -3,28 +3,39 @@
 // (ai/armoredZombie.ts resolveArmorHit; feedback: combat/armorHit.ts).
 //
 // THE PIECES are rigid meshes parented to the bones, so they follow every clip, the ragdoll (it drives the same bones) and a carried
-// body's pose; they are never skinned. Models: the EXISTING approved gear derivatives (gear/models.ts gearItemModel: 'armor_vest' =
-// office-gear-armor-vest.glb, 'helmet' = office-gear-helmet.glb; Meshy T2.5, their own maps kept), loaded at boot with the gear icons
-// (ui/itemIcons.ts preloadGearModels: every level has them resident, so no level asset family changes). Without a loaded file (Node, a
-// failed load) a clearly labelled PROCEDURAL STAND-IN of primitives is worn instead (wornStandin: vertex colours, no texture).
-// The geometry and material are SHARED with the gear item's template (never disposed with an actor; one program for every armored zombie;
-// a thrown-off piece reuses the same material, so it needs no new pipeline).
+// body's pose; they are never skinned. Models (auth-recovery continuation: user "re-work any hand made items"): the PURPOSE-MADE armour of
+// this task — accepted Meshy T2.5 image-to-3D models from Codex initial designs, cooked by tools/asset-pipeline/enemy/build-armored-gear.mjs
+// (assets/armoredGear.generated.ts: enemy-armored-helmet.glb, an olive helmet with rails, a front mount plate and a chin strap;
+// enemy-armored-carrier.glb, a HOLLOW olive plate carrier with front / back panels, shoulder straps and three front pouches). Their Meshy
+// PBR maps are worn AS GENERATED (no grade, no clone: the GLB's own material). They replace the re-graded office gear the fallback pass
+// wore (office-gear-helmet / office-gear-armor-vest stay the gear ITEMS' models, untouched).
+// AVAILABILITY = the office gear's before: BOOT-loaded (preloadArmorPieces, awaited by Game.load with the other item models), resident in
+// every level — wherever an armored body can be built (the base; a CARRIED armored corpse rebuilt in the train or a host station:
+// world/corpses.ts buildBody -> Game.buildEnemyActor) the pieces are there. No level asset family (the files are not surface-*).
+// Without a loaded file (Node, a failed load) a clearly labelled PROCEDURAL STAND-IN of primitives is worn instead (wornStandin: vertex
+// colours, no texture).
+// The geometry and material are SHARED by every worn copy (never disposed with an actor; one program for every armored zombie; a
+// thrown-off piece reuses the same material, so it needs no new pipeline).
 //
 // THE FIT is measured per assembled look from the actor's own skinned meshes at its rest pose (the rig's bind-pose local rotations are
-// identity: bone frames are aligned with the model frame): the body's Head-weighted vertices give the cranium box, the Chest- and
-// Spine-weighted vertices of the body AND its worn garments the torso box (the carrier sits outside the jacket). The helmet is scaled
-// uniformly to the cranium's width and seated on its crown (its brim never below the brow); the carrier takes its height from the torso
-// box and its width / depth from the torso's chest band (a small margin outside it; a hood bunched at the shoulders does not count).
-// Cached by look (actor root name); deterministic, no RNG.
+// identity: bone frames are aligned with the model frame): the body's Head-weighted vertices give the head box (the cranium: above the
+// brow), the Chest- and Spine-weighted vertices of the body AND its worn top the torso box (the carrier sits outside the jacket). The
+// helmet is scaled uniformly so its SHELL (the cook's measured largest island; the chin strap hangs below it) is a little wider and
+// deeper than the cranium and centred on it, its crown on the head's top, its front rim never below the brow. The carrier is HOLLOW:
+// its measured CAVITY (the tightest inner walls along eight rays: an octagon, over the zone it is closed all round) is scaled and
+// shifted to the smallest cross-section that holds the torso inside it there and behind the front / back panels below their tops, with
+// a margin; its height from the torso box (the shoulder straps on the shoulders). Cached by look (actor root name); deterministic, no RNG.
 //
-// A BREAK hides the worn piece and throws a rigid copy of it off the body through the bounded chunk physics (physics/chunks.ts spawnFlesh:
-// MAX_FLESH_CHUNKS, sleeping, retired, faded out at the end of its life) — never an unbounded body.
+// A BREAK hides the worn piece and throws a rigid copy of it (the same piece: its posed shape, baked) off the body through the bounded
+// chunk physics (physics/chunks.ts spawnFlesh: MAX_FLESH_CHUNKS, sleeping, retired, faded out at the end of its life) — never an
+// unbounded body.
 
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {gearItemModel, gearModelSource} from '../gear/models';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {assetUrl} from '../assets/loader';
+import {ARMORED_CARRIER_CAVITY, ARMORED_GEAR_MODELS, ARMORED_HELMET_SHELL} from '../assets/armoredGear.generated';
 import {newArmorState, type ArmorPiece, type ArmorState} from './armoredZombie';
-import {ARMOR_DRAB, gradeRgba} from './armorGrade';
 
 /** The visible armour of one armored actor (ZombieActor.armor). */
 export interface ArmorWear {
@@ -42,127 +53,104 @@ export interface ArmorWear {
 export interface ArmorFit {
   head: THREE.Box3;
   torso: THREE.Box3;
-  /** The torso's chest band (ARMOR_FIT.plate.band): the carrier's width / depth / centre. */
+  /** What the carrier's cavity wraps: x = the torso over its closed zone, z = the torso in front of / behind
+   *  it up to where its front / back panel ends, y = the carrier's bottom to the higher panel's top. */
   chest: THREE.Box3;
+  /** The head above the brow (the helmet's width / depth / centre). */
+  cranium: THREE.Box3;
   /** The plate carrier / helmet transforms in the root frame. */
   plate: THREE.Matrix4;
   helmet: THREE.Matrix4;
 }
 
-/** Fit constants (model metres / factors). Measured against the CPU renders (qa-artifacts/surface-military-base/). */
+/** Fit constants (model metres / factors). Measured against the CPU renders (qa-artifacts/surface-military-base/armor/). */
 export const ARMOR_FIT = {
-  /** widthGain x the cranium's width; the crown crownLift over the head's top, the brim never lower than brimBelowTop x the head's height
-   *  under its top (the brow); `back`: z offset. */
-  helmet: {bone: 'Head', widthGain: 1.18, crownLift: 0.022, brimBelowTop: 0.45, back: -0.008},
-  /** width / depth gains over the chest band (`band`: the torso's height share left out below / above); the top topBelowChest under the
-   *  torso's top; heightOfTorso x the torso's height tall. */
-  plate: {bone: 'Chest', widthGain: 1.08, depthGain: 1.22, band: [0.25, 0.3], topBelowChest: 0.035, heightOfTorso: 0.66},
+  /** The CRANIUM = the head above the brow (brimBelowTop x the head's height under its top). The shell is at least widthGain x its
+   *  width and depthGain x its depth, centred on it; its crown crownLift over the head's top, its front rim (brim) never under the brow. */
+  helmet: {bone: 'Head', widthGain: 1.38, depthGain: 1.25, crownLift: 0.015, brimBelowTop: 0.42},
+  /** The carrier's top (the shoulder straps) topBelowChest under the torso's top, heightOfTorso x the torso's height tall. Its cavity's
+   *  width is widthGain .. widthGain x maxGrow x the torso's width over its CLOSED zone (the cook's measured `closed` fractions: the
+   *  cummerbund; the arm holes open above); per width the least depth (and its forward / back shift) that holds the closed zone inside
+   *  the measured octagon and the torso behind the front / back panels up to where they end, x depthGain; the smallest cross-section
+   *  wins. */
+  plate: {bone: 'Chest', widthGain: 1.04, depthGain: 1.04, maxGrow: 1.3, topBelowChest: 0.0, heightOfTorso: 0.84},
   /** A thrown-off piece: the throw along the shot (m/s), the lift, the spin (rad/s), the density (kg / m^3 of its box x 0.5). */
   throw: {along: 2.2, up: 1.7, spin: 7, density: {plate: 240, helmet: 220}},
 } as const;
 
-const GEAR_ID: Record<ArmorPiece, string> = {plate: 'armor_vest', helmet: 'helmet'};
+/** The carrier fit's width steps (widthGain .. x maxGrow). */
+const ARMOR_FIT_WIDTH_STEPS = 15;
+
+/** The cooked model of each piece (assets/armoredGear.generated.ts). */
+export const ARMOR_PIECE_MODEL: Readonly<Record<ArmorPiece, {key: string; url: string}>> = {plate: ARMORED_GEAR_MODELS.carrier, helmet: ARMORED_GEAR_MODELS.helmet};
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// Templates: the approved gear derivative when loaded, else the worn stand-in (cached per source)
+// The models: boot-loaded once (Game.load awaits preloadArmorPieces); tests / a re-delivery register them directly
 
-interface Template { obj: THREE.Object3D; source: string; size: THREE.Vector3 }
+const pieceModels = new Map<ArmorPiece, {scene: THREE.Object3D}>();
+let preload: Promise<void> | null = null;
+
+/** Fetch both GLBs once (no browser / a failure resolves quietly -> the worn stand-in). Never rejects. */
+export function preloadArmorPieces(): Promise<void> {
+  if (preload) return preload;
+  if (typeof window === 'undefined') return (preload = Promise.resolve());
+  const loader = new GLTFLoader();
+  preload = Promise.all((['helmet', 'plate'] as const).map(piece => {
+    const url = ARMOR_PIECE_MODEL[piece].url;
+    return loader.loadAsync(assetUrl(url)).then(g => { if (g?.scene && !pieceModels.has(piece)) pieceModels.set(piece, g); },
+      err => { console.warn(`armored zombie: ${url} did not load — the worn stand-in is used`, err); });
+  })).then(() => undefined);
+  return preload;
+}
+
+/** Use an already-loaded model for a piece (tests; null = back to the stand-in). Call before the first armored zombie is built, or
+ *  resetArmorFits() afterwards. */
+export function registerArmorPieceModel(piece: ArmorPiece, gltf: {scene: THREE.Object3D} | null): void {
+  if (gltf) pieceModels.set(piece, gltf); else pieceModels.delete(piece);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Templates: the cooked model when loaded, else the worn stand-in (cached per source)
+
+interface Template {
+  obj: THREE.Object3D;
+  source: string;
+  /** Its bounds (template frame). */
+  box: THREE.Box3;
+  /** helmet: the shell's bounds (the fit's width / crown) and its FRONT rim's height (the brim over the brow); carrier: the bounds. */
+  shell: THREE.Box3;
+  brim: number;
+  /** carrier: its hollow (template frame; assets/armoredGear.generated.ts ARMORED_CARRIER_CAVITY); helmet: unused. */
+  cavity: Cavity;
+}
 const templates = new Map<string, Template>();
 
+/** A carrier's hollow: the inner walls (x / z), the ray origin and the octagon of inner wall distances along +x, +x+z, +z, -x+z, -x,
+ *  -x-z, -z, +x-z; the height fractions (of its bounds) it is closed all round, and up to which its front / back panel stands. */
+interface Cavity {
+  x: readonly [number, number]; z: readonly [number, number];
+  origin: readonly [number, number]; rays: readonly number[];
+  closed: readonly [number, number]; front: number; back: number;
+}
+
 function template(piece: ArmorPiece): Template {
-  const id = GEAR_ID[piece], src = gearModelSource(id), stand = src.startsWith('procedural');
-  const key = `${piece}|${stand ? 'standin' : src}`;
+  const model = pieceModels.get(piece);
+  const key = `${piece}|${model ? model.scene.uuid : 'standin'}`;
   let t = templates.get(key);
   if (t) return t;
-  const obj = stand ? wornStandin(piece) : gearItemModel(id);
-  const drab = stand ? 0 : drabMaterials(obj, piece);
+  const obj = model ? model.scene.clone(true) : wornStandin(piece); // (a clone shares the model's geometry and material: kept as generated)
   obj.updateMatrixWorld(true);
-  const size = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
-  t = {obj, source: stand ? `procedural worn stand-in (ai/armoredGear.ts: the ${id} derivative is not loaded)`
-    : `${src}${drab ? ` + ${ARMOR_DRAB.id} v${ARMOR_DRAB.version} grade (ai/armorGrade.ts)` : ' (ungraded: its map could not be read)'}`, size};
+  const box = new THREE.Box3().setFromObject(obj);
+  let shell = box.clone(), brim = box.min.y, cavity: Template['cavity'] = STANDIN_CAVITY;
+  if (model && piece === 'helmet') {
+    shell = new THREE.Box3(new THREE.Vector3(...ARMORED_HELMET_SHELL.min), new THREE.Vector3(...ARMORED_HELMET_SHELL.max));
+    brim = ARMORED_HELMET_SHELL.brim;
+  }
+  if (model && piece === 'plate') cavity = ARMORED_CARRIER_CAVITY;
+  t = {obj, box, shell, brim, cavity, source: model ? `${ARMOR_PIECE_MODEL[piece].url} (Meshy T2.5 image-to-3D of a Codex design; its maps as generated)`
+    : `procedural worn stand-in (ai/armoredGear.ts: ${ARMOR_PIECE_MODEL[piece].url} is not loaded)`};
   templates.set(key, t);
   return t;
-}
-
-// ---------------------------------------------------------------------------------------------------------------------------
-// The drab (ai/armorGrade.ts): the worn template's materials are CLONES whose base colour map is the graded copy of the gear item's own
-// map (the gear item keeps its look). Same material type and maps otherwise: the clone shares the gear item's program.
-
-const drabbed = new Map<string, THREE.Material>();
-
-/** Swap the template's materials for their drab clones; how many were graded. */
-function drabMaterials(obj: THREE.Object3D, piece: ArmorPiece): number {
-  let n = 0;
-  obj.traverse(o => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh || Array.isArray(m.material)) return;
-    const d = drabMaterial(m.material, piece);
-    if (d !== m.material) { m.material = d; n++; }
-  });
-  return n;
-}
-
-function drabMaterial(mat: THREE.Material, piece: ArmorPiece): THREE.Material {
-  const key = `${piece}|${mat.uuid}`;
-  const hit = drabbed.get(key);
-  if (hit) return hit;
-  const std = mat as THREE.MeshStandardMaterial, map = std.map;
-  const px = map ? readPixels(map.image) : null;
-  let out: THREE.Material = mat;
-  if (map && px) {
-    const graded = gradeRgba(px.data, ARMOR_DRAB[piece]);
-    const tex = new THREE.Texture().copy(map); // (sampling settings, colour space, flipY, channel; then its OWN source below)
-    tex.source = new THREE.Source(toImage(graded, px.width, px.height));
-    tex.name = `${map.name || std.name}-drab`;
-    tex.needsUpdate = true;
-    const c = std.clone();
-    c.name = `${std.name}-drab`;
-    c.map = tex;
-    out = c;
-  }
-  drabbed.set(key, out);
-  return out;
-}
-
-interface Pixels { width: number; height: number; data: ArrayLike<number> }
-
-/** A map image's RGBA8 texels: a data image ({width, height, data}: Node / tests) as is; a browser image / bitmap / canvas through a 2D
- *  canvas. Null when neither is possible (the piece stays ungraded). */
-function readPixels(img: unknown): Pixels | null {
-  const im = img as {width?: number; height?: number; data?: ArrayLike<number>} | null;
-  const w = im?.width ?? 0, h = im?.height ?? 0;
-  if (!im || w <= 0 || h <= 0) return null;
-  if (im.data && im.data.length === w * h * 4) return {width: w, height: h, data: im.data};
-  const ctx = canvas2d(w, h);
-  if (!ctx) return null;
-  try {
-    ctx.drawImage(im as CanvasImageSource, 0, 0, w, h);
-    return {width: w, height: h, data: ctx.getImageData(0, 0, w, h).data};
-  } catch { return null; }
-}
-
-/** A 2D context (an OffscreenCanvas one where there is one: same calls used here). */
-type Ctx2d = CanvasRenderingContext2D;
-function canvas2d(w: number, h: number): Ctx2d | null {
-  try {
-    if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h).getContext('2d', {willReadFrequently: true}) as unknown as Ctx2d | null;
-    if (typeof document !== 'undefined') {
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      return c.getContext('2d', {willReadFrequently: true});
-    }
-  } catch { /* no 2D canvas here */ }
-  return null;
-}
-
-/** The graded texels as a texture image: a canvas in a browser, a data image elsewhere. */
-function toImage(data: Uint8ClampedArray<ArrayBuffer>, w: number, h: number): unknown {
-  const ctx = canvas2d(w, h);
-  if (ctx && typeof ImageData !== 'undefined') {
-    ctx.putImageData(new ImageData(data, w, h), 0, 0);
-    return ctx.canvas;
-  }
-  return {width: w, height: h, data};
 }
 
 let standinMat: THREE.MeshStandardMaterial | null = null;
@@ -181,8 +169,12 @@ function painted(g: THREE.BufferGeometry, color: number): THREE.BufferGeometry {
   return geo;
 }
 
+/** The stand-in carrier's hollow (the inner faces of its plate bags and cummerbund sides, below; fractions of its 0.05..0.48 bounds). */
+const STANDIN_CAVITY: Cavity = {x: [-0.15, 0.15], z: [-0.105, 0.105], origin: [0, 0], rays: [0.15, 0.1485, 0.105, 0.1485, 0.15, 0.1485, 0.105, 0.1485],
+  closed: [0.03, 0.48], front: 0.95, back: 0.97};
+
 /**
- * The procedural worn stand-ins (frame: origin bottom-centre, front +Z, metres — the gear templates' frame): an olive combat helmet
+ * The procedural worn stand-ins (frame: origin bottom-centre, front +Z, metres — the cooked pieces' frame): an olive combat helmet
  * (dome + rim) and an olive plate carrier (front / back plate bags, cummerbund, shoulder straps, front pouches). Primitives only.
  */
 export function wornStandin(piece: ArmorPiece): THREE.Object3D {
@@ -232,9 +224,9 @@ export interface ArmorActor {
   armor: ArmorWear | null;
 }
 
-/** Bounds (root frame) of the vertices whose dominant skin bone is in `bones`, over `meshes` (only those inside `yBand`, when given). */
-function weightedBox(meshes: readonly THREE.SkinnedMesh[], bones: ReadonlySet<string>, yBand?: readonly [number, number]): THREE.Box3 {
-  const box = new THREE.Box3();
+/** Each vertex (root frame) of `meshes` whose dominant skin bone is in `bones` (only those inside `yBand`, when given). `inv` = the
+ *  root's inverse world matrix. */
+function eachWeighted(meshes: readonly THREE.SkinnedMesh[], bones: ReadonlySet<string>, yBand: readonly [number, number] | undefined, fn: (v: THREE.Vector3) => void): void {
   for (const m of meshes) {
     const g = m.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, pos = g.attributes.position;
     if (!si || !sw || !pos || !m.skeleton) continue;
@@ -250,10 +242,33 @@ function weightedBox(meshes: readonly THREE.SkinnedMesh[], bones: ReadonlySet<st
       m.getVertexPosition(i, vtx); // (SkinnedMesh: already skinned by the current bone matrices)
       vtx.applyMatrix4(toRoot);
       if (yBand && (vtx.y < yBand[0] || vtx.y > yBand[1])) continue;
-      box.expandByPoint(vtx);
+      fn(vtx);
     }
   }
+}
+
+/** Bounds (root frame) of the vertices whose dominant skin bone is in `bones`, over `meshes` (only those inside `yBand`, when given). */
+function weightedBox(meshes: readonly THREE.SkinnedMesh[], bones: ReadonlySet<string>, yBand?: readonly [number, number]): THREE.Box3 {
+  const box = new THREE.Box3();
+  eachWeighted(meshes, bones, yBand, v => { box.expandByPoint(v); });
   return box;
+}
+
+/** The hollow's measured octagon (cavity frame x / z): its vertices along the eight rays from the ray origin (straight chords between
+ *  them: never further out than the real, rounded wall), as its FRONT chain (+x round +z to -x) and its BACK chain (-x round -z to +x). */
+function cavityChains(cav: Pick<Cavity, 'origin' | 'rays'>): {front: [number, number][]; back: [number, number][]} {
+  const s = Math.PI / 4, v = cav.rays.map((r, i): [number, number] => [cav.origin[0] + r * Math.cos(i * s), cav.origin[1] + r * Math.sin(i * s)]);
+  return {front: [0, 1, 2, 3, 4].map(i => v[i]), back: [4, 5, 6, 7, 0].map(i => v[i])};
+}
+
+/** A chain's z at cavity x `X` (NaN outside its x span). */
+function chainZ(chain: readonly (readonly [number, number])[], X: number): number {
+  for (let i = 0; i + 1 < chain.length; i++) {
+    const [ax, az] = chain[i], [bx, bz] = chain[i + 1];
+    if (X < Math.min(ax, bx) || X > Math.max(ax, bx)) continue;
+    return Math.abs(bx - ax) < 1e-12 ? (Math.abs(az) < Math.abs(bz) ? az : bz) : az + ((bz - az) * (X - ax)) / (bx - ax);
+  }
+  return NaN;
 }
 
 const HEAD = new Set(['Head']), TORSO = new Set(['Chest', 'Spine']);
@@ -274,32 +289,78 @@ export function measureArmorFit(a: ArmorActor): ArmorFit | null {
   const torso = weightedBox(torsoMeshes, TORSO);
   if (head.isEmpty() || torso.isEmpty()) return null;
   const H = ARMOR_FIT.helmet, Pf = ARMOR_FIT.plate;
-  // the helmet: uniform, as wide as the cranium plus its shell; its crown just above the head's top — unless that would pull its brim
-  // under the brow (a tall shell on a short head): then the brim sits at the brow and the crown rides higher
-  const ht = template('helmet').size, hs = head.getSize(new THREE.Vector3()), hc = head.getCenter(new THREE.Vector3());
-  const k = (hs.x * H.widthGain) / Math.max(1e-3, ht.x);
-  const brim = Math.max(head.max.y + H.crownLift - ht.y * k, head.max.y - H.brimBelowTop * hs.y);
-  const helmet = new THREE.Matrix4().compose(new THREE.Vector3(hc.x, brim, hc.z + H.back), new THREE.Quaternion(), new THREE.Vector3(k, k, k));
-  // the plate carrier: its height from the whole torso (its top a little under the shoulders, covering the upper torso); its width,
-  // depth and centre from the CHEST band only (a hood or collar bunched at the shoulders never makes it deeper)
+  // the helmet: uniform, its SHELL wider and deeper than the CRANIUM (the head above the brow) and centred on it; the shell's crown just
+  // above the head's top — unless that would pull its front rim (the brim) under the brow (a deep shell on a short head): then the brim
+  // sits at the brow and the crown rides higher. The side rails and the nape reach lower than the brim, and the chin strap hangs below,
+  // as generated.
+  const ht = template('helmet'), sh = ht.shell, shs = sh.getSize(new THREE.Vector3()), shc = sh.getCenter(new THREE.Vector3());
+  const hs = head.getSize(new THREE.Vector3()), brow = head.max.y - H.brimBelowTop * hs.y;
+  const crBox = weightedBox(body.length ? body : a.meshes, HEAD, [brow, Infinity]);
+  const cranium = crBox.isEmpty() ? head.clone() : crBox;
+  const crs = cranium.getSize(new THREE.Vector3()), crc = cranium.getCenter(new THREE.Vector3());
+  const k = Math.max((crs.x * H.widthGain) / Math.max(1e-3, shs.x), (crs.z * H.depthGain) / Math.max(1e-3, shs.z));
+  const brim = Math.max(head.max.y + H.crownLift - (sh.max.y - ht.brim) * k, brow);
+  const helmet = new THREE.Matrix4().compose(new THREE.Vector3(crc.x - shc.x * k, brim - ht.brim * k, crc.z - shc.z * k), new THREE.Quaternion(), new THREE.Vector3(k, k, k));
+  // the plate carrier: its height from the whole torso (the shoulder straps on the shoulders, the hem over the belly); its hollow CAVITY
+  // wraps the torso — body and worn top — wherever the carrier has walls: all round over the zone it is closed (the cummerbund; the
+  // arm holes open above), in front of / behind it below where each panel ends (a hood or collar bunched at the shoulders, above the
+  // panels, never makes it deeper). The smallest cross-section that does it: per width (widthGain .. x maxGrow over the closed zone's
+  // width), the depth and the forward / back shift where the front and back walls need the same depth scale (each torso point of the
+  // closed zone inside the measured octagon, each panel-zone point behind its panel), then x depthGain
   const ts = torso.getSize(new THREE.Vector3());
-  const band = [torso.min.y + Pf.band[0] * ts.y, torso.max.y - Pf.band[1] * ts.y] as const;
-  const chestBox = weightedBox(torsoMeshes, TORSO, band);
-  const chest = chestBox.isEmpty() ? torso.clone() : chestBox;
-  const pt = template('plate').size, cs = chest.getSize(new THREE.Vector3()), cc = chest.getCenter(new THREE.Vector3());
-  const top = torso.max.y - Pf.topBelowChest, h = ts.y * Pf.heightOfTorso;
-  const plate = new THREE.Matrix4().compose(new THREE.Vector3(cc.x, top - h, cc.z), new THREE.Quaternion(),
-    new THREE.Vector3((cs.x * Pf.widthGain) / Math.max(1e-3, pt.x), h / Math.max(1e-3, pt.y), (cs.z * Pf.depthGain) / Math.max(1e-3, pt.z)));
-  const fit: ArmorFit = {head, torso, chest, plate, helmet};
+  const pt = template('plate'), cav = pt.cavity, H0 = Math.max(1e-3, pt.box.max.y - pt.box.min.y);
+  const top = torso.max.y - Pf.topBelowChest, h = ts.y * Pf.heightOfTorso, bottom = top - h, at = (f: number) => bottom + f * h;
+  const closedY = [at(cav.closed[0]), at(cav.closed[1])] as const, frontTop = at(cav.front), backTop = at(cav.back);
+  const ring: number[] = [], xs = new THREE.Box3();
+  let frontMax = -Infinity, backMin = Infinity;
+  eachWeighted(torsoMeshes, TORSO, [bottom, Math.max(frontTop, backTop)], v => {
+    if (v.y >= closedY[0] && v.y <= closedY[1]) { ring.push(v.x, v.z); xs.expandByPoint(v); }
+    if (v.y <= frontTop) frontMax = Math.max(frontMax, v.z);
+    if (v.y <= backTop) backMin = Math.min(backMin, v.z);
+  });
+  if (xs.isEmpty()) xs.copy(torso);
+  if (!Number.isFinite(frontMax)) frontMax = torso.max.z;
+  if (!Number.isFinite(backMin)) backMin = torso.min.z;
+  const chest = new THREE.Box3(new THREE.Vector3(xs.min.x, bottom, backMin), new THREE.Vector3(xs.max.x, Math.max(frontTop, backTop), frontMax));
+  const cs = chest.getSize(new THREE.Vector3()), cc = chest.getCenter(new THREE.Vector3());
+  const sy = h / H0, ty = top - sy * pt.box.max.y;
+  const cw = Math.max(1e-3, cav.x[1] - cav.x[0]), cmx = (cav.x[0] + cav.x[1]) / 2, chains = cavityChains(cav);
+  const n = ring.length / 2, zf = new Float64Array(n), zb = new Float64Array(n);
+  // the depth scale the front / back walls need with the cavity's z = 0 at root z `tz` (the front's falls as it moves forward, the back's rises)
+  const need = (tz: number): [number, number] => {
+    let F = Math.max(0, (frontMax - tz) / cav.z[1]), B = Math.max(0, (backMin - tz) / cav.z[0]);
+    for (let i = 0; i < n; i++) { const d = ring[2 * i + 1] - tz; if (d > 0) F = Math.max(F, d / zf[i]); else B = Math.max(B, d / zb[i]); }
+    return [F, B];
+  };
+  let best: {sx: number; sz: number; tz: number} | null = null;
+  for (let g = 0; g <= ARMOR_FIT_WIDTH_STEPS; g++) {
+    const sx = ((cs.x * Pf.widthGain) / cw) * (1 + ((Pf.maxGrow - 1) * g) / ARMOR_FIT_WIDTH_STEPS), tx = cc.x - sx * cmx;
+    let ok = true;
+    for (let i = 0; i < n && ok; i++) {
+      const X = (ring[2 * i] - tx) / sx;
+      zf[i] = chainZ(chains.front, X); zb[i] = chainZ(chains.back, X);
+      ok = zf[i] > 1e-4 && zb[i] < -1e-4; // (NaN: outside the octagon's width)
+    }
+    if (!ok) continue;
+    let lo = cc.z - 0.2, hi = cc.z + 0.2;
+    for (let it = 0; it < 18; it++) { const mid = (lo + hi) / 2, [F, B] = need(mid); if (F > B) lo = mid; else hi = mid; }
+    const tz = (lo + hi) / 2, sz = Math.max(...need(tz)) * Pf.depthGain;
+    if (!best || sx * sz < best.sx * best.sz) best = {sx, sz, tz};
+  }
+  // (none fits within maxGrow: the widest, as deep as the octagon's front / back rays round the torso's box)
+  const sx = best ? best.sx : ((cs.x * Pf.widthGain) / cw) * Pf.maxGrow, tx = cc.x - sx * cmx;
+  const sz = best ? best.sz : ((cs.z * Pf.depthGain) / Math.max(1e-3, cav.z[1] - cav.z[0])) * Pf.maxGrow;
+  const tz = best ? best.tz : cc.z - (sz * (cav.z[0] + cav.z[1])) / 2;
+  const plate = new THREE.Matrix4().compose(new THREE.Vector3(tx, ty, tz), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz));
+  const fit: ArmorFit = {head, torso, chest, cranium, plate, helmet};
   fits.set(key, fit);
   return fit;
 }
 
-/** Forget the cached fits / templates (tests; a gear model that loaded after the first armored zombie was built). */
+/** Forget the cached fits / templates (tests; a piece model registered after the first armored zombie was built). */
 export function resetArmorFits(): void {
   fits.clear();
   templates.clear();
-  drabbed.clear();
 }
 
 /** A worn piece: a wrapper under `bone` whose fixed local matrix puts the template at `inRoot` (root frame) at the rest pose. */
