@@ -184,7 +184,14 @@ export const TRACK_EXT_MARKET: TrackExtConfig = {...TRACK_EXT, annex: {...TRACK_
  */
 export const TRACK_EXT_BUNKER: TrackExtConfig = {...TRACK_EXT, annex: {...TRACK_EXT.annex, max: 0}};
 
-/** Per-level track-extension config (levels/registry.ts LEVELS[..].trackExtensions reads it; the market and the bunker declare 'none' there). */
+/**
+ * Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL grows no extensions — LEVELS.terminal.trackExtensions is
+ * 'none' (the train hall's bed ends stay closed by its glazed gables, where the ride gates stand; no Beyond-the-Station annex, no 'service'
+ * spawns). Like the market's / bunker's, this record only answers the per-level questions asked of every level's config: zero annexes.
+ */
+export const TRACK_EXT_TERMINAL: TrackExtConfig = {...TRACK_EXT, annex: {...TRACK_EXT.annex, max: 0}};
+
+/** Per-level track-extension config (levels/registry.ts LEVELS[..].trackExtensions reads it; the market, the bunker and the terminal declare 'none' there). */
 export function trackExtConfig(levelId: string): TrackExtConfig {
-  return levelId === 'office' ? TRACK_EXT_OFFICE : levelId === 'mall' ? TRACK_EXT_MALL : levelId === 'reactor' ? TRACK_EXT_REACTOR : levelId === 'skyways' ? TRACK_EXT_SKYWAYS : levelId === 'market' ? TRACK_EXT_MARKET : levelId === 'bunker' ? TRACK_EXT_BUNKER : TRACK_EXT; // (+ the bunker's zero-annex record: task studio-bunker-level-20261109-072224-01)
+  return levelId === 'office' ? TRACK_EXT_OFFICE : levelId === 'mall' ? TRACK_EXT_MALL : levelId === 'reactor' ? TRACK_EXT_REACTOR : levelId === 'skyways' ? TRACK_EXT_SKYWAYS : levelId === 'market' ? TRACK_EXT_MARKET : levelId === 'bunker' ? TRACK_EXT_BUNKER : levelId === 'terminal' ? TRACK_EXT_TERMINAL : TRACK_EXT; // (+ the bunker's zero-annex record: task studio-bunker-level-20261109-072224-01; + the terminal's: task studio-station-city-level-20261128-205735-01)
 }

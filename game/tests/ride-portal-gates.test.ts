@@ -62,9 +62,13 @@ describe('ride gates: the static headwall + gate in the closed bed ends of the c
       // black planes and barricades: exactly at the closed ends that carry no gate
       const planes = new Map<string, number>();
       w.world.group.traverse(o => { const k = o.userData.bedEndVoid as string | undefined; if (k) planes.set(k, (planes.get(k) ?? 0) + 1); });
+      // (task studio-station-city-level-meshy-continuation-20261128-232504-01: the Grand Terminal's bed ends stand in its glazed gables:
+      // a closed end without a gate is shut by TerminalArch's steel roller shutter, never a black void plane — world/terminalArch.ts ownsBedEnd)
+      const shuttered = (ti: number, end: 'x0' | 'x1') => !!w.world.terminalArch?.ownsBedEnd(ti, end);
+      if (L.terminal) expect(w.world.group.getObjectByName('terminal-bed-shutters'), `${id} shutters`).toBeTruthy();
       for (const [ti, t] of L.trenches.entries()) for (const end of ['x0', 'x1'] as const) {
         const key = `${ti}:${end}`, closed = !cont.has(key), x = end === 'x0' ? t.x0 + 0.12 : t.x1 - 0.12;
-        expect(planes.get(key) ?? 0, `${id} plane ${key}`).toBe(closed && !gated.has(key) ? 1 : 0);
+        expect(planes.get(key) ?? 0, `${id} plane ${key}`).toBe(closed && !gated.has(key) && !shuttered(ti, end) ? 1 : 0);
         if (gated.has(key)) expect(barricadeAt(w, x, t.z0, t.z1), `${id} barricade at gated ${key}`).toBe(0);
         else if (closed) expect(barricadeAt(w, x, t.z0, t.z1), `${id} barricade at ${key}`).toBeGreaterThan(0);
       }
@@ -79,7 +83,9 @@ describe('ride gates: the static headwall + gate in the closed bed ends of the c
         }
         // the headwall: the end face less the openings, in one plane RIDE_GATE.proud in front of the end face, facing the station
         const front = q.faceX - q.out * RIDE_GATE.proud, A = meshArea(v.wall);
-        const faceArea = (q.face.z1 - q.face.z0) * (q.face.y1 - q.face.y0), openArea = [q.opening, ...q.dummies].reduce((s, o) => s + (o.z1 - o.z0) * (o.y1 - o.y0), 0);
+        // (the Grand Terminal's headwall stops at its gable's concrete base, glazed above: builder passes TerminalArch.gateFaceTop)
+        const top = w.world.terminalArch?.gateFaceTop, faceY1 = top !== undefined && top < q.face.y1 ? Math.max(q.face.y0 + RIDE_BOX.ceil + 0.5, top) : q.face.y1;
+        const faceArea = (q.face.z1 - q.face.z0) * (faceY1 - q.face.y0), openArea = [q.opening, ...q.dummies].reduce((s, o) => s + (o.z1 - o.z0) * (o.y1 - o.y0), 0);
         expect(A.area, `${id} headwall area`).toBeCloseTo(faceArea - openArea, 3);
         expect(A.x0).toBeCloseTo(front, 4); // (float32 positions at x ~170 m)
         expect(A.x1).toBeCloseTo(front, 4);

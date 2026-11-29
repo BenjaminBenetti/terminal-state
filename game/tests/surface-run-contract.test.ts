@@ -56,7 +56,7 @@ describe('Surface Run section keys and asset family', () => {
     expect(levelOfAsset('assets/models/surface-military-truck.glb')).toBe('surface');
     expect(levelOfAsset('assets/textures/surface/asphalt.jpg')).toBe('surface');
     expect(assetAllowedIn('surface', 'assets/models/surface-military-truck.glb')).toBe(true);
-    for (const lv of ['subway', 'office', 'mall', 'skyways', 'reactor', 'market', 'bunker']) expect(assetAllowedIn(lv, 'assets/models/surface-military-truck.glb')).toBe(false);
+    for (const lv of ['subway', 'office', 'mall', 'skyways', 'reactor', 'market', 'bunker', 'terminal']) expect(assetAllowedIn(lv, 'assets/models/surface-military-truck.glb')).toBe(false);
     expect(assetAllowedIn('surface', 'assets/models/mall-glass-counter.glb')).toBe(true);
     expect(assetAllowedIn('surface', 'assets/models/reactor-crane.glb')).toBe(true);
     expect(assetAllowedIn('surface', 'assets/models/skyways-wreck-suv.glb')).toBe(true);

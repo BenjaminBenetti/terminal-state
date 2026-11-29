@@ -307,7 +307,7 @@ describe('seeded roster: the version pin (saves)', () => {
   });
 
   it('a campaign: an old visited station keeps version 0 (its enemies exact), a new one records the current version on its first build', () => {
-    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
+    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, terminal: 8, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
     const oldKey = {level: 'subway' as const, section: 'main', station: 'st-old'}, newKey = {level: 'subway' as const, section: 'main', station: 'st-new'};
     run.memory(oldKey).visits = 2; // entered before the roster existed: no record
     run.memory(oldKey).killed = [0, 3, 7];

@@ -6,17 +6,17 @@ import {describe, expect, it} from 'vitest';
 import {LEVELS} from '../src/levels/registry';
 import type {StationLayout} from '../src/gen/stationTypes';
 import type {SRect, SurfaceInfo} from '../src/gen/surface/surfaceTypes';
-import {OutdoorReplenisher, outdoorFamilyPool, outdoorRulesOf, viewerOf, type ReplenishHost} from '../src/world/surface/replenish';
+import {OutdoorReplenisher, outdoorFamilyPool, outdoorRulesOf, viewerOf, type ReplenishActor, type ReplenishHost} from '../src/world/surface/replenish';
 
 const inR = (r: SRect, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
 
 /** A host that answers only what `check` asks before the extent / zone rules (the distance comes from the viewer). */
 function checker(s: SurfaceInfo) {
-  const h: ReplenishHost<object> = {
-    spawn: () => ({}), remove: () => {}, viewer: () => viewerOf({x: 0, y: 1.6, z: 0}, 0, 0, 75, 16 / 9),
+  const h: ReplenishHost<ReplenishActor> = {
+    spawn: () => ({brain: {x: 0, y: 0, z: 0, alive: true}}), remove: () => {}, viewer: () => viewerOf({x: 0, y: 1.6, z: 0}, 0, 0, 75, 16 / 9),
     lineOfSight: () => false, standable: () => null, truck: () => null, active: () => true,
   };
-  return new OutdoorReplenisher<object>(h, outdoorRulesOf(s), {seed: s.seed, visit: 1, pool: outdoorFamilyPool(s.host), coatedChance: 0});
+  return new OutdoorReplenisher<ReplenishActor>(h, outdoorRulesOf(s), {seed: s.seed, visit: 1, pool: outdoorFamilyPool(s.host), coatedChance: 0});
 }
 
 describe('surface replenisher: the base lobes of a district version 3', () => {

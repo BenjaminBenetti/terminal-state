@@ -152,8 +152,9 @@ function wallSign(ctx: Ctx, area: Area, side: Side, t: number, y: number, s: Omi
   ctx.layout.signs.push({...s, ...pos, y, area: area.id});
 }
 
-/** Sign on `area`'s side of a door: above the opening when there is a soffit, else beside it. */
-function signAtDoor(ctx: Ctx, d: Door, area: Area, s: Omit<SignPlacement, 'x' | 'y' | 'z' | 'rot' | 'area'>, base?: number) {
+/** Sign on `area`'s side of a door: above the opening when there is a soffit, else beside it. (exported: the Grand Terminal's
+ * wayfinding, gen/terminal/signs.ts — local height frame like every dress() plate; the caller lifts it) */
+export function signAtDoor(ctx: Ctx, d: Door, area: Area, s: Omit<SignPlacement, 'x' | 'y' | 'z' | 'rot' | 'area'>, base?: number) {
   const side = doorSide(d, area);
   const mid = d.h === 1 ? (d.x + d.w / 2) * CELL : (d.y + d.h / 2) * CELL;
   const room = area.ceil - d.height;

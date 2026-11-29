@@ -30,7 +30,7 @@ const share = (pool: readonly (readonly [string, number])[] | undefined, f: stri
 describe('the Bunker registration', () => {
   it('is a registered LevelId after the market (Skyways second-to-last, the Reactor last), tier 2, one continuous section, no track extensions', () => {
     expect(isLevelId('bunker')).toBe(true);
-    expect(LEVEL_IDS).toEqual(['subway', 'office', 'mall', 'market', 'bunker', 'skyways', 'reactor']);
+    expect(LEVEL_IDS).toEqual(['subway', 'office', 'mall', 'market', 'bunker', 'terminal', 'skyways', 'reactor']); // (+ the Grand Terminal after the Bunker: task studio-station-city-level-20261128-205735-01)
     expect(LEVEL_IDS.indexOf('skyways')).toBe(LEVEL_IDS.length - 2);
     expect(LEVEL_IDS[LEVEL_IDS.length - 1]).toBe('reactor');
     expect(LEVELS.bunker).toMatchObject({id: 'bunker', name: BUNKER_GENERIC_NAME, entry: 'main', trackExtensions: 'none'});
@@ -102,7 +102,7 @@ describe('the Bunker registration', () => {
     expect(kindLabel('bunker')).toBe('Civil-defence shelter');
     const g = stationGlyph('bunker', {x: 10, y: 10}, 5, false);
     expect(g).toMatch(/<path/);
-    for (const k of ['subway', 'office', 'mall', 'skyways', 'market', 'reactor', 'maintenance'] as const) expect(g).not.toBe(stationGlyph(k, {x: 10, y: 10}, 5, false));
+    for (const k of ['subway', 'office', 'mall', 'skyways', 'market', 'terminal', 'reactor', 'maintenance'] as const) expect(g).not.toBe(stationGlyph(k, {x: 10, y: 10}, 5, false));
   });
 
   it('assets: the Reactor kit stays the Reactor family but the Bunker may load it (arch, shelter hero props, the generator); other levels may not', () => {

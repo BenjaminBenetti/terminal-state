@@ -58,7 +58,7 @@ import {COSPLAY_CONVENTIONS_MAX, COSPLAY_SPAWN_RULES} from '../../game/src/gen/s
 import {COSPLAY_FLOOR_BUDGET} from '../../game/src/gen/skyways/cosplayFloors'; // task studio-cosplay-general-20261108-225231-01 (lane UPPER): the version-6 second run
 import * as CC from '../../game/src/ai/cosplayContext';
 const {COSPLAY_CONTEXT} = CC;
-import {TRACK_EXT, TRACK_EXT_BUNKER, TRACK_EXT_MALL, TRACK_EXT_MARKET, TRACK_EXT_REACTOR, TRACK_EXT_SKYWAYS} from '../../game/src/gen/trackExt/config'; // Track 2 (lane CONTENT): annexes per level (the service zone's runs); + the mall's (task mall-playtest-revision-20261031: at most 1)
+import {TRACK_EXT, TRACK_EXT_BUNKER, TRACK_EXT_MALL, TRACK_EXT_MARKET, TRACK_EXT_REACTOR, TRACK_EXT_SKYWAYS, TRACK_EXT_TERMINAL} from '../../game/src/gen/trackExt/config'; // Track 2 (lane CONTENT): annexes per level (the service zone's runs); + the mall's (task mall-playtest-revision-20261031: at most 1)
 import {CELL} from '../../game/src/gen/grid';
 import {ROOM_LABEL} from '../../game/src/gen/stationKit';
 import {purposeById} from '../../game/src/gen/purposes';
@@ -122,7 +122,7 @@ const F = {
   strainer: 'game/src/ai/strainer.ts', // task studio-alpha-beyond-station-round4-20261101-01 (lane FAMILY)
   contract: 'game/src/levels/levelContract.ts',
   // task track3-eaton-centre-20261031 (lane PROFILES): the mall (seeded "<Name> Center")
-  mallIndex: 'game/src/gen/mall/index.ts', reactorIndex: 'game/src/gen/reactor/index.ts', skywaysIndex: 'game/src/gen/skyways/index.ts', marketIndex: 'game/src/gen/market/index.ts', bunkerIndex: 'game/src/gen/bunker/index.ts', mallTypes: 'game/src/gen/mall/mallTypes.ts', hordeSpec: 'game/src/ai/hordeSpec.ts',
+  mallIndex: 'game/src/gen/mall/index.ts', reactorIndex: 'game/src/gen/reactor/index.ts', skywaysIndex: 'game/src/gen/skyways/index.ts', marketIndex: 'game/src/gen/market/index.ts', bunkerIndex: 'game/src/gen/bunker/index.ts', terminalIndex: 'game/src/gen/terminal/index.ts', mallTypes: 'game/src/gen/mall/mallTypes.ts', hordeSpec: 'game/src/ai/hordeSpec.ts',
   // Track 2 (lane CONTENT): the service annexes (zone context): their generation config and the content pass that places them
   trackExt: 'game/src/gen/trackExt/config.ts', annexContent: 'game/src/gen/annexContent.ts',
   // task mall-lingerie-20261102-221554 (lane CONTEXT): the mall's optional lingerie store's store-local zone context
@@ -529,6 +529,18 @@ export const ENEMY_LEVEL_ADAPTER: Readonly<Record<LevelId, {
       damp: {storeys: 'the water-damaged areas of the shelter (layout.bunker.damp; nowhere else)', runs: 1,
         zone: {runsPerLevel: [0, BUNKER_DAMP_RUNS_MAX], note: BUNKER_DAMP_ZONE_NOTE, where: 'an area listed in layout.bunker.damp (the pump hall, the filtration plant, the flooded maintenance wing), the storey placement rules of its storey'}},
       service: {storeys: 'none: the bunker grows no service annex (LEVELS.bunker.trackExtensions none)', runs: 1, zone: {runsPerLevel: [0, TRACK_EXT_BUNKER.annex.max], note: SERVICE_ZONE_NOTE}},
+    },
+  },
+  // Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — one placeOfficeEnemies run per storey (the platform
+  // storey 'station', the bridge / retail storeys 'floor', the open-sky roofs 'roof'), one level pool, no annex.
+  terminal: {
+    generator: {fn: 'generateTerminalLevel', file: F.terminalIndex,
+      note: `ONE continuous level (LevelId 'terminal', tier 2; its display name is the terminal's seeded name, gen/terminal/names.ts terminalNameOf(levelSeed), replaced by a campaign node's printed name): a fictional "terminal city" — a vast glass-roofed train hall over open platforms, bridge plazas spanning it above the tracks, the gate buildings along it and, on their roofs, a garden and a farm under the open sky — generated once per level seed: placeOfficeEnemies runs the station context once (the platform storey, level 0), the floor context once per bridge / retail storey (levels 1-3) and the roof context once per roof storey (levels 4-5) the layout has, each on its own fork (terminal-enemies-<storey>) from the ONE level pool, and tags its spawns with the context; there is no service annex (LEVELS.terminal.trackExtensions 'none'); assignEnemyArchetypes rolls every family ONCE at the end (the Siren's room eligibility included) and applyFamilySpacing keeps the Sirens apart. Moving between storeys never rerolls anything.`},
+    contexts: {
+      station: {storeys: 'the platform storey (level 0: the platforms, the concourses behind them, the food alley)', runs: 1},
+      floor: {storeys: 'one bridge / retail storey (each of levels 1-3: the Gate Bridge, the Clock Plaza, the Sky Walk and the gate buildings\' shops)', runs: 3},
+      roof: {storeys: 'one roof storey (each of levels 4-5: the roof garden, the roof farm; open sky)', runs: 2},
+      service: {storeys: 'none: the terminal grows no service annex (LEVELS.terminal.trackExtensions none)', runs: 1, zone: {runsPerLevel: [0, TRACK_EXT_TERMINAL.annex.max], note: SERVICE_ZONE_NOTE}},
     },
   },
   // Task studio-survivor-market-20261108-005807-01 (lane LEVEL): THE SURVIVOR MARKET — a calm settlement: no placement run at all.

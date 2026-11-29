@@ -134,6 +134,20 @@ platform, arrival hall, vault vestibule), `'floor'` (storeys 1-3), `'ring'` (sto
   (`BUNKER_SIREN_SPACING`). Census: `docs/enemy-spawns.md` "The Bunker" / `docs/bunker.md`.
 - `'service'` is declared (`SERVICE_CONTEXT`, the shared annex contract) but never runs: `LEVELS.bunker.trackExtensions` is `'none'`.
 
+## 2c2. A level with open-sky storeys: the Grand Terminal (task studio-station-city-level-20261128-205735-01)
+
+The Grand Terminal (`LevelId` `terminal`, tier 2, `TERMINAL_SPAWN_PROFILE`) tags each storey run with its context: `'station'`
+(storey 0: platforms, concourses, food alley), `'floor'` (storeys 1-3: the bridge / retail storeys) and `'roof'` (storeys 4-5: the
+roof garden and farm). `gen/terminal/index.ts` `terminalSpawnContext` holds that mapping. It adds no zone context.
+
+- All storeys read the one level pool `TERMINAL_ENEMY_POOL` (`familyPool({siren: TERMINAL_SIREN_WEIGHT})`, 0.16), so
+  `applyFamilySpacing` sees every Siren.
+- The Siren is opt-in with `TERMINAL_SIREN_ELIGIBILITY`: context `'floor'` only, enclosed rooms only, ≤ 3 per level, 24 m apart
+  (`TERMINAL_SIREN_SPACING`).
+- `'service'` is declared (`SERVICE_CONTEXT`) but never runs: `LEVELS.terminal.trackExtensions` is `'none'`.
+- `ENEMY_LEVEL_ADAPTER.terminal` (`tools/pages/enemyReference.ts`) lists 1 station run, 3 floor runs and 2 roof runs. Details:
+  `docs/enemy-spawns.md` "The Grand Terminal" and `docs/terminal.md`.
+
 ## 2d. The seeded roster pass (task studio-screacher-production-20261110-221858-01)
 
 `applyEnemyRoster(layout, level, levelSeed, version)` (`game/src/ai/enemyRoster.ts`) decides which special families a generated

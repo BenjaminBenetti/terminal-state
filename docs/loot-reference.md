@@ -80,6 +80,9 @@ The generator-level paths are code, not data:
 
 These are declared in `LEVEL_ADAPTER` (`tools/pages/lootReference.ts`). Its type is `Record<LevelId, ...>`, so a new level fails
 to typecheck until it is documented. The test then checks every census pickup and holder against the declared sources.
+The Grand Terminal (task studio-station-city-level-20261128-205735-01, `docs/terminal.md`) is `LEVEL_ADAPTER.terminal`: the Mall
+floor program, the station weapon finds, no pistol-start boxes, no rewards or find rewards, no storey / tenant contexts and no
+annex. Its profile (`TERMINAL_PROFILE`) is the base tables with no overrides.
 
 ## Making a new loot source discoverable (and what fails if you don't)
 

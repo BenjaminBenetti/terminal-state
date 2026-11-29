@@ -861,6 +861,46 @@ export const BUNKER_SPAWN_PROFILE: SpawnProfile = {
 };
 
 /**
+ * Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — a vast glass-roofed rail terminal (gen/terminal/
+ * index.ts). Existing families only, the ordinary level pool, per storey context (the generator tags each storey run:
+ * gen/terminal/index.ts terminalSpawnContext):
+ *  - 'station' = storey 0 (the platforms, the concourses behind them, the food alley): a few, the arrival keeps its start keep-off;
+ *  - 'floor'   = storeys 1-3 (the bridge / retail storeys: the Gate Bridge, the Clock Plaza, the Sky Walk and the gate buildings' shops):
+ *                the bulk of the level, and a SIREN dormant in an enclosed room (TERMINAL_SIREN_ELIGIBILITY);
+ *  - 'roof'    = storeys 4-5 (the roof garden and the roof farm, open sky): a sparse few;
+ *  - 'service' = SERVICE_CONTEXT (the shared annex contract; LEVELS.terminal.trackExtensions 'none': it never runs).
+ * No horde pool, no Strainer (no STRAINER_CONTEXTS zone). Counts are per storey run; the generator places what fits (accept 'count' max).
+ */
+export const TERMINAL_SIREN_ELIGIBILITY: FamilyEligibility = {
+  contexts: ['floor'],
+  kinds: ['room'],
+  excludeRooms: ['washroom', 'stair-core', 'office-stair', 'office-elevator', 'supply-closet', 'janitor-closet'],
+  minSideCells: 8, minAreaCells: 100, clearCells: 1, doorKeepM: 3, passageRadiusM: 2.5, maxPerLevel: 3,
+  fallback: 'zombie',
+  why: 'enclosed rooms of the bridge / retail storeys 1-3 only (shops, stock rooms, eateries, offices) — never the platform storey with the train, the open-sky roofs, a stairwell, washroom, concourse or bridge deck; room >= 4 x 4 m, clear floor patch, doorways >= 3 m away, never seals passage, <= 3 per level',
+};
+/** Two dormant Sirens are never heard humming at once (her hum carries 24 m), as in the Mall / Skyways / the Bunker. */
+export const TERMINAL_SIREN_SPACING: FamilySpacing = {spacingM: 24, why: 'never two Sirens within earshot of one another (her hum carries 24 m)'};
+/** The Grand Terminal's Siren DRAW weight in its level pool (the Bunker's; an ineligible / over-cap draw is a zombie). */
+export const TERMINAL_SIREN_WEIGHT = BUNKER_SIREN_WEIGHT;
+/** The LEVEL pool every storey run reads: the ordinary shares (rat/dog 5 %, Blightbelly 5 %) + the Siren draw; Strainer 0. */
+export const TERMINAL_ENEMY_POOL: FamilyPool = familyPool({siren: TERMINAL_SIREN_WEIGHT});
+export const TERMINAL_SPAWN_PROFILE: SpawnProfile = {
+  id: 'terminal', label: 'Grand Terminal', families: TERMINAL_ENEMY_POOL, zombieTypes: ZOMBIE_TYPES,
+  contexts: {
+    // (a Siren drawn on the platform storey or a roof is ineligible there — TERMINAL_SIREN_ELIGIBILITY lists 'floor' only — and stays a zombie)
+    station: {label: 'Platform storey (platforms, concourses, food alley)', count: [4, 6], placement: MALL_PLACEMENT, accept: {min: null, max: 'count'}},
+    floor: {label: 'Bridge / retail storey (each of storeys 1-3)', count: [6, 8], placement: MALL_PLACEMENT, accept: {min: null, max: 'count'}},
+    roof: {label: 'Roof garden / farm (each of storeys 4-5, open sky)', count: [2, 3], placement: MALL_PLACEMENT, accept: {min: null, max: 'count'}},
+    service: SERVICE_CONTEXT,
+  },
+  rooms: {},
+  eligibility: {siren: TERMINAL_SIREN_ELIGIBILITY},
+  spacing: {siren: TERMINAL_SIREN_SPACING},
+  budgets: {ambient: {total: 6 + 8 * 3 + 3 * 2, perStorey: 8}},
+};
+
+/**
  * THE PER-LEVEL PROFILES. Every level lists every family (familyPool); the Office opts in to the Siren with its eligibility rule.
  * No room modifiers (every room resolves to 1). A new level adds its entry here (Record<LevelId, …> makes that mandatory;
  * levels/levelContract.ts validateLevelRegistry + tests/enemy-spawn-contract.test.ts check coverage and the tier).
@@ -899,6 +939,9 @@ export const SPAWN_PROFILES: Readonly<Record<LevelId, SpawnProfile>> = {
   market: MARKET_SPAWN_PROFILE,
   // Task studio-bunker-level-20261109-072224-01: THE BUNKER (BUNKER_SPAWN_PROFILE: storey contexts, the Siren in rooms, the damp Strainer).
   bunker: BUNKER_SPAWN_PROFILE,
+  // Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL (TERMINAL_SPAWN_PROFILE: platform / bridge / roof
+  // storey contexts, the Siren in the bridge storeys' rooms).
+  terminal: TERMINAL_SPAWN_PROFILE,
 };
 
 /** The spawn profile of a logical level. */

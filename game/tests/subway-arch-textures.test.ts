@@ -143,7 +143,7 @@ describe('ownership: textures/subway/** is Subway-only', () => {
       const u = SUBWAY_ARCH_TEXTURES[k][m].url;
       expect(levelOfAsset(u), u).toBe('subway');
       expect(assetAllowedIn('subway', u), u).toBe(true);
-      for (const other of ['mall', 'office', 'reactor', 'skyways', 'market', 'bunker', 'surface']) expect(assetAllowedIn(other, u), `${other} ${u}`).toBe(false);
+      for (const other of ['mall', 'office', 'reactor', 'skyways', 'market', 'bunker', 'terminal', 'surface']) expect(assetAllowedIn(other, u), `${other} ${u}`).toBe(false);
     }
     // the Subway's existing allowance for the Reactor family's mine-rock / pit-concrete sets is unchanged
     expect(assetAllowedIn('subway', 'assets/textures/reactor/mine-rock-color.jpg')).toBe(true);

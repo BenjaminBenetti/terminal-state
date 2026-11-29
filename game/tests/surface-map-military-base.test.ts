@@ -358,7 +358,7 @@ describe('Surface Run planning map: the runtime explores the base like the city'
     const layout = LEVELS.subway.generate('surface', {levelSeed: 2, surfaceVersion: 2, districtVersion: 3}) as StationLayout;
     const s = layout.surface as SurfaceInfo;
     const key = surfaceKeyOf({level: 'subway', section: 'main', station: 'st-1'});
-    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 5, skyways: 6, reactor: 7}, start: key, levels: LEVELS});
+    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 5, terminal: 8, skyways: 6, reactor: 7}, start: key, levels: LEVELS});
     run.current = key;
     const player = {x: s.portal.pose.x, z: s.portal.pose.z, y: s.portal.pose.y, eye: s.portal.pose.y + 1.6, yaw: 0, pitch: 0, alive: true};
     let area = -1;

@@ -945,3 +945,49 @@ Generated for this project from one Codex INITIAL design image each (the owned C
 - `assets/models/surface-base-heli-wreck.glb` — a wrecked twin-engine utility helicopter: collapsed wheels, an open cabin door, drooping broken blades, the tail boom and rotor (Meshy task 01a22498-efab-75fd-8e55-d594b5abd9bf).
 - `assets/models/surface-base-utility-truck-wreck.glb` — a wrecked olive four-door military utility truck with a short bed, chunky tyres and a flat front tyre (Meshy task 01a22499-1150-7315-b11a-b3c3bc35e3b2).
 <!-- END surface-base-kit-20261129 -->
+
+<!-- BEGIN terminal-textures-20261128 (build-terminal-textures.mjs) -->
+## Grand Terminal: surface textures, poster / noren / chalkboard / locker art, clock dials, crest
+
+Original textures and flat artwork generated for this project with Codex native image generation (the owned Codex CLI's built-in image_gen tool, text-only prompts), one logged call per source (29 accepted calls), under the user's authorization for the Grand Terminal level (task studio-station-city-level-20261128-205735-01). The posters, prints and dials are fictional designs with no text; no real names, logos or artwork were used as inputs. Runtime derivatives by `tools/asset-pipeline/props/build-terminal-textures.mjs` (deterministic processing only: crop, seam feather, resize, normal / ORM maps derived locally, atlas packing, the crest's alpha from its white ground; provenance: `assets/derivatives/terminal-textures-20261128.json`). Provider terms apply; unapproved prototypes, no licence or commercial clearance implied. Raw masters, prompts and the generation log are kept outside Git.
+
+- `assets/textures/terminal/terminal-gravel-{color,normal,orm}.jpg` — pale grey-white crushed granite gravel raked into parallel ripple furrows (top-down, tileable)
+- `assets/textures/terminal/terminal-moss-{color,normal,orm}.jpg` — dense low cushion / star moss groundcover with a few dwarf grass blades (top-down, tileable)
+- `assets/textures/terminal/terminal-soil-{color,normal,orm}.jpg` — freshly tilled dark loamy farm soil with clods, pebbles and straw bits (top-down, tileable)
+- `assets/textures/terminal/terminal-paver-{color,normal,orm}.jpg` — flame-finished pale grey speckled granite paving slab face, no joints (tileable)
+- `assets/textures/terminal/terminal-granite-{color,normal,orm}.jpg` — weathered coarse grey granite face with lichen spots and moss-stained hollows (tileable)
+- `assets/textures/terminal/terminal-decking-{color,normal,orm}.jpg` — weathered silver-grey hardwood deck boards running along u, narrow dark gaps (top-down, tileable)
+- `assets/textures/terminal/terminal-bamboo-{color,normal,orm}.jpg` — garden fence panel of vertical whole bamboo poles with two lashed split-bamboo rails (straight-on; tiles along u)
+- `assets/textures/terminal/terminal-tactile-dot-{color,normal,orm}.jpg` — one 300 mm yellow tactile warning block face, 5 x 5 truncated domes (top-down)
+- `assets/textures/terminal/terminal-tactile-line-{color,normal,orm}.jpg` — one 300 mm yellow tactile guiding block face, 4 raised bars along v with rounded ends (top-down)
+- `assets/textures/terminal/terminal-bronze-{color,normal,orm}.jpg` — aged cast bronze with mottled blue-green verdigris patina (tileable)
+- `assets/textures/terminal/terminal-brass-{color,normal,orm}.jpg` — warm brushed brass, fine horizontal brushing, subtle tarnish (tileable)
+- `assets/textures/terminal/terminal-pewter-{color,normal,orm}.jpg` — cast pewter / dark nickel satin metal with faint mottling (tileable)
+- `assets/textures/terminal/terminal-deck-steel-{color,normal,orm}.jpg` — underside of dark charcoal painted trapezoidal ribbed steel roof deck, ribs along v (tileable)
+- `assets/textures/terminal/terminal-terrazzo-{color,normal,orm}.jpg` — polished pale terrazzo, off-white matrix with small grey / white / ochre chips, no strips (tileable)
+- `assets/textures/terminal/terminal-washi-color.jpg` — thin pale translucent washi paper with long plant fibres (tileable; tinted by code)
+- `assets/textures/terminal/terminal-art.jpg` — atlas: six fictional posters, three noren prints, a blank chalkboard, a blank locker-door face
+- `assets/textures/terminal/terminal-dials.jpg` — the two Meeting Clocks' handless dials (brass round, pewter square)
+- `assets/textures/terminal/terminal-crest.png` — the gardeners' crest: an original leaf inside a gear-tooth ring, one colour (alpha derived)
+<!-- END terminal-textures-20261128 -->
+
+<!-- BEGIN terminal-props-20261129 (build-terminal-props.mjs) -->
+## Grand Terminal: hero-prop models (Meeting Clock, water clock, bell frame, garden, farm, boards, lanterns)
+
+Generated for this project from one Codex INITIAL conditioning image each (the owned Codex CLI's built-in image_gen tool; original designs, no text, handless clocks) turned into models with Meshy T2.5 image-to-3D (smart topology, 2K PBR) through the Meshy MCP, under the user's 1,500-credit Grand Terminal grant (task studio-station-city-meshy-auth-recovery-20261128-235333-01; 14 models, 210 credits billed, each a first attempt). Every model keeps Meshy's own PBR maps (re-encoded / resized only). The dynamic overlays (clock hands, LED rows, chalk notes, the water and the crest) are drawn by code on anchors measured on the models. Runtime derivatives by `tools/asset-pipeline/props/build-terminal-props.mjs` (weld, a fit inside the level's authored collider boxes, the bell frame split into its static frame, bells and lever; provenance: `assets/derivatives/terminal-props-20261129.json`). AI-generated assets: unapproved prototypes, provider terms apply, no licence or commercial clearance implied. The raw masters, conditioning images and the job ledger are kept outside Git.
+
+- `assets/models/terminal-clock-pewter.glb` — the pewter "west" Meeting Clock: lattice obelisk, four-faced square clock box (handless: the stopped hands are code)
+- `assets/models/terminal-water-clock.glb` — the Hill Court water clock: carved granite clock wall, bronze dial disc, three vessel niches with spouts, long basin (water, vessels, hands and crest are code)
+- `assets/models/terminal-bell-frame.glb` — the Bell Court bell frame: timber gantry with iron straps, five graded bronze bells, a pull lever on the right post
+- `assets/models/terminal-stone-lantern.glb` — tall granite pedestal lantern (lattice light box, curled roof)
+- `assets/models/terminal-garden-rock.glb` — weathered upright feature stone with moss at its foot (the variants are turns of it)
+- `assets/models/terminal-stone-basin.glb` — rough round stone water basin with a bamboo spout and river stones
+- `assets/models/terminal-bamboo-screen.glb` — lashed split-bamboo fence panel on two timber posts
+- `assets/models/terminal-raised-bed.glb` — timber raised farm bed of soil with leafy vegetables
+- `assets/models/terminal-trellis.glb` — timber grape trellis on a planter footing, grown through with a vine
+- `assets/models/terminal-wind-turbine.glb` — small three-blade wind turbine on a tapered steel mast and concrete footing (the rotor is over head height)
+- `assets/models/terminal-roof-shrine.glb` — small roof shrine: vermilion gate before a timber shrine house with a shingle roof on a paved stone base
+- `assets/models/terminal-departure-board.glb` — freestanding steel departure-board cabinet on two legs (the LED rows are code)
+- `assets/models/terminal-message-board.glb` — roofed timber message board on two posts (the chalk notes are code)
+- `assets/models/terminal-paper-lantern.glb` — red paper lantern with black rims and a hook (both lantern variants)
+<!-- END terminal-props-20261129 -->

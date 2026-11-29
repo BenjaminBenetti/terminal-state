@@ -30,7 +30,7 @@ function shell(): Shell {
   Object.setPrototypeOf(s, Game.prototype);
   return s as unknown as Shell;
 }
-const runOf = (seed: number) => createRun({seeds: {subway: seed, office: seed, mall: seed, market: 4, bunker: 7, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
+const runOf = (seed: number) => createRun({seeds: {subway: seed, office: seed, mall: seed, market: 4, bunker: 7, terminal: 8, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
 
 describe('districtVersionFor: the district version table', () => {
   it('a record wins; a memory without a record = host-derived; no memory = current under a v2+ host, host-derived under v1', () => {

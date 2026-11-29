@@ -1031,8 +1031,25 @@ export const ROOF_CACHE: RewardTable = {
     {lots: [1, 1], empty: 0, items: genericAmmo(1)},
   ],
 };
-/** Every curated reward by loot key (BASE_TABLES.rewards). */
-export const REWARD_TABLES: Readonly<Record<string, RewardTable>> = {[ROOF_CACHE_KEY]: ROOF_CACHE};
+/**
+ * Task studio-station-city-level-20261128-205735-01 (lane FEAT): THE GRAND TERMINAL's UNCLAIMED-LUGGAGE CACHE — one coin locker of the
+ * terminal's Coin Lockers (world/terminal/terminalPlaces.ts cacheLocker), named by the lost-and-found clerk's log and locked until that
+ * log is read. Rolled ONCE on its own stream into that locker's compartment only (world/terminal/terminalFeatures.ts: the other two
+ * doors of its bank and every other locker keep their ordinary finite contents), remembered by run memory, never refilled. A
+ * survivor's holdall: ONE medicine (a first-aid kit 2 : 1 a trauma kit), ONE generic ammo box, ONE useful extra (a flare, a battery or a
+ * leg splint). No natural food (the half-food cut never touches it).
+ */
+export const TERMINAL_LOCKER_CACHE_KEY = 'terminal-locker-cache';
+export const TERMINAL_LOCKER_CACHE: RewardTable = {
+  holder: 'staffLockers', label: 'unclaimed luggage cache',
+  picks: [
+    {lots: [1, 1], empty: 0, items: [['medkit', 2], [TRAUMA_KIT, 1]]},
+    {lots: [1, 1], empty: 0, items: genericAmmo(1)},
+    {lots: [1, 1], empty: 0, items: [['flare', 1], ['battery', 1], [LEG_SPLINT, 0.6]]},
+  ],
+};
+/** Every curated reward by loot key (BASE_TABLES.rewards). (+ the Grand Terminal's locker cache: lane FEAT) */
+export const REWARD_TABLES: Readonly<Record<string, RewardTable>> = {[ROOF_CACHE_KEY]: ROOF_CACHE, [TERMINAL_LOCKER_CACHE_KEY]: TERMINAL_LOCKER_CACHE};
 
 // ---------------------------------------------------------------------------------------
 // Task gas-mask-roof-feedback-20261030 (user item 10): "Roof also needs more loot. I got just a med kit in this run which is a little
@@ -1488,6 +1505,14 @@ export const MARKET_PROFILE: LootProfile = {
 };
 
 /**
+ * Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — today's shared tables, no overrides yet (like
+ * Skyways / the Bunker): its concourses, kiosks, food alley and back-of-house rooms carry existing station purposes, so the holders stock
+ * by theme through BASE_TABLES — the finite food / drink plan, the additive BASE_SALVAGE lot, the station fuel plan. No merchant stock,
+ * no currency loot. The level's own tuning (if any) goes into `overrides` (docs/loot-tables.md, docs/terminal.md).
+ */
+export const TERMINAL_PROFILE: LootProfile = {id: 'terminal', label: 'Grand Terminal', tables: BASE_TABLES, overrides: {}};
+
+/**
  * THE PER-LEVEL PROFILES. Subway / Office / Skyways use the base tables with NO overrides (their basic salvage is BASE_SALVAGE); the mall
  * and the Reactor bring their own salvage (it replaces the base one); the market lets only its workshop's basic salvage through. A new
  * level adds its entry here (Record<LevelId, …> makes that mandatory) and inherits the base salvage by rolling BASE_TABLES; a deeper
@@ -1511,6 +1536,8 @@ export const PROFILES: Readonly<Record<LevelId, LootProfile>> = {
   // holders stock by theme through BASE_TABLES — the finite food / drink plan, the additive BASE_SALVAGE lot, the station fuel plan;
   // ammo only in the armoury by its purpose's rule. No merchant stock, no currency loot.
   bunker: {id: 'bunker', label: 'Bunker', tables: BASE_TABLES, overrides: {}},
+  // Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — today's shared tables, no overrides (TERMINAL_PROFILE).
+  terminal: TERMINAL_PROFILE,
 };
 
 /** The loot profile of a logical level. */

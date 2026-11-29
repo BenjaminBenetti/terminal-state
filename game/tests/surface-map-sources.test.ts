@@ -189,7 +189,7 @@ describe('Surface Run planning map sources: the live lanes', () => {
       s.windows.push({id: `test-w${shop.id}`, building: shop.id, level: 0, x0: f.x0, z0: f.z1 - 0.5, x1: f.x1, z1: f.z1, side: 'S', sill: 0.4, head: 2.6, panes: ['intact', 'broken'], room: shop.areas[0], shop: true});
     }
     const key = surfaceKeyOf({level: s.host, section: 'main', station: 'st-1'});
-    const runState = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 5, skyways: 6, reactor: 7}, start: key, levels: LEVELS});
+    const runState = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 5, terminal: 8, skyways: 6, reactor: 7}, start: key, levels: LEVELS});
     runState.current = key;
     const player = {...centre(shop), y: 0, eye: 1.6, yaw: 0, pitch: 0, alive: true}; // (standing at it: its footprint explored at the build)
     const game = {
