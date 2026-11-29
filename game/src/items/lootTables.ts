@@ -38,6 +38,7 @@ import {ARM_SLING, LEG_SPLINT, LIMB_TREATMENT_IDS, TRAUMA_KIT} from './medical';
 import {BIO_MATER, ELECTRICAL_PARTS, SCRAP_METAL, isMaterialItem} from './craftMaterials'; // lane RACK (office-props-physics-scale-20261030)
 import {BUBBLE_TEA, RAMEN, RAMEN_CHASHU, SKYWAYS_DRINK_IDS, SKYWAYS_FOOD_IDS, SUSHI_BENTO} from './skywaysFood'; // task studio-skyways-level-20261106-054448 (lane FOOD)
 import {PANTRY_DRINK_IDS, PANTRY_FOOD_IDS} from './pantryFood'; // task studio-food-shelf-production-20261109-002816-01 (lane ITEMS): econ categories only
+import {BASE_AMMO_50_ID, type AMMO_CRATE_TABLES} from './militaryBaseIds'; // task studio-surface-military-base-20261128-204709-01 (lane CRATE): pure ids
 import type {LootTheme} from '../gen/purposes';
 import type {LootTilt} from '../gen/office/companies';
 import type {LevelId} from '../levels/types';
@@ -45,6 +46,8 @@ import type {LevelId} from '../levels/types';
 // ---------------------------------------------------------------------------------------
 // Types
 
+/** (lane CRATE) A wheeled ammo crate's table name (items/militaryBaseIds.ts AMMO_CRATE_TABLES). */
+type AmmoCrateTable = (typeof AMMO_CRATE_TABLES)[number];
 /** Inclusive integer range [lo, hi] (lot counts, copies, stack sizes). */
 export type LotRange = readonly [lo: number, hi: number];
 /** [itemId, relative weight] — itemId must exist in items/items.ts (validateLootProfile checks). */
@@ -931,6 +934,27 @@ export const SURFACE_POLICE_OFFICE: LootSpec = {items: SURFACE_POLICE_OFFICE_ROW
 /** A foreman's / watch / store office: desk stock (snacks, a drink, a dressing, a cell, a flare). */
 export const SURFACE_BACK_OFFICE_ROWS: ItemRows = [['chocolate', 1], ['water', 1], ['cola', 0.6], ['bandage', 0.6], ['battery', 0.5], ['flare', 0.3]];
 export const SURFACE_BACK_OFFICE: LootSpec = {items: SURFACE_BACK_OFFICE_ROWS, lots: [1, 2], empty: 0.45};
+
+// Task studio-surface-military-base-20261128-204709-01 (lane CRATE, additive named tables): THE MILITARY BASE's WHEELED AMMO CRATES —
+// the finite contents of a train-equipment 'ammo-crate' unit (craft/equipment.ts: twelve ammunition-only slots) standing in a version-3
+// district's base (SurfaceInfo.base.crates: the pose + the table name, items/militaryBaseIds.ts AMMO_CRATE_TABLES). Rolled ONCE, on the
+// district's first build (world/surface/cargoSeed.ts seedBaseCrates, each crate on its own stream of the district seed), EXACTLY (`exact`:
+// no scarcity cut, re-theme or limb conversion — the base's haul is the documented reward), never empty, never refilled. AMMUNITION ONLY
+// (prop rule 1: "ammo only by deliberate rule" — this is the rule): whole boxes (AMMO_CRATE_BOX rounds a lot, the same caliber merging up
+// to its stack size). The hand cannon's .50 rounds (BASE_AMMO_50_ID, lane ARMS's item) are found only here and in the armory's finds:
+// outside every generic ammo weight, so no other table moves. Nothing else reads these rows (no level profile, holder or purpose).
+/** Rounds in one boxed lot of an ammo crate, per ammunition item (an ammo item not listed: AMMO_CRATE_BOX_FALLBACK). */
+export const AMMO_CRATE_BOX: Readonly<Record<string, LotRange>> = {
+  ammo_556: [20, 30], ammo_12ga: [8, 12], ammo_9mm: [15, 24], [BASE_AMMO_50_ID]: [6, 10],
+};
+/** Rounds in a boxed lot of an ammo item AMMO_CRATE_BOX does not list (a future caliber). */
+export const AMMO_CRATE_BOX_FALLBACK: LotRange = [6, 12];
+/** An armory crate: the full issue mix, the hand cannon's .50 rounds among it. 4-6 boxes, never empty. */
+export const BASE_ARMORY_CRATE: LootSpec = {items: [['ammo_556', 3], ['ammo_12ga', 2], ['ammo_9mm', 1.5], [BASE_AMMO_50_ID, 1.5]], lots: [4, 6], empty: 0, exact: true, salvage: false};
+/** A motor-pool crate: the vehicle crews' rifle rounds first, a few shells and 9mm, now and then .50. 3-5 boxes, never empty. */
+export const BASE_MOTORPOOL_CRATE: LootSpec = {items: [['ammo_556', 3], ['ammo_12ga', 1.5], ['ammo_9mm', 1], [BASE_AMMO_50_ID, 0.5]], lots: [3, 5], empty: 0, exact: true, salvage: false};
+/** The crates' tables by name (SurfaceBaseCrate.table): every AMMO_CRATE_TABLES name. */
+export const AMMO_CRATE_LOOT: Readonly<Record<AmmoCrateTable, LootSpec>> = {'base-armory-crate': BASE_ARMORY_CRATE, 'base-motorpool-crate': BASE_MOTORPOOL_CRATE};
 
 /**
  * WHERE loose finds land: weight of public room types without a purpose (purposes carry their own `floor` weights). Three

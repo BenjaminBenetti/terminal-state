@@ -120,7 +120,8 @@ import {HoldGesture, foreignOwners} from '../core/holdGesture';
 import {moveCircle, type PropIndex} from '../core/physics';
 import {
   EQUIPMENT, EQUIPMENT_KINDS, EQUIPMENT_LIMITS, STATION_EQUIPMENT_LANE, copyEquipment, equipmentDisplay, equipmentProblem, equipmentRounds, equipmentSeqOf,
-  isEquipmentKind, freshEquipment, stationEquipmentOf, type EquipmentDef, type EquipmentJSON, type EquipmentKind, type StationEquipmentJSON, type TrainEquipment,
+  isEquipmentKind, isGeneralStore, freshEquipment, slotKindTakes, stationEquipmentOf, SLOT_KIND_TEXT, type EquipmentDef, type EquipmentJSON, type EquipmentKind,
+  type StationEquipmentJSON, type TrainEquipment,
 } from '../craft/equipment';
 import type {EquipmentStore, EquipmentSystemLike, EquipmentUnit, EquipmentUse} from '../craft/equipmentApi';
 import {PLUG, craftSpots, plugInReach} from '../craft/trainFixtures';
@@ -190,6 +191,8 @@ export const EQUIP = {
    * footprint diameter and height are within the point's space (+ `fitTol` m).
    */
   mount: {reach: 2.6, rise: 2.2, ahead: 1.0, behind: 0.3, fitTol: 0.02},
+  /** (lane CRATE) A device carried off the grid (EquipmentCarrier): the fastest its centre follows the hand point (m/s). */
+  carrySpeed: 4,
 } as const;
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
@@ -331,6 +334,22 @@ export interface EquipmentMountPoint {
 /** (lane CARGO) A secured unit as recorded: its point and a station-style unit record (its last world pose + storey). */
 export interface MountedJSON { point: string; unit: EquipmentJSON }
 
+/**
+ * (task studio-surface-military-base-20261128-204709-01, lane CRATE) What carries a GRABBED device where the world's collision grid has no
+ * floor — the Office / Mall walked connector tube (world/surface/connectorRuntime.ts), whose doorway and tube are no walkable cell of either
+ * world. While it answers a floor (the device entering its mouth or in it, the player held in it) the device goes with the player's
+ * hands there: moved toward the hand point at a bounded speed, kept inside the carrier's walls and shut flaps (carryClamp), never let go
+ * as stuck for the missing grid (farDist still lets go); a device arriving across a crossing while the player is held waits in transit
+ * to the first played frame, then stands at the hands. A carry that ends off any floor is put on free floor round the player (spotFor).
+ * Absent / null: exactly the grab it always was.
+ */
+export interface EquipmentCarrier {
+  /** The floor (absolute y, storey) the grabbed device is carried on now; null: not carried (the world's own floor rules). */
+  carrying(): {y: number; level: number} | null;
+  /** A carried device's next centre (world x, z; footprint radius r) kept inside the carrier's walls, from its previous centre. */
+  carryClamp(px: number, pz: number, x: number, z: number, r: number): [number, number];
+}
+
 /** (lane CARGO) What offers mount points in a section (Surface Run: the truck). */
 export interface EquipmentMounts {
   /** 'the truck' (prompts). */
@@ -417,8 +436,8 @@ export class LiveUnit implements EquipmentUnit {
     this.seq = equipmentSeqOf(uid);
     this.display = equipmentDisplay(def, undefined);
     this.store = def.slots > 0 ? new TrainLockbox(def.slots) : null;
-    // (a feed: its slots take only its own item, whatever moves the stacks)
-    if (this.store && def.slotItem) setStoreRule(this.store.slots, feedRule(def));
+    // (a feed: its slots take only its own item, whatever moves the stacks; lane CRATE: a category store — the ammo crate — only its category)
+    if (this.store && (def.slotItem || def.slotKind)) setStoreRule(this.store.slots, slotRule(def));
     this.body = {x: at.x, y: at.y, z: at.z, yaw: at.yaw, vx: 0, vz: 0, level: at.level, units: 0, kg: def.kg, r: def.radius, h: def.height};
     if (def.move === 'carry') this.body.decel = EQUIP.slideDecel;
   }
@@ -525,9 +544,15 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
   /** QA / tests. */
   readonly counts = {spawned: 0, captured: 0, released: 0, grabs: 0, letGo: 0, pushes: 0, restores: 0, steps: 0, bullets: 0, carried: 0, seated: 0, poses: 0, plugged: 0, unplugged: 0, pickups: 0, putDowns: 0, refused: 0, crafted: 0, taps: 0, holds: 0, cables: 0, adopted: 0, flips: 0,
     // (lane CARGO) mounts, crossings, used-up upgrade kits
-    secured: 0, unmounted: 0, departed: 0, arrived: 0, aborted: 0, consumed: 0};
+    secured: 0, unmounted: 0, departed: 0, arrived: 0, aborted: 0, consumed: 0,
+    // (lane CRATE) frames a grabbed device was carried off the grid; carries settled onto floor at their end
+    carriedOff: 0, carrySettled: 0};
   /** (lane CARGO) The section's mount points (Surface Run: the truck; null: none — world/surface/cargo.ts sets it). */
   mounts: EquipmentMounts | null = null;
+  /** (lane CRATE) What carries a grabbed device off the grid (the walked connector tube sets it; null: none). */
+  carrier: EquipmentCarrier | null = null;
+  /** (lane CRATE) The unit carried off the grid on the last stepped frame (its carry's end is settled on free floor). */
+  private carried: LiveUnit | null = null;
   /**
    * (lane CARGO) The grabbed device carried across a station <-> district crossing (crossDepart .. crossArrive / crossAbort): its station
    * record as it stood, the grab's facing, the sections. While here it is the train's (aboard()).
@@ -686,8 +711,8 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
     const p = this.parkedPlacement(), out: EquipmentStore[] = [];
     if (!this.worldLive || !p) return out;
     for (const u of this.units()) {
-      // (general storage only: a feed's slots hold its rounds, never bench materials)
-      if (u.mode !== 'world' || !u.store || u.def.slotItem || !this.insideCar(u, p)) continue;
+      // (general storage only: a feed's slots hold its rounds, never bench materials; lane CRATE: nor does an ammo crate's)
+      if (u.mode !== 'world' || !u.store || !isGeneralStore(u.def) || !this.insideCar(u, p)) continue;
       out.push({uid: u.uid, slots: u.store.slots, touch: () => u.touchStore()});
     }
     return out;
@@ -1021,6 +1046,11 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
     if (this.held && !P.alive && !riding) this.dropHeld();
     let fastest = 0;
     const top = P.y + (P.bodyHeight ?? 1.8);
+    // (lane CRATE) the player carried off the grid (the walked tube: EquipmentCarrier): the grabbed device goes with the hands; a carry
+    // that ended with it still grabbed is settled on free floor first
+    const carry = this.carrier?.carrying() ?? null;
+    if (this.carried && !carry && this.grab?.unit === this.carried) this.endCarry(this.carried);
+    this.carried = null;
     for (const u of this.list) {
       if (u.mode !== 'world') continue;
       const b = u.body;
@@ -1032,11 +1062,12 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
         // the hand point EQUIP.hold in front of the player (horizontal look), moving with the player — the fuel dolly's grab
         const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), T = this.target;
         T.x = P.x + fx * EQUIP.hold; T.z = P.z + fz * EQUIP.hold; T.vx = P.vx; T.vz = P.vz;
-        const moved = stepCart(b, this.world, dt, T);
+        const moved = carry ? this.carryStep(u, T, carry, dt) : stepCart(b, this.world, dt, T);
+        if (carry) { this.carried = u; this.counts.carriedOff++; }
         this.counts.steps++;
         // its front AWAY from the player — or, turned round (grab.flip), TOWARD the player; only the yaw differs
         if (moved > 0 || d > 0.05) b.yaw = turnToward(b.yaw, grabYaw(b, P, this.grab!.flip), CART.grab.turnRate, dt);
-        const lag = Math.hypot(T.x - b.x, T.z - b.z);
+        const lag = carry ? 0 : Math.hypot(T.x - b.x, T.z - b.z); // (carried: never stuck for want of a grid — farDist still lets go)
         this.grab!.lag = lag > CART.grab.breakDist ? this.grab!.lag + dt : 0;
         if (this.grab!.lag > CART.grab.breakTime || Math.hypot(b.x - P.x, b.z - P.z) > EQUIP.farDist) this.letGo('stuck');
         u.awake = true;
@@ -1060,10 +1091,11 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
       if (u.def.move === 'dolly') fastest = Math.max(fastest, Math.hypot(b.vx, b.vz));
     }
     this.separate();
-    // the player never stands inside a unit (the ride moves the player in the car frame: not here)
+    // the player never stands inside a unit (the ride moves the player in the car frame: not here; nor a carried device — it is at the hands)
     if (!riding && P.alive) {
       for (const u of this.list) {
         const b = u.body;
+        if (u === this.carried) continue;
         if (u.mode === 'world' && P.y < b.y + u.def.height + 0.05 && top > b.y) separatePlayer(b, P, this.world);
       }
     }
@@ -1568,8 +1600,15 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
   crossArrive(to: SectionKeyLike | null): void {
     const T = this.transit;
     if (!T || !this.worldLive || !this.host.levels) return;
-    void to;
-    const def = EQUIPMENT[T.rec.kind], s = this.spotFor(def, null, 'anywhere');
+    // (lane CRATE) the player still held off the grid (the walked tube, sealed while the destination is prepared): the device waits in
+    // transit for the first played frame (`to` null: the frame's call) and then stands at the hands, on the carrier's floor
+    const carry = this.carrier?.carrying() ?? null;
+    if (carry && to) return;
+    // (lane CRATE) never back into the section it departed from (a crossing between two sections): the walked tube keeps the game
+    // 'playing' while the old world is still live and the destination is prepared — the frame's call waits there; the destination's
+    // arrival (or crossAbort) settles it
+    if (!to && this.here && sameSection(this.here.key, T.from) && !sameSection(T.from, T.to)) return;
+    const def = EQUIPMENT[T.rec.kind], s = carry ? this.handSpot(def, carry) : this.spotFor(def, null, 'anywhere');
     if (!s) return;
     this.transit = null;
     const P = this.host.player, rec = copyEquipment(T.rec);
@@ -1578,6 +1617,7 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
     const u = this.spawnUnit(rec, s.level);
     if (!u) return; // (its uid is live already: a restore won)
     u.quietPlug = false;
+    if (carry) u.unseated = 0; // (on the carrier's floor: no grid cell under it, nothing to seat it on)
     if (P.alive && !this.grab && !this.held) this.startGrab(u, T.flip);
     this.counts.arrived++;
     this.writeLane(this.stationRecords());
@@ -1972,6 +2012,62 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
       if (s) return s;
     }
     return mode === 'anywhere' ? tryAt(0, 0, 0, false) : null;
+  }
+
+  /**
+   * (lane CRATE) Where a device carried off the grid stands: the hand point (EQUIP.hold in front), kept inside the carrier, on its floor —
+   * null while that would be into the player (a shut flap or a wall just in front: it waits in transit until there is room at the hands).
+   */
+  private handSpot(def: EquipmentDef, c: {y: number; level: number}): {x: number; y: number; z: number; level: number} | null {
+    const P = this.host.player, C = this.carrier;
+    if (!C) return null;
+    const [x, z] = C.carryClamp(P.x, P.z, P.x - Math.sin(P.yaw) * EQUIP.hold, P.z - Math.cos(P.yaw) * EQUIP.hold, def.radius);
+    if (Math.hypot(x - P.x, z - P.z) < def.radius + P.radius + 0.05) return null;
+    return {x, y: c.y, z, level: c.level};
+  }
+
+  private readonly grabbedScratch = {x: 0, y: 0, z: 0, r: 0};
+
+  /** (lane CRATE, for the carrier) The grabbed device standing in the world: its centre, floor height and footprint radius; null: none. */
+  grabbedDevice(): {x: number; y: number; z: number; r: number} | null {
+    const u = this.grab?.unit, o = this.grabbedScratch;
+    if (!u || u.mode !== 'world') return null;
+    o.x = u.body.x; o.y = u.body.y; o.z = u.body.z; o.r = bodyRadius(u.body);
+    return o;
+  }
+
+  /**
+   * (lane CRATE) One frame of a grabbed device carried off the grid (EquipmentCarrier): its centre toward the hand point at most
+   * EQUIP.carrySpeed, kept inside the carrier's walls / shut flaps, on the carrier's floor (no grid cell is read). The distance moved.
+   */
+  private carryStep(u: LiveUnit, T: CartTarget, c: {y: number; level: number}, dt: number): number {
+    const b = u.body, dx = T.x - b.x, dz = T.z - b.z, dist = Math.hypot(dx, dz);
+    const k = dist > 1e-9 ? Math.min(dist, EQUIP.carrySpeed * dt) / dist : 0;
+    const [x, z] = this.carrier!.carryClamp(b.x, b.z, b.x + dx * k, b.z + dz * k, bodyRadius(b));
+    const moved = Math.hypot(x - b.x, z - b.z);
+    b.vx = dt > 0 ? (x - b.x) / dt : 0;
+    b.vz = dt > 0 ? (z - b.z) / dt : 0;
+    b.x = x; b.z = z; b.y = c.y; b.level = c.level;
+    u.unseated = 0;
+    return moved;
+  }
+
+  /**
+   * (lane CRATE) The carry ended with the device still grabbed (the player walked out of the tube): standing on the world's floor it simply
+   * goes on as a grab; off any floor (still in the tube's frame) it is put on free floor round the player (unmount's rule), else left.
+   */
+  private endCarry(u: LiveUnit): void {
+    const L = this.host.levels, b = u.body;
+    if (u.mode !== 'world' || !L || footprintFloor(L, b.x, b.z, b.y, bodyRadius(b))) return;
+    const s = this.spotFor(u.def, u, 'around');
+    if (!s) return;
+    b.x = s.x; b.y = s.y; b.z = s.z; b.level = s.level; b.vx = b.vz = 0;
+    u.poseSettled = false;
+    u.unseated = 0;
+    this.solvePose(u, 0, true);
+    this.draw(u, true);
+    this.markLevel(u);
+    this.counts.carrySettled++;
   }
 
   /** The carried chest becomes a world unit standing at (x, y, z), its front toward the player. */
@@ -2415,6 +2511,18 @@ export class TrainEquipmentSystem implements EquipmentSystemLike {
 export function feedRule(def: EquipmentDef): StoreRule {
   const item = def.slotItem!, text = `Only ${itemDef(item).name} go in ${def.the}.`;
   return {accepts: id => (id === item ? null : text)};
+}
+
+/**
+ * A kind's store rule: a feed's (feedRule: only its item) or (lane CRATE) a category store's — only items of its category (craft/
+ * equipment.ts slotKindTakes: every ammunition item for the ammo crate, by category). Null: general storage takes everything.
+ */
+export function slotRule(def: EquipmentDef): StoreRule | null {
+  if (def.slotItem) return feedRule(def);
+  const k = def.slotKind;
+  if (!k) return null;
+  const text = SLOT_KIND_TEXT[k].refuse(def.the);
+  return {accepts: id => (slotKindTakes(k, id) ? null : text)};
 }
 
 /** A lid's eased open fraction (smoothstep, like the Lockbox's). */

@@ -310,6 +310,55 @@ Meshy T2.5 derivatives of Codex design images, `world/grenadeModels.ts`).
   moving) and `install(id)`. The craft takes the 10 scrap metal first and then calls `install`; if that returns false the craft
   refunds the scrap.
 
+## Ammo crate (found at a Military Base)
+
+- **What it is.** An olive steel ammunition crate strapped to the fuel dolly's hand truck: an ordinary dolly unit (`'ammo-crate'`
+  in `craft/equipment.ts EQUIPMENT`, 85 kg). It has no recipe and no plug. It is found only, as a version-3 Surface district's
+  Military Base crates (`SurfaceInfo.base.crates`, from `gen/surface/rooms/base.ts`):
+  - two on the armory vault floor, either side of the lane through the double door;
+  - one on the motor-pool bay floor, beside the roller door's lane.
+
+  Each stands at the centre of a 2 m square that is kept clear of dressing. The units are seeded exactly at those poses.
+  `tests/ammo-crate-base.test.ts` checks nine real districts (three per host) with the runtime's own collision and the dolly's
+  move rule. Each crate must stand on free floor and have a dolly route out to the base's loading point. In
+  `tests/ammo-crate-rollout.test.ts`, one district per host: the truck is driven to the loading point, both kinds of crate are
+  walked out on the real grab and secured on its bed, and the truck is driven to the checkpoint.
+- **Moving it.** It moves like a device: hold **E** to grab it, walk to drag, **R** turns it, **E** lets go. Walking into it
+  pushes it, and it stops bullets. It can be secured on a truck's bed point and taken off again, ride the cargo lift, and be
+  wheeled through the Office / Mall connector tubes like any other dolly unit (see "Through a connector tube" below). Wheeled into
+  the parked car, it is the train's.
+- **What it holds.** Twelve slots of ammunition only. Every `kind: 'ammo'` item is accepted by category, including later calibers
+  (`slotKind: 'ammo'`). Tap **E** to open its store view ("Ammo crate · Ammunition only · finite, never restocked"). Ammunition
+  can be taken out and put back in. Anything else is refused with "Only ammunition goes in the ammo crate." The bench never draws
+  from it, and nothing uses its rounds up.
+- **Finite.** Its rounds are rolled once, on the district's first build, from a named table (`items/lootTables.ts
+  AMMO_CRATE_LOOT`, see `docs/loot-tables.md` "Military Base ammo crates"). Nothing refills it: not a revisit, not an emptied
+  crate, not a save, Continue or Retry.
+- **Look.** The crate is a Meshy model (`assets/models/train-ammo-crate.glb`, `world/ammoCrateLook.ts`). It is an olive-drab steel
+  crate with two front draw latches, side handles and corner guards, and it keeps the Meshy texture maps. It stands on the
+  existing hand truck's nose plate with its latched front facing out. The lid is the model's own `ammo-crate-lid` node, hinged at
+  the top back edge. It opens 78° when the store view opens, like the chest's lid. A plain dark liner lines the empty cavity. The
+  model loads with the car's other models at every station that parks the train, and with the district cargo on the Surface.
+  Until it arrives (or if it fails to load), the unit is drawn as the measured stand-in box like every module, and it is rebuilt
+  in place when the model arrives.
+
+### Through a connector tube (any grabbed device)
+
+The walked connector's doorway and tube are no walkable cell of either world's grid: each grid ends at the walk-in mouth line (the
+host doorway's inner plane, the tent mouth). A grabbed device pushed there used to stop at that line, with the player stopped behind
+it short of the tube. Now the tube carries it (`world/trainEquipment.ts EquipmentCarrier`, set by `world/surface/connectorRuntime.ts`):
+
+- From the moment its centre is within its radius + 0.2 m of the walk-in mouth line inside the opening's width, or while the player
+  is held in the tube, it follows the hand point on the tube's floor at up to 4 m/s. It stays inside the doorway's and the tube's
+  side walls, and on its own side of a flap that is not rolled up. It is never let go as stuck for want of a grid; walking 2.4 m
+  away from it still lets go.
+- The walk-in flap rolls up for the device as for the player. A device pinned at a shut flap holds the player behind it.
+- At the seam it departs with the player, as on the lift: one unit, no copy left, not drawn while the tube is sealed. It arrives on
+  the first played frame after the crossing, at the hands, grabbed again. While that spot would be inside the player (a shut flap
+  right in front) it waits in transit until there is room.
+- Walked out of the far mouth, it is an ordinary grab again on the world's floor. A carry that ends off any floor is put on free
+  floor round the player. Let go inside the tube, it stays standing there until it is grabbed again.
+
 ## Travel and saves
 
 Equipment follows the game's common cargo rule: what stands wholly inside the parked car belongs to the train; everything else
@@ -321,6 +370,7 @@ belongs to the station it was left in. One mechanism covers every kind; the code
 | Unit number, kind, position | train record (`equipment`) or the station's lane (`train-equipment.here`) | rides in the car to the next station | restored exactly |
 | Chest contents | with the unit (ordinary item stacks) | ride along | restored exactly, never refilled |
 | Sentry rounds | with the unit (ordinary 5.56 stacks in its four slots) | ride along | restored exactly |
+| Ammo crate rounds | with the unit (ordinary ammunition stacks in its twelve slots); seeded once behind the district's `surface.cargo` marker | ride along (truck bed, lift, connector, car) | restored exactly, never refilled; Retry to before the district's first build seeds the same crate again (same uid, same rounds) |
 | Which socket a device is on | with the unit (train only) | kept; working again on arrival | restored when still in reach |
 | Scanner snapshot, turret pose | not saved | cleared at each station | cleared |
 | Scanner mode | with the unit (`display`, only when not All) | rides along | restored exactly; an older record loads on All |
@@ -348,6 +398,17 @@ belongs to the station it was left in. One mechanism covers every kind; the code
   `game/public/assets/derivatives/train-equipment.json`.
 - The chest reuses the Lockbox model at 0.8 scale. The devices reuse the fuel dolly's hand truck. Sockets, lamps and cables are
   plain geometry with plain materials; the cable reuses the fuel hose.
+- The ammo crate reuses the hand truck too. Its crate is a Meshy model (image-to-3D from a Codex initial design) that keeps its own
+  texture maps (base colour 1024 px, metallic-roughness 512 px, normal 1024 px, JPEG).
+  `tools/asset-pipeline/props/build-ammo-crate.mjs` cooks it into `game/public/assets/models/train-ammo-crate.glb` (11,443
+  triangles, 0.56 × 0.36 × 0.37 m) and writes the measurements the game reads (`game/src/assets/ammoCrate.generated.ts`). The
+  cook splits the lid off as its own node without cutting or adding triangles, and measures the mount against the hand truck's
+  cooked model. Credits and provenance: `game/public/assets/CREDITS.md`, `game/public/assets/derivatives/train-ammo-crate.json`.
+  `tests/ammo-crate-look.test.ts` checks:
+  - the floor rests on the nose plate;
+  - every part clears the truck's wheels and uprights by more than 1 mm, shut and through the lid's stroke (4.3 mm measured);
+  - the crate stays inside the dolly's footprint circle;
+  - the stand-in is used until the model arrives.
 - The turret may only fire over the real roof. `tools/asset-pipeline/train/measure-train-roof.mjs` measures the cooked car shell
   and writes `game/src/assets/trainRoof.generated.ts`. Re-run it if the shell model changes (`--check` compares).
 - Sounds are existing cues. No new audio.
@@ -355,10 +416,13 @@ belongs to the station it was left in. One mechanism covers every kind; the code
 
 ## Known limits of this pass
 
-- Devices are crafted only. None spawns as loot.
+- Devices are crafted only. None spawns as loot. (The armour kit and the ammo crate are found, never crafted.)
 - Enemies walk through equipment standing on the floor, as they do through fuel carts.
 - A train door closes through a unit left in the doorway (the departure itself is refused).
 - A carried chest can poke into a wall you stand against.
+- In a connector tube a carried device is kinematic: it is kept inside the walls and shut flaps but does not collide with zombies
+  or other units there, and it is not drawn while the tube is sealed during a crossing. A unit let go inside the tube is not
+  pushed by the player walking through it (the tube holds the player).
 - The turret has no hatch-opening animation: it rises through the hatch.
 - A stray sentry round can break glass or wake a dormant enemy, like any bullet.
 - A dense level can hint at its outline on the scanner through the spread of its item blips (`SCANNER.cell` is the knob).
@@ -372,7 +436,9 @@ belongs to the station it was left in. One mechanism covers every kind; the code
 | Atomic craft | `craft/crafting.ts` |
 | Bench and recipe list | `world/craftBench.ts`, `ui/craftView.ts`, `world/craftPreview.ts` |
 | Units, plugs, cargo, saves | `world/trainEquipment.ts`, `world/trainEquipmentModel.ts` |
-| Store view of a chest or a sentry | `world/equipmentChestStore.ts`, `ui/lockboxView.ts` |
+| A grabbed device through a connector tube | `world/trainEquipment.ts EquipmentCarrier`, `world/surface/connectorRuntime.ts` (`carrying`, `carryClamp`) |
+| Store view of a chest, a sentry or an ammo crate | `world/equipmentChestStore.ts`, `ui/lockboxView.ts` |
+| Ammo crate (look, tables, seeding) | `world/ammoCrateLook.ts`, `items/lootTables.ts AMMO_CRATE_LOOT`, `world/surface/cargoSeed.ts seedBaseCrates`, `world/surface/cargo.ts` |
 | Sentry | `craft/sentry.ts`, `world/sentryTurret.ts`, `world/sentryTurretView.ts` |
 | Scanner | `craft/scanner.ts`, `world/itemScanner.ts`, `ui/scannerView.ts` |
 | Train armour (record, kit, colliders, contact damage) | `run/trainUpgrades.ts`, `world/trainArmor.ts`, `world/trainArmorLayout.ts`, `assets/trainArmor.generated.ts`, `assets/trainArmorKit.generated.ts` |

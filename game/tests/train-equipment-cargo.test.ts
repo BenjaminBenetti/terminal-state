@@ -18,7 +18,7 @@ import {LEVELS} from '../src/levels/registry';
 import type {StationLayout} from '../src/gen/stationTypes';
 import {playerTrainPlacement, trainToWorld, worldToTrain} from '../src/gen/playerTrain';
 import {
-  EQUIPMENT, EQUIPMENT_KINDS, EQUIPMENT_LIMITS, STATION_EQUIPMENT_LANE, equipmentProblem, stationEquipmentOf, stationEquipmentProblem,
+  EQUIPMENT, EQUIPMENT_KINDS, EQUIPMENT_LIMITS, STATION_EQUIPMENT_LANE, equipmentProblem, slotTakes, stationEquipmentOf, stationEquipmentProblem,
   trainEquipmentProblem, type EquipmentJSON, type EquipmentKind,
 } from '../src/craft/equipment';
 import type {EquipmentUnit} from '../src/craft/equipmentApi';
@@ -77,6 +77,10 @@ function loaded(kind: EquipmentKind, uid0: number): Partial<EquipmentJSON> {
     feed[0] = {uid: uid0, itemId: def.slotItem, count: 120};
     feed[def.slots - 1] = {uid: uid0 + 1, itemId: def.slotItem, count: 17};
     x.slots = feed;
+  } else if (def.slots && def.slotKind) {
+    // (lane CRATE: a category store — the ammo crate — carries only what its category takes: the pool's legal stacks of it, scattered)
+    const all = stacks(def.slots, uid0, 6);
+    x.slots = all.map(st => (st && slotTakes(def, st.itemId) ? st : null));
   } else if (def.slots) x.slots = stacks(def.slots, uid0);
   return x;
 }

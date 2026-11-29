@@ -143,6 +143,31 @@ The checkpoint's planning map and the truck's dash map show the base:
 
 The main district stays as readable as before.
 
+How it is built (world/surface/map{Model,Draw,Labels}.ts; tests/surface-map-military-base.test.ts):
+
+- **Outline and frame.** The sheet's outline is the city's extent plus GEN's clear lobes (`SurfaceBoundary.lobes`: the road corridor and
+  the compound with its band). Its frame is the outline's bounding box plus 16 m behind the fence for the base's name.
+  - The grid continues over the frame in equal squares near the city's pitch, lettered from the frame's corner.
+  - The exploration record covers the frame. The fog is shaded on the outline only.
+  - Beyond the outline the sheet is plain margin paper with a blue neat line ("District edge").
+  - A live marker beyond the outline is pinned to its nearest edge "(in the fog)".
+- **Base layer.** It draws:
+  - the HESCO front (double line), the chain-link runs (ticked line) and the vehicle gate (posts and a dashed boom);
+  - the on-foot breaches (blue chevrons, labelled "Breach"), the watchtowers and the helipad's H;
+  - the open zones as dashed plots;
+  - the legend rows for all of these.
+- **Labels.** The city's labels are placed first, exactly as on the same sheet without its base, and kept to the city's extent. The
+  base's labels follow, over the frame:
+  - its name (red, district-level, behind the compound);
+  - the access road ("<name> Road");
+  - the buildings (armory first);
+  - GEN's base notes (one block per place) and the reports;
+  - the zone names (along rows across their own plot, else beside it);
+  - the breaches.
+- **Table and dash copy.** The small copy fits the whole frame. It names the base, its armory and its motor pool; the full sheet (E)
+  names every base building.
+- **Version 1 / 2 sheets** are byte-identical to before: the frame is the extent.
+
 ## Lane ownership
 
 | Lane | Owns |

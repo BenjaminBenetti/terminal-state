@@ -923,6 +923,13 @@ Task studio-surface-military-base-20261128-204709-01. No new model was generated
 - `assets/models/weapon-magistrate.glb` — the Magistrate; from `assets/models/pistol.glb`; runtime derivative by `tools/asset-pipeline/weapons/build-base-arms.mjs` (provenance: `assets/derivatives/weapon-magistrate.json`).
 <!-- END base-arms-20261128 -->
 
+<!-- BEGIN train-ammo-crate-20261129 (build-ammo-crate.mjs) -->
+## The wheeled ammo crate (Military Base)
+
+Generated for this project from one Codex INITIAL design image (the owned Codex CLI's built-in image_gen tool) turned into a model with Meshy T2.5 image-to-3D (smart topology, 2K PBR) through the Meshy MCP under the user's Military Base Meshy grant (reservation R003, Meshy task 01a22497-0b7b-77df-b27e-6266cebe1e14); task studio-surface-military-base-20261128-204709-01. The model keeps Meshy's own PBR maps (re-encoded only); runtime derivative by `tools/asset-pipeline/props/build-ammo-crate.mjs` (uniform scale, grounded, the lid's own shells on a hinge node; provenance: `assets/derivatives/train-ammo-crate.json`). It stands on the existing hand truck. AI-generated asset: prototype licensing status as the other Meshy assets — an unapproved prototype, no licence or commercial clearance implied. The raw master, the design image and the job records are kept outside Git.
+
+- `assets/models/train-ammo-crate.glb` — the wheeled ammo crate's body: an olive-drab steel ammunition crate with two front draw latches, side handles and corner guards (Meshy task 01a22497-0b7b-77df-b27e-6266cebe1e14)
+<!-- END train-ammo-crate-20261129 -->
 <!-- BEGIN surface-base-kit-20261129 (build-military-base-kit.mjs) -->
 ## The Surface Run Military Base kit
 

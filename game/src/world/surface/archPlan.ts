@@ -27,6 +27,7 @@ import {drainSync, type BuildSteps} from '../../core/pacedBuild';
 import {DEFAULT_CEIL} from '../levelGeometry';
 import {FACADE_STYLES, INTERIOR_LOOKS, SHOPFRONT_NAMES, interiorFamilyOf, surfaceStyleOf, type FacadeStyle, type InteriorFamily} from './archStyles';
 import {EMPTY_FACADE_DETAIL, planFacadeDetail, type FacadeDetail} from './facadeDetail';
+import {baseMarkings, planBaseDress, type BaseDress} from './archBase';
 
 /**
  * Lane GEN's OPTIONAL shape / ground records (gen/surface/surfaceTypes.ts additive fields): read when present, the skeleton path
@@ -130,7 +131,11 @@ export interface FacadeSide {
 export interface BareRun { s0: number; s1: number; y0: number; lit: 'field' | 'outdoor'; base: number }
 /** (lane FACADE) A vertical step between two roof decks of one building (a damaged shell's collapsed corner): its face toward the lower deck. */
 export interface DeckStep { alongX: boolean; plane: number; n: 1 | -1; s0: number; s1: number; y0: number; y1: number }
-export interface ShopSign { side: Side; s0: number; s1: number; y0: number; y1: number; text: string; plane: number; n: 1 | -1; alongX: boolean }
+export interface ShopSign {
+  side: Side; s0: number; s1: number; y0: number; y1: number; text: string; plane: number; n: 1 | -1; alongX: boolean;
+  /** (task studio-surface-military-base-20261128-204709-01, lane LOOK) a Military Base building's stencilled number plaque (arch.ts atlas style). */
+  stencil?: true;
+}
 export interface FireEscape {
   side: Side; s: number; plane: number; n: 1 | -1; alongX: boolean; levels: number[];
   /** Each landing's y (its storey's floor) and the ground it rises from. */
@@ -242,6 +247,11 @@ export interface SurfaceLookPlan {
    * (`ring`: level-0 indices) carry the compound's ground, its clear width none (the tube's own groundsheet). Null: no connector.
    */
   connector: {rec: SurfaceConnector; ring: readonly number[]} | null;
+  /**
+   * (v3, task studio-surface-military-base-20261128-204709-01, lane LOOK) The Military Base's perimeter dressing (archBase.ts
+   * planBaseDress: the chain-link panels' barbed-wire outriggers, the restricted-area boards; arch.ts draws them). Null below v3.
+   */
+  base: BaseDress | null;
   stats: Record<string, number>;
 }
 
@@ -377,6 +387,8 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
     x0: (ex0 + band(ex0, midY, 1, 0)) * CELL, x1: (ex1 + 1 - band(ex1, midY, -1, 0)) * CELL,
     z0: (ez0 + band(midX, ez0, 0, 1)) * CELL, z1: (ez1 + 1 - band(midX, ez1, 0, -1)) * CELL,
   };
+  const walkRects = S.boundary?.walk?.length ? S.boundary.walk : null;
+  const inRects = (rs: readonly SRect[], x: number, z: number) => rs.some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
   const tentB = S.buildings.find(b => tentIds.has(b.id));
   const tentR = tentB ? tentB.footprint : S.checkpoint.tent.rect;
   // (task studio-surface-host-ground-connectors-20261118-053602-01) the connector's footprint (before the tent's ±0.6 m catch: the strip
@@ -392,7 +404,10 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
       if (g.cells[i] !== SOLID || owner[i] !== OWNER.none) continue;
       const x = (i % W + 0.5) * CELL, z = (Math.floor(i / W) + 0.5) * CELL;
       if (x >= tentR.x0 - 0.6 && x <= tentR.x1 + 0.6 && z >= tentR.z0 - 0.6 && z <= tentR.z1 + 0.6) owner[i] = OWNER.tent;
-      else if (x < inner.x0 + 0.01 || x > inner.x1 - 0.01 || z < inner.z0 + 0.01 || z > inner.z1 - 0.01) owner[i] = OWNER.cordon;
+      // (task studio-surface-military-base-20261128-204709-01, lane LOOK) v3: beyond the extent lies walkable ground too (the access
+      // road, the compound, their aprons: surface.boundary.walk) — a SOLID cell of no building in it is drawn debris (never an
+      // invisible wall); outside every walk rect it is the undrawn last-resort fill, as the v2 ring
+      else if (x < inner.x0 + 0.01 || x > inner.x1 - 0.01 || z < inner.z0 + 0.01 || z > inner.z1 - 0.01) owner[i] = walkRects && inRects(walkRects, x, z) ? OWNER.debris : OWNER.cordon;
       else owner[i] = OWNER.debris;
     }
     yield PLAN_STEP;
@@ -451,6 +466,11 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
     }
   }
   stats.genLots = lots.length;
+  // (task studio-surface-military-base-20261128-204709-01, lane LOOK) v3: beyond the city's frame the Military Base's ground — its access
+  // road (SurfaceBase.road: the carriageway asphalt, the raised verges either side paved like the avenue's sidewalks, the kerb cut at
+  // grade) and the compound's open ground (SurfaceBase.areas outside GEN's lots: hardstanding) — never the cordon-side rubble verge the
+  // fallback below gives everything outside the frame. Null below v3 (every cell exactly as before)
+  const baseGround = baseGroundOf(S);
   for (let i0 = 0; i0 < n; i0 += PLAN_CELLS) {
     for (let i = i0, e = Math.min(n, i0 + PLAN_CELLS); i < e; i++) {
       if (g.cells[i] !== FLOOR) continue;
@@ -470,6 +490,7 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
         ground[i] = walk ? GROUND.walk : yardBlocks.has(bl) ? GROUND.yard : plazaBlocks.has(bl) ? GROUND.plaza : GROUND.lot;
         continue;
       }
+      if (baseGround) { const v = baseGround(x, z, a); if (v) { ground[i] = v; continue; } }
       // outside every block: the carriageway, except the cordon-side outer sidewalk and a rubble verge along the cordon itself
       const d = Math.min(x - inner.x0, inner.x1 - x, z - inner.z0, inner.z1 - z);
       ground[i] = d < 0.9 ? GROUND.verge : d < LOOK_TUNE.outerWalk + 0.9 ? GROUND.walk : GROUND.road;
@@ -560,6 +581,20 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
       decals.push(axisRect('gutter', axis, s0, s1, c - inward * 0.45, c, yr + LOOK_TUNE.decalY));
     }
   }
+  // (task studio-surface-military-base-20261128-204709-01, lane LOOK) v3: the access road's kerbs (its raised verges' edges) and the
+  // base's ground paint (the helipad's touchdown marking, the parade ground's lines: archBase.ts baseMarkings, runtime paint data)
+  if (S.base) {
+    for (const st of S.streets) {
+      if (!S.base.road.includes(st.id)) continue;
+      const sg = streetSeg(st), hw = sg.w / 2;
+      for (const side of [-1, 1] as const) {
+        const c = sg.c + side * hw;
+        decals.push(axisRect('kerb', sg.axis, sg.s0, sg.s1, c, c + side * 0.3, floorAt(sg.axis === 'x' ? (sg.s0 + sg.s1) / 2 : c + side * 0.2, sg.axis === 'x' ? c + side * 0.2 : (sg.s0 + sg.s1) / 2) + LOOK_TUNE.decalY));
+        decals.push(axisRect('gutter', sg.axis, sg.s0, sg.s1, c - side * 0.45, c, floorAt(sg.axis === 'x' ? (sg.s0 + sg.s1) / 2 : c - side * 0.3, sg.axis === 'x' ? c - side * 0.3 : (sg.s0 + sg.s1) / 2) + LOOK_TUNE.decalY));
+      }
+    }
+    for (const d of baseMarkings(S.base)) decals.push({...d, y: floorAt((d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2) + LOOK_TUNE.decalY + 0.0005});
+  }
 
   // parking bays: painted bay lines across GEN's parking lots (2.6 m bays in rows along the lot's long side)
   for (const l of lots) {
@@ -646,8 +681,31 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
   stats.depotTracks = depot?.tracks.length ?? 0;
   stats.depotPits = depot?.pits.length ?? 0;
   stats.depotCrane = depot?.crane ? 1 : 0;
+  const base = S.base ? planBaseDress(layout, seed) : null;
+  if (base) { stats.baseOutriggers = base.outriggers.length; stats.baseBoards = base.boards.length; }
   return {W, H, seed, ground, owner, outdoorAreas, areaBuilding, tentAreas, doorCells, segments, decals, discs, buildings, spans, tent, rail, depot, placements, inner, wall: !S.boundary,
-    connector: con ? {rec: con, ring: conRing} : null, stats};
+    connector: con ? {rec: con, ring: conRing} : null, base, stats};
+}
+
+/**
+ * (v3, task studio-surface-military-base-20261128-204709-01, lane LOOK) The Military Base's ground beyond the city's frame for a cell
+ * outside every lot and block: its access road (SurfaceBase.road's street records: the carriageway, then the raised verges paved like
+ * sidewalks) and the compound's open ground (SurfaceBase.areas: hardstanding); 0 elsewhere. Null without a base (below v3).
+ */
+export function baseGroundOf(S: SurfaceInfo): ((x: number, z: number, area: number) => number) | null {
+  const B = S.base;
+  if (!B) return null;
+  const roads = S.streets.filter(st => B.road.includes(st.id)).map(st => ({sg: streetSeg(st), sw: st.sidewalk}));
+  const compound = new Set(B.areas);
+  return (x, z, area) => {
+    for (const {sg, sw} of roads) {
+      const s = sg.axis === 'x' ? x : z, d = Math.abs((sg.axis === 'x' ? z : x) - sg.c), hw = sg.w / 2;
+      if (s < sg.s0 || s > sg.s1) continue;
+      if (d < hw) return GROUND.road;
+      if (d < hw + sw) return GROUND.walk;
+    }
+    return compound.has(area) ? GROUND.lot : 0;
+  };
 }
 
 function axisRect(kind: DecalKind, axis: 'x' | 'z', s0: number, s1: number, c0: number, c1: number, y: number): Decal {
@@ -701,6 +759,35 @@ export const rollHole = (r: () => number, cond: SurfaceBuilding['condition']): H
   for (const [k, p] of HOLE_ODDS[cond] ?? HOLE_ODDS.intact) { if ((u -= p) <= 0) return k; }
   return 'dark';
 };
+
+/**
+ * (task studio-surface-military-base-20261128-204709-01, lane LOOK) The dressing of a Military Base building's live doorway (arch.ts
+ * draws it; relief only, the clear opening untouched): the armory vault's heavy blast-door frame, the motor pool's roller-door housing and
+ * guide rails round its wide vehicle doorway (GEN's real motor pool glazes its whole frontage with live clerestory spans, so no
+ * decorative roller door fits beside them: its own vehicle door reads as the open roller door). `top` = metres the dressing rises over
+ * the door head (the stencil plaque goes above it).
+ */
+export const BASE_DOORS = {
+  blast: {jamb: 0.4, depth: 0.16, lintelDepth: 0.3, top: 0.5},
+  roller: {minW: 3.5, rail: 0.12, railDepth: 0.18, housingDepth: 0.45, over: 0.25, top: 0.62},
+} as const;
+export type BaseDoorDress = keyof typeof BASE_DOORS;
+export function baseDoorDress(b: Pick<SurfaceBuilding, 'kind' | 'programme'>, e: {width: number; door?: string}): BaseDoorDress | null {
+  if (b.kind !== 'military' || e.door === 'boarded') return null;
+  if (/armou?ry/.test(b.programme ?? '')) return 'blast';
+  if (/motor-?pool/.test(b.programme ?? '') && e.width >= BASE_DOORS.roller.minW) return 'roller';
+  return null;
+}
+
+/**
+ * (task studio-surface-military-base-20261128-204709-01, lane LOOK) A Military Base building's stencil plaque text: its building number
+ * (from its id: stable per district) and its zone name (SurfaceInfo.base zones; else the building's own name), e.g. "BLDG 1112  ARMORY".
+ */
+export function baseBuildingLabel(layout: StationLayout, b: Pick<SurfaceBuilding, 'id' | 'name'>): string {
+  const z = layout.surface?.base?.zones.find(q => q.building === b.id);
+  const name = (z?.name ?? b.name ?? '').toUpperCase().trim();
+  return `BLDG ${1100 + b.id}${name ? `  ${name}` : ''}`;
+}
 
 function planBuilding(layout: StationLayout, b: SurfaceBuilding, ground: Uint8Array, spans: ReadonlyMap<string, SurfaceWindowSpan>, seed: number): BuildingLook {
   const g = layout.grid, W = g.w, H = g.h;
@@ -864,12 +951,24 @@ function planBuilding(layout: StationLayout, b: SurfaceBuilding, ground: Uint8Ar
         }
       }
     } else if (style.ground === 'dock' && sd.frontage) {
-      for (let s = sd.s0 + 3; s + 4 < sd.s1 - 2; s += 10) add(s, s + 4, base0, base0 + Math.min(4.4, h0 - 1), 'shutter', 0);
+      // (task studio-surface-military-base-20261128-204709-01, lane LOOK) the motor pool's vehicle doors: 5.2 m roller doors every 7 m
+      if (style.id === 'military-hangar') for (let s = sd.s0 + 1.6; s + 5.2 < sd.s1 - 1; s += 7) add(s, s + 5.2, base0, base0 + Math.min(5.0, h0 - 1.2), 'shutter', 0);
+      else for (let s = sd.s0 + 3; s + 4 < sd.s1 - 2; s += 10) add(s, s + 4, base0, base0 + Math.min(4.4, h0 - 1), 'shutter', 0);
     } else if (style.ground === 'lobby' && sd.frontage && groundFree) {
       const c = (sd.s0 + sd.s1) / 2, hwid = Math.min(5, L / 4);
       add(c - hwid, c + hwid, base0 + 0.15, base0 + Math.min(3.1, h0 - 0.4), rollHole(r, cond) === 'glass' ? 'shop' : 'boarded', 0);
     }
-    if (b.destination && b.name && !signs.some(s => s.side === sd.side) && sd.frontage) {
+    // (task studio-surface-military-base-20261128-204709-01, lane LOOK) a base building: a stencilled number plaque over its main door
+    // instead of a name sign (the number and its zone name: runtime text)
+    if (b.kind === 'military' && sd.frontage && !signs.some(s => s.side === sd.side)) {
+      const c = b.entrances.find(e => e.side === sd.side), cs = c ? (sd.alongX ? c.x : c.z) : (sd.s0 + sd.s1) / 2;
+      const text = baseBuildingLabel(layout, b), hw = Math.min(L / 2 - 1, Math.max(1.2, text.length * 0.09));
+      // (over the door's own dressing when it has one: the armory's blast lintel, the motor pool's roller-door housing)
+      const dress = c ? baseDoorDress(b, c) : null;
+      const y0 = (c ? entranceFloor(layout, c) + c.height : base0 + 2.4) + (dress ? BASE_DOORS[dress].top + 0.12 : 0.3);
+      if (hw > 0.6 && y0 + 0.45 < topHere(cs - hw, cs + hw) - 0.2) signs.push({side: sd.side, s0: cs - hw, s1: cs + hw, y0, y1: y0 + 0.45, text, plane: sd.plane, n: sd.n, alongX: sd.alongX, stencil: true});
+    }
+    if (b.destination && b.name && b.kind !== 'military' && !signs.some(s => s.side === sd.side) && sd.frontage) {
       const c = b.entrances.find(e => e.side === sd.side), cs = c ? (sd.alongX ? c.x : c.z) : (sd.s0 + sd.s1) / 2;
       const hw = Math.min(L / 2 - 1, Math.max(2.2, b.name.length * 0.19));
       const y0 = (c ? entranceFloor(layout, c) + c.height : base0 + 2.6) + 0.35;

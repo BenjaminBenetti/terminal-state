@@ -24,7 +24,7 @@ import {footFlood, vehicleFlood, vehicleReachesRect} from '../src/gen/surface/ci
 import {FOG_BOUNDARY_MAX_RECTS, type SRect, type SurfaceInfo} from '../src/gen/surface/surfaceTypes';
 import type {SurfaceHost} from '../src/gen/surface/surfaceRun';
 import type {StationLayout} from '../src/gen/stationTypes';
-import {fogPressureAt} from '../src/world/surface/fogPressure';
+import {FOG_PRESSURE, fogPressureAt} from '../src/world/surface/fogPressure';
 import {ITEMS} from '../src/items/items';
 import {AMMO_CRATE_TABLES, BASE_AMMO_50_ID, BASE_WEAPON_IDS} from '../src/items/militaryBaseIds';
 import {installCanvasShim} from './helpers/canvas2d';
@@ -114,7 +114,14 @@ function checkBase(L: StationLayout, tag: string): void {
   // the road graph: junctions joined by streets with no blocked span, from the street the truck's gate opens onto to the base road
   const jOf = new Map<number, number[]>();
   for (const j of S.junctions ?? []) for (const s of j.streets) jOf.set(s, [...(jOf.get(s) ?? []), j.id]);
-  const open = (id: number) => !(S.streets.find(s => s.id === id)?.blocked?.length);
+  // open = no blocked span AND clear of the fog pressure along its centreline (past FOG_PRESSURE.warn the truck strains and breaks down:
+  // world/surface/truckPressure.ts), so the guaranteed route is one a driver can actually take
+  const clearOfPressure = (id: number) => {
+    const s = S.streets.find(k => k.id === id)!;
+    for (let t = 0; t <= 1; t += 0.02) if (fogPressureAt(B, s.ax + (s.bx - s.ax) * t, s.az + (s.bz - s.az) * t) > FOG_PRESSURE.warn) return false;
+    return true;
+  };
+  const open = (id: number) => !(S.streets.find(s => s.id === id)?.blocked?.length) && clearOfPressure(id);
   const fx = -Math.sin(S.truck.yaw), fz = -Math.cos(S.truck.yaw);
   const onStreet = (x: number, z: number) => S.streets.find(s => {
     const r = s.az === s.bz ? {x0: Math.min(s.ax, s.bx), x1: Math.max(s.ax, s.bx), z0: s.az - s.width / 2, z1: s.az + s.width / 2}
@@ -132,7 +139,7 @@ function checkBase(L: StationLayout, tag: string): void {
       const j = q.shift()!;
       for (const s of (S.junctions ?? []).find(k => k.id === j)!.streets) if (open(s)) for (const k of jOf.get(s) ?? []) if (!seen.has(k)) { seen.add(k); q.push(k); }
     }
-    expect([...goal].some(j => seen.has(j)), `${tag}: a road-graph route of open streets from street ${start} to the base road`).toBe(true);
+    expect([...goal].some(j => seen.has(j)), `${tag}: a road-graph route of open, pressure-free streets from street ${start} to the base road`).toBe(true);
   }
   // --- on foot ---
   const [gx, gy] = g.cellOf(base.gate.x, base.gate.z);

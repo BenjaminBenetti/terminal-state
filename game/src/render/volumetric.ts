@@ -817,23 +817,35 @@ export class VolumetricAtmosphere {
    * variant's pressure terms (the clear rect, 1 / ramp, the thickening and the bank: world/surface/fogAir.ts) — null = off (1 / ramp 0:
    * the outdoor term exactly as before). Plain uniforms of the shared group.
    */
-  private setFogBoundary(b: {clear: {x0: number; z0: number; x1: number; z1: number}; ramp: number} | null): void {
+  private setFogBoundary(b: {clear: {x0: number; z0: number; x1: number; z1: number}; ramp: number; lobes?: readonly {x0: number; z0: number; x1: number; z1: number}[]} | null): void {
     const u = this.u;
+    // (task studio-surface-military-base-20261128-204709-01, lane LOOK) a v3 district's further clear rects (its lobes: the road
+    // corridor, the base compound) — an unused slot repeats `clear` (v2 / off: every slot the one rect, the min of equals)
+    const more = [u.fogClear1, u.fogClear2, u.fogClear3];
+    // (the record carries at most FOG_BOUNDARY_MAX_RECTS - 1 lobes: gen/surface/baseSite.ts baseBoundaryRecord; a surplus one would be
+    // clear in the hazard but drawn fogged — never silently)
+    if (b?.lobes && b.lobes.length > more.length) console.warn(`[volumetric] fog boundary: ${b.lobes.length} lobes, the march carries ${more.length}`);
     if (b && b.ramp > 0) {
       (u.fogClear.value as THREE.Vector4).set(b.clear.x0, b.clear.z0, b.clear.x1, b.clear.z1);
+      more.forEach((m, k) => { const r = b.lobes?.[k] ?? b.clear; (m.value as THREE.Vector4).set(r.x0, r.z0, r.x1, r.z1); });
       (u.fogP.value as THREE.Vector4).set(1 / b.ramp, FOG_AIR.gain, FOG_AIR.expo, FOG_AIR.cap);
       (u.fogBank.value as THREE.Vector4).set(FOG_AIR.bank.y0, FOG_AIR.bank.y1, 0, 0);
     } else {
       (u.fogClear.value as THREE.Vector4).set(0, 0, 0, 0);
+      for (const m of more) (m.value as THREE.Vector4).set(0, 0, 0, 0);
       (u.fogP.value as THREE.Vector4).set(0, 0, 1, 1);
       (u.fogBank.value as THREE.Vector4).set(1e4, 2e4, 0, 0);
     }
   }
 
-  /** (lane FOG, QA / tests) The fog-pressure uniforms the surface variant reads: clear [x0, z0, x1, z1], [1 / ramp, gain, expo, cap], bank [y0, y1]. */
-  fogDebug(): {clear: number[]; p: number[]; bank: number[]} {
-    const c = this.u.fogClear.value as THREE.Vector4, p = this.u.fogP.value as THREE.Vector4, b = this.u.fogBank.value as THREE.Vector4;
-    return {clear: [c.x, c.y, c.z, c.w], p: [p.x, p.y, p.z, p.w], bank: [b.x, b.y]};
+  /**
+   * (lane FOG, QA / tests) The fog-pressure uniforms the surface variant reads: clear [x0, z0, x1, z1], [1 / ramp, gain, expo, cap], bank
+   * [y0, y1]; (v3, lane LOOK) `rects` = every clear-rect slot the march takes the nearest of (`clear` first, FOG_BOUNDARY_MAX_RECTS).
+   */
+  fogDebug(): {clear: number[]; rects: number[][]; p: number[]; bank: number[]} {
+    const v = (q: {value: unknown}) => { const r = q.value as THREE.Vector4; return [r.x, r.y, r.z, r.w]; };
+    const p = this.u.fogP.value as THREE.Vector4, b = this.u.fogBank.value as THREE.Vector4;
+    return {clear: v(this.u.fogClear), rects: [this.u.fogClear, this.u.fogClear1, this.u.fogClear2, this.u.fogClear3].map(v), p: [p.x, p.y, p.z, p.w], bank: [b.x, b.y]};
   }
 
   /** (lane AIR, follow-up 1) The cab uniforms from the source now (also every frame's sync). */

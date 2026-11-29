@@ -31,7 +31,7 @@ import {GROUND, LOOK_TUNE, SIDE_NORMAL, deckSteps, surfaceLookPlan, type BareRun
 import {CELL} from '../../gen/grid';
 import {LookOcclusion, closedShell, facadeStrips, streetSide, type FacadeStrip} from './lookOccluders';
 import {LOOK_SKY, liveLookMaterials, lookSkyMaterial, lookTune, outdoorFlatMaterial, outdoorModelMaterial, syncLookHorizon} from './lookSky';
-import {FAR_CITY_KEYS, farCityPlan, type FarCityPlan} from './lookCity';
+import {FAR_CITY_KEYS, farCityPlan, farGroundRects, type FarCityPlan} from './lookCity';
 import {daylightStats} from './lookDaylight';
 import type {SurfaceArch} from './arch';
 import {surfaceAirRuntime} from './air'; // lane AIR's door runtime: the tent flap seam (wireTentFlap)
@@ -227,11 +227,11 @@ export function buildSurfaceLookView(layout: StationLayout, mats: Parameters<typ
   {
     // (task studio-surface-run-field-followup-20261116-211729-01, lane FOG) a v2 district: round its walkable edge — the apron out there
     // is the district's own drawn ground (never a second ground 3 cm under it); the ring covers the undrawn last-resort band and beyond
-    const E = S.boundary?.edge ?? S.extent, R = far.groundR, cx = far.centre.x, cz = far.centre.z, y = -0.03;
+    // (task studio-surface-military-base-20261128-204709-01, lane LOOK) a v3 district: round the UNION of its walk rects (the SOLID
+    // pockets beside the base lobe / road are ground too); v1 / v2: the same four rects as before (lookCity.ts farGroundRects)
+    const y = -0.03;
     const q = new Mesh3();
-    const O = {x0: cx - R, z0: cz - R, x1: cx + R, z1: cz + R};
-    q.flat(O.x0, O.z0, O.x1, E.z0, y); q.flat(O.x0, E.z1, O.x1, O.z1, y);
-    q.flat(O.x0, E.z0, E.x0, E.z1, y); q.flat(E.x1, E.z0, O.x1, E.z1, y);
+    for (const r of farGroundRects(S, far)) q.flat(r.x0, r.z0, r.x1, r.z1, y);
     const g = q.geometry();
     if (g) { addMesh(g, outdoorFlatMaterial('ground'), 'surface-ground-ring'); stats.groundTris = triCount(g); }
   }

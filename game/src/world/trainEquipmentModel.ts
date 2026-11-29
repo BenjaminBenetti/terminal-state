@@ -27,8 +27,16 @@
 // model with its own PBR maps, cloned — shared geometry / material, nothing new) stacked upright on the nose plate against the
 // uprights, fins to the front (KIT_LOOKS, per upgrade id; never per equipment kind). The plates are the kit itself (rule 4: nothing loose
 // on it); without the plate model the measured stand-in box is drawn, as for a module.
+//
+// Task studio-surface-military-base-20261128-204709-01 (lane CRATE): a CATEGORY STORE on the hand truck ('dolly' kind with a `slotKind`
+// trait: the wheeled ammo crate) is the HAND TRUCK with the ammo CRATE on its nose plate (world/ammoCrateLook.ts). Task
+// studio-surface-military-base-meshy-auth-recovery-20261128-235333-01 (user: "re-work any hand made items"): the crate is the accepted
+// Meshy model (assets/ammoCrate.generated.ts, its own PBR maps kept), loaded through the prop library like a module (key
+// AMMO_CRATE_MODEL_KEY); its LID is the model's own hinge node, which the store view opens (the chest's lid seam: EquipmentView.lid /
+// poseEquipmentLid). Without the model the measured stand-in box is drawn (never a crash), and the view is rebuilt when it arrives.
 
 import * as THREE from 'three';
+import {AMMO_CRATE_BOUNDS, AMMO_CRATE_LOOK, AMMO_CRATE_MODEL_KEY, buildAmmoCrate} from './ammoCrateLook';
 import type {GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import {EQUIPMENT_KINDS, type EquipmentDef, type EquipmentKind} from '../craft/equipment';
 import {TRAIN_EQUIPMENT_MODELS, TRAIN_MODULE_MEASURED} from '../assets/trainEquipment.generated';
@@ -82,6 +90,12 @@ export const KIT_LOOKS: Readonly<Record<TrainUpgradeId, {key: string; scale: num
 
 /** A dolly kind's module as measured (the cook's numbers; an upgrade kit: its plate stack; a kind without a cooked module yet: a plain box on the plate). */
 function moduleMeasured(def: EquipmentDef): ModuleMeasured {
+  if (isCrateLoad(def)) {
+    // (lane CRATE) the crate model's measured bounds on the truck, everything of it (handles, latches, guards), relative to its origin's z
+    const B = AMMO_CRATE_BOUNDS, z = AMMO_CRATE_LOOK.z, r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+    const h = r4(B.y1 - CART_LOOK.plateTop);
+    return {size: {w: r4(B.x1 - B.x0), h, d: r4(B.z1 - B.z0)}, mountZ: z, face: {y0: 0, y1: h}, bounds: {x0: B.x0, x1: B.x1, z0: r4(B.z0 - z), z1: r4(B.z1 - z)}};
+  }
   if (def.upgrade) {
     const K = KIT_LOOKS[def.upgrade.id];
     return {size: K.size, mountZ: K.back, face: {y0: 0, y1: K.size.h}, bounds: {x0: -K.size.w / 2, x1: K.size.w / 2, z0: 0, z1: K.size.d}};
@@ -93,8 +107,17 @@ function moduleMeasured(def: EquipmentDef): ModuleMeasured {
 /** The prop-library key of a kind's model: the module ('dolly'; an upgrade kit: its plate), the Lockbox ('carry'); null: none cooked. */
 export function equipmentModelKey(def: EquipmentDef): string | null {
   if (def.move === 'carry') return LOCKBOX_MODEL_KEY;
+  if (isCrateLoad(def)) return AMMO_CRATE_MODEL_KEY; // (lane CRATE) the crate's model
   if (def.upgrade) return KIT_LOOKS[def.upgrade.id].key;
   return (TRAIN_EQUIPMENT_MODELS as Readonly<Record<string, {key: string} | undefined>>)[def.kind]?.key ?? null;
+}
+
+/**
+ * Task studio-surface-military-base-20261128-204709-01 (lane CRATE): a hand-truck kind whose load is the ammo CRATE (world/ammoCrateLook.ts)
+ * — a category store (the `slotKind` trait: ammunition only) that is not an upgrade kit. By trait, never by kind name.
+ */
+export function isCrateLoad(def: EquipmentDef): boolean {
+  return def.move === 'dolly' && def.slotKind != null && !def.upgrade;
 }
 
 /** The Lockbox's own measurements a chest is scaled from (its spec in the car, else the provisional box). */
@@ -240,6 +263,15 @@ export class EquipmentLook {
     body.name = 'train-equipment-device-body';
     body.add(buildTruckBody());
     const src = this.scenes.get(equipmentModelKey(def) ?? '') ?? null;
+    if (src && isCrateLoad(def)) {
+      // (lane CRATE) the crate model on the nose plate where the cook measured it (in front of the wheels / uprights); its own lid node
+      // the store view opens (a scene without it: drawn shut)
+      const c = buildAmmoCrate(src);
+      c.group.name = `train-equipment-module:${def.kind}`;
+      c.group.position.set(0, AMMO_CRATE_LOOK.y, AMMO_CRATE_LOOK.z);
+      body.add(c.group);
+      return {body, standIn: false, lid: c.lid, lidRest: 0, lidOpen: c.lid ? AMMO_CRATE_LOOK.lidOpen : 0};
+    }
     if (src && def.upgrade) {
       // (lane CARGO) an upgrade kit: its plates stacked on the nose plate (clones: the model's geometry / material shared)
       const K = KIT_LOOKS[def.upgrade.id], m = new THREE.Group();
