@@ -114,6 +114,12 @@ export interface LabelReq {
   ignore?: readonly string[];
   /** A street name: its own run first, then the same street's other segments nearby (no ring search; `name` for the duplicate rule). */
   street?: {name: string; runs: readonly StreetRun[]};
+  /**
+   * (task studio-surface-military-base-20261128-204709-01, lane MAP) This label's own sheet bounds instead of the placer's: a v3
+   * district's city labels keep to the city's extent exactly as a v2 sheet does, while the Military Base's and the live markers' use the
+   * whole sheet frame. Absent = the placer's bounds.
+   */
+  bounds?: LBox;
 }
 
 export interface Obstacle { box: LBox; tag: string }
@@ -182,7 +188,7 @@ export function placeLabels(reqs: readonly LabelReq[], obstacles: readonly Obsta
 
   /** Is box b free for q (with its leader)? `relax` 1: the leader may pass under other text; 2: under symbols too. */
   const free = (q: LabelReq, b: LBox, leader: [number, number, number, number] | null, relax = 0): boolean => {
-    if (!inside(b, bounds)) return false;
+    if (!inside(b, q.bounds ?? bounds)) return false;
     for (const o of obstacles) if (overlaps(b, o.box, pad) && !(q.ignore?.includes(o.tag))) return false;
     // (between two plain labels the wider text spacing; a street name — letter-spaced caps along its carriageway — only keeps `pad`)
     for (let i = 0; i < taken.length; i++) if (q.street || takenStreet[i] ? overlaps(b, taken[i], pad) : crowds(b, taken[i], R.apartX, R.apartZ)) return false;
