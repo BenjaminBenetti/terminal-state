@@ -137,9 +137,14 @@ const KIND_STYLES: Readonly<Record<SurfaceBuildingKind, readonly LookFacadeId[]>
 
 export const isLookFacade = (id: string): id is LookFacadeId => (LOOK_FACADE_IDS as readonly string[]).includes(id);
 
-/** The style a building is drawn with: its own id when known (the skeleton's 'brick' = brick-retail), else its kind's first. */
-export function surfaceStyleOf(b: Pick<SurfaceBuilding, 'facade' | 'kind'>): FacadeStyle {
+/**
+ * The style a building is drawn with: its own id when known (the skeleton's 'brick' = brick-retail), else its kind's first. (Military
+ * Base, lane LOOK) a base building (kind 'military') is drawn in the military styles whatever GEN's generic facade family says (GEN may
+ * record 'concrete-office' / 'industrial-shed'): the motor pool the hangar, every other base building the painted block.
+ */
+export function surfaceStyleOf(b: Pick<SurfaceBuilding, 'facade' | 'kind'> & {programme?: string}): FacadeStyle {
   const id = b.facade === 'brick' ? 'brick-retail' : b.facade;
+  if (b.kind === 'military' && !id.startsWith('military-')) return FACADE_STYLES[/motor-?pool/.test(b.programme ?? '') ? 'military-hangar' : 'military-block'];
   if (isLookFacade(id)) return FACADE_STYLES[id];
   return FACADE_STYLES[(KIND_STYLES[b.kind] ?? ['brick-retail'])[0]];
 }

@@ -23,8 +23,10 @@ function militarised(seed: number): {layout: StationLayout; ids: {barracks: numb
   expect(donors.length).toBeGreaterThanOrEqual(3);
   const set = (b: SurfaceBuilding, facade: string, programme: string) => { b.kind = 'military'; b.facade = facade; b.programme = programme; };
   const [barracks, armory, pool] = donors;
-  set(barracks, 'military-block', 'base-barracks');
-  set(armory, 'military-block', 'base-armory');
+  // (GEN may record its generic families — the barracks 'concrete-office', the armory 'industrial-shed' — or the military ids: both draw
+  // the military styles)
+  set(barracks, 'concrete-office', 'base-barracks');
+  set(armory, 'industrial-shed', 'base-armory');
   set(pool, 'military-hangar', 'base-motor-pool');
   const zone = (b: SurfaceBuilding, role: 'barracks' | 'armory' | 'motor-pool', name: string) => ({id: `z${b.id}`, role, name, rect: {...b.footprint}, building: b.id});
   (S as {base?: SurfaceBase}).base = {name: 'Fort Test', side: 'E', fence: {x0: 0, z0: 0, x1: 1, z1: 1}, areas: [], runs: [], gate: {x: 0, z: 0, side: 'E', width: 6}, breaches: [], road: [],
@@ -46,9 +48,16 @@ describe('Military Base look: styles and interior families', () => {
     expect(FACADE_STYLES['military-block'].win.w).toBeLessThan(1.2); // small punched windows, set high
     expect(FACADE_STYLES['military-hangar'].wall).toBe('metal');
     expect(FACADE_STYLES['military-hangar'].ground).toBe('dock');
-    // no other kind is ever given a military facade
-    for (const f of SURFACE_FACADES) if (!f.id.startsWith('military-')) expect(f.kinds as readonly string[]).not.toContain('military');
+    // whatever facade family GEN records for a base building, it is drawn in the military styles (the motor pool the hangar); every
+    // other kind keeps its own facade's style
     expect(surfaceStyleOf({facade: 'unknown', kind: 'military'}).id).toBe('military-block');
+    expect(surfaceStyleOf({facade: 'concrete-office', kind: 'military', programme: 'base-barracks'}).id).toBe('military-block');
+    expect(surfaceStyleOf({facade: 'industrial-shed', kind: 'military', programme: 'base-armory'}).id).toBe('military-block');
+    expect(surfaceStyleOf({facade: 'industrial-shed', kind: 'military', programme: 'base-motor-pool'}).id).toBe('military-hangar');
+    expect(surfaceStyleOf({facade: 'military-hangar', kind: 'military', programme: 'base-gatehouse'}).id).toBe('military-hangar');
+    for (const f of SURFACE_FACADES) if (!f.id.startsWith('military-') && (FACADE_STYLES as Record<string, unknown>)[f.id]) {
+      for (const k of f.kinds) if (k !== 'military') expect(surfaceStyleOf({facade: f.id, kind: k}).id).toBe(f.id);
+    }
   });
 
   it('base programmes: barracks / command / gatehouse painted block, the motor pool a garage, the armory bare service concrete', () => {

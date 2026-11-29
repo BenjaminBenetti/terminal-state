@@ -381,6 +381,8 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
     x0: (ex0 + band(ex0, midY, 1, 0)) * CELL, x1: (ex1 + 1 - band(ex1, midY, -1, 0)) * CELL,
     z0: (ez0 + band(midX, ez0, 0, 1)) * CELL, z1: (ez1 + 1 - band(midX, ez1, 0, -1)) * CELL,
   };
+  const walkRects = S.boundary?.walk?.length ? S.boundary.walk : null;
+  const inRects = (rs: readonly SRect[], x: number, z: number) => rs.some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
   const tentB = S.buildings.find(b => tentIds.has(b.id));
   const tentR = tentB ? tentB.footprint : S.checkpoint.tent.rect;
   // (task studio-surface-host-ground-connectors-20261118-053602-01) the connector's footprint (before the tent's ±0.6 m catch: the strip
@@ -396,7 +398,10 @@ function* planSurfaceLook(layout: StationLayout, S: SurfaceInfo): BuildSteps<Sur
       if (g.cells[i] !== SOLID || owner[i] !== OWNER.none) continue;
       const x = (i % W + 0.5) * CELL, z = (Math.floor(i / W) + 0.5) * CELL;
       if (x >= tentR.x0 - 0.6 && x <= tentR.x1 + 0.6 && z >= tentR.z0 - 0.6 && z <= tentR.z1 + 0.6) owner[i] = OWNER.tent;
-      else if (x < inner.x0 + 0.01 || x > inner.x1 - 0.01 || z < inner.z0 + 0.01 || z > inner.z1 - 0.01) owner[i] = OWNER.cordon;
+      // (task studio-surface-military-base-20261128-204709-01, lane LOOK) v3: beyond the extent lies walkable ground too (the access
+      // road, the compound, their aprons: surface.boundary.walk) — a SOLID cell of no building in it is drawn debris (never an
+      // invisible wall); outside every walk rect it is the undrawn last-resort fill, as the v2 ring
+      else if (x < inner.x0 + 0.01 || x > inner.x1 - 0.01 || z < inner.z0 + 0.01 || z > inner.z1 - 0.01) owner[i] = walkRects && inRects(walkRects, x, z) ? OWNER.debris : OWNER.cordon;
       else owner[i] = OWNER.debris;
     }
     yield PLAN_STEP;
