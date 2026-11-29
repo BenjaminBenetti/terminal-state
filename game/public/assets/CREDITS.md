@@ -912,3 +912,13 @@ Original textures generated for this project with Codex native image generation 
 - `assets/textures/lift/lift-cab-bumper-board-{color,normal,orm}.jpg` — worn oiled hardwood bumper board, horizontal grain, cart gouges (Codex call 2)
 - `assets/textures/lift/lift-cab-placards-color.jpg` — four cab placards (capacity plate, stand clear of gate, inspection certificate, load evenly) (Codex call 4)
 <!-- END lift-cab-20261118 -->
+
+<!-- BEGIN base-arms-20261128 (build-base-arms.mjs) -->
+## The Military Base guns (Barrage, Breacher, Magistrate)
+
+Task studio-surface-military-base-20261128-204709-01. No new model was generated: each gun is built by deterministic processing (exact cuts, moves, uniform scales, a kitbash of whole islands, planar caps that sample one existing texel, and a recorded OKLab colour grade of a base colour map) of approved models that already ship in this repository, keeping their own PBR maps. They inherit their sources' notices and caveats (AI-generated / user-supplied prototype assets; no licence or commercial clearance implied).
+
+- `assets/models/weapon-barrage.glb` — the Barrage; from `assets/models/weapon-overwatch.glb`, `assets/models/weapon-stub.glb`, `assets/models/ammo-556-t25.glb`; runtime derivative by `tools/asset-pipeline/weapons/build-base-arms.mjs` (provenance: `assets/derivatives/weapon-barrage.json`).
+- `assets/models/weapon-breacher.glb` — the Breacher; from `assets/models/weapon-thresher.glb`; runtime derivative by `tools/asset-pipeline/weapons/build-base-arms.mjs` (provenance: `assets/derivatives/weapon-breacher.json`).
+- `assets/models/weapon-magistrate.glb` — the Magistrate; from `assets/models/pistol.glb`; runtime derivative by `tools/asset-pipeline/weapons/build-base-arms.mjs` (provenance: `assets/derivatives/weapon-magistrate.json`).
+<!-- END base-arms-20261128 -->

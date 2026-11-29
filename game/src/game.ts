@@ -13,7 +13,7 @@ import {BODY_CLEAR, levelsOf, type Levels} from './gen/levels';
 import type {StationLayout} from './gen/station';
 import {PropModelLibrary, loadAssets, type AssetBundle} from './assets/loader';
 import {foreignTo, levelWorkingSet, selectLevelKeys} from './assets/levelAssets';
-import {SURFACE_LANE, hostKeyOf, isSurfaceHost, isSurfaceKey, sectionAssetLevel, surfaceKeyOf, surfaceVersionFor} from './gen/surface/surfaceRun';
+import {SURFACE_DISTRICT_LANE, SURFACE_LANE, districtVersionFor, hostKeyOf, isSurfaceHost, isSurfaceKey, sectionAssetLevel, surfaceKeyOf, surfaceVersionFor} from './gen/surface/surfaceRun';
 import {abortCrossers, arriveCrossers, departCrossers, surfaceCrossRefusal, surfaceCrossers, type SurfaceCrosser, type SurfaceCrossGate, type SurfaceCrossRefusal, type SurfaceCrossResult} from './world/surface/crossing'; // (lane ACCESS: Game.crossSurface)
 import {LIFT_RIDE_COMPILE, LIFT_RIDE_WAIT, liftOfLayout, type SurfaceLiftRuntime} from './world/surface/liftRuntime'; // (lane ACCESS follow-up: the v2 crossing is a cargo-lift ride)
 import {connectorOfLayout, type SurfaceConnectorRuntime} from './world/surface/connectorRuntime'; // (task studio-surface-host-ground-connectors-20261118-053602-01: the Office / Mall connector tube)
@@ -153,6 +153,11 @@ import {installIrradiation, type Irradiation} from './world/irradiation';
 import {installGlowLightNode} from './world/glowLights';
 import {installIrradiatedSkin, preloadSkinMask, setSkinGlow} from './ai/irradiatedSkin';
 import {isIrradiated} from './ai/irradiated';
+// task studio-surface-military-base-20261128-204709-01 (lane ARMOR): the Military Base's armored soldier zombies — the rule, the worn pieces,
+// the one armour step of every bullet path
+import {ARMORED, ARMORED_LOOK_POOL, isArmored} from './ai/armoredZombie';
+import {installArmor} from './ai/armoredGear';
+import {enemyArmorHit, type ArmorHitHost} from './combat/armorHit';
 import {installReactorAir} from './world/reactor/generators'; // task reactor-build-20261101 (lane AIR): Reactor depth gas + auxiliary generators
 import {installBlightBurst, type BlightBurstSystem, type BlightEnemy} from './ai/blightBurst'; // Task track1-siren-blightbelly-20261031 (lane BLIGHT): the Blightbelly's once-only death burst
 import {ENEMY_MODEL_FILES, enemyModelKeysFor, withEnemyModels} from './ai/enemyModels'; // Task track1-siren-blightbelly-20261031 (lane BLIGHT): level-specific (lazy) enemy models
@@ -371,6 +376,15 @@ function* stageLabels<T>(steps: BuildSteps<T>, on: (stage: string) => void): Bui
   }
 }
 
+/**
+ * (task studio-surface-military-base-20261128-204709-01) A Surface district's generator inputs: its HOST station's recorded Surface version
+ * (a v1 world stays v1) and its own DISTRICT version (gen/surface/surfaceRun.ts districtVersionFor, from the district's own memory).
+ */
+function surfaceDistrictInputs(run: RunState, key: SectionKey): {surfaceVersion: number; districtVersion: number} {
+  const surfaceVersion = surfaceVersionFor(run.peekMemory(hostKeyOf(key)));
+  return {surfaceVersion, districtVersion: districtVersionFor(surfaceVersion, run.peekMemory(key))};
+}
+
 /** RT Flashlight: the most bytes each of the traced scene's two BLAS streams may use (WebGPU's default storage binding limit). */
 const RT_BLAS_BYTES = 128 * 1024 * 1024;
 
@@ -487,6 +501,8 @@ export class Game {
   private readonly strainerTrail = new StrainerWetTrail(); // (Strainer wet-shine trail driver; marks live in fx)
   /** Ragdolls (cannon-es) + pooled casings; rebuilt per station, stepped only while playing. */
   readonly physics = new PhysicsSystem(this.scene, this.physicsAudio());
+  /** Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): the armour step's host (combat/armorHit.ts: sparks, ring / clang, a thrown-off piece). */
+  private readonly armorHost: ArmorHitHost = {fx: this.fx as ArmorHitHost['fx'], sfx: this.sfx, chunks: this.physics.chunks};
   /**
    * Task studio-screacher-production-20261110-221858-01: the physics systems' audio sink — the Sfx, wrapped so that a loose object's
    * contact (a prop the player walked into, a kicked can, shelf stock falling, a thrown flare landing) and a dragged box are ALSO
@@ -1393,6 +1409,9 @@ export class Game {
     // with (gen/surface/surfaceRun.ts: a station visited before the feature stays 0 — no access, its world exact; a new one gets the current)
     // (task studio-surface-run-field-followup-20261116-211729-01: stamped on the host's 'main' memory only — a district reads its host's record)
     if (key.section === 'main' && ctx.surfaceVersion !== undefined && run.laneStore(SURFACE_LANE, key) === undefined) run.setLaneStore(SURFACE_LANE, {v: ctx.surfaceVersion}, key);
+    // (task studio-surface-military-base-20261128-204709-01) a district: the DISTRICT version it was first realized with, on its own memory
+    // (gen/surface/surfaceRun.ts districtVersionFor: a realized district keeps it forever; one realized before the record stays host-derived)
+    if (isSurfaceKey(key) && ctx.districtVersion !== undefined && run.laneStore(SURFACE_DISTRICT_LANE, key) === undefined) run.setLaneStore(SURFACE_DISTRICT_LANE, {v: ctx.districtVersion}, key);
     const node = key.station ? run.node(key.station) : null;
     if (node) adoptStationName(layout, node.name); // campaign: the map's / save's name is the one on the signs and the HUD
     return layout;
@@ -1414,7 +1433,9 @@ export class Game {
       // (task studio-surface-run-opus-rebuild-20261116-020827-01) a host station's own world: its recorded Surface Run version (explicit)
       ...(key.section === 'main' && isSurfaceHost(key.level) ? {surfaceVersion: surfaceVersionFor(run.peekMemory(key))} : {}),
       // (task studio-surface-run-field-followup-20261116-211729-01) a district: its HOST station's recorded version (a v1 world stays v1)
-      ...(isSurfaceKey(key) && isSurfaceHost(key.level) ? {surfaceVersion: surfaceVersionFor(run.peekMemory(hostKeyOf(key)))} : {})}};
+      // (task studio-surface-military-base-20261128-204709-01) + its own DISTRICT version: its record, else host-derived for a district realized
+      // before the record (any memory), else the current one for a v2+ host (gen/surface/surfaceRun.ts districtVersionFor)
+      ...(isSurfaceKey(key) && isSurfaceHost(key.level) ? surfaceDistrictInputs(run, key) : {})}};
   }
 
   /**
@@ -4077,7 +4098,10 @@ export class Game {
     // (task studio-surface-run-opus-rebuild-20261116-020827-01, lane LIFE: `ownRand` = a runtime spawner's OWN stream — Surface Run's
     // outdoor replenisher, world/surface/replenish.ts — so this.rand never moves; such an actor has no layout index: the caller never
     // puts it into enemyIndex, so it is never in the kill memory)
-    const irr = isIrradiated(s), rand = ownRand ?? (irr ? mulberry32(hashString(`irradiated-actor:${i}`, this.currentSeed >>> 0)) : this.rand);
+    // (task studio-surface-military-base-20261128-204709-01, lane ARMOR: an armored soldier zombie likewise draws from its OWN stream — the
+    // Military Base's spawns never move this.rand for any other spawn or pickup of the district)
+    const irr = isIrradiated(s), rand = ownRand ?? (irr ? mulberry32(hashString(`irradiated-actor:${i}`, this.currentSeed >>> 0))
+      : isArmored(s) ? mulberry32(hashString(`${ARMORED.key}-actor:${i}`, this.currentSeed >>> 0)) : this.rand);
     const {actor: z, fallback} = this.buildEnemyActor(s, i, this.currentSeed, rand);
     if (fallback) this.enemyFallbacks++;
     this.damage.installZombie(z); // Lane D: own wound-patched material clones (body + every wearable)
@@ -4108,10 +4132,15 @@ export class Game {
       // wears its fitted set (ai/lingerie.ts lingerieLook(seed, i), when buildable top + bottom); every other spawn the ordinary pick
       // (lane COSPLAY: + a spawn tagged look 'cosplay' — the Skyways convention's costumed zombies — wears its costume the same way)
       const special = s.look === 'lingerie' ? this.lingerieLookLibrary(models) : s.look === 'cosplay' ? this.cosplayLookLibrary(models) : null;
-      const pick = looks.bodies.length ? chooseSpawnLook(seed, i, s, looks, special) : null;
+      // (lane ARMOR: an armored spawn wears the soldier pool — cargo pants, a mask or a plain top, no hat — and its helmet + plate carrier,
+      // fitted at the rest pose right after the actor is made; a carried armored body is rebuilt here the same way)
+      const armored = isArmored(s);
+      const pick = looks.bodies.length ? chooseSpawnLook(seed, i, s, looks, special, armored ? ARMORED_LOOK_POOL : undefined) : null;
       const source = pick ? (pick.library === 'ordinary' ? looks : special!).build(pick.look) : models.zombie;
       if (!source) throw new Error('no zombie body model loaded (registry bodies and legacy zombie-rigged.glb both missing)');
-      return new ZombieActor(source, s, rand);
+      const actor = new ZombieActor(source, s, rand);
+      if (armored) installArmor(actor);
+      return actor;
     });
   }
 
@@ -4920,7 +4949,7 @@ export class Game {
         else if (e.type === 'reloadStart') this.sfx.reloadStart(e.def.reloadCue ?? e.def.sound, e.empty, reloadCueTime(e.def, e.empty), e.def.id); // (lane GUNS: the gun's cue set + timing; + its own reload cues by id)
         else if (e.type === 'shellIn') { this.sfx.shellIn(); this.viewmodel.shellBump(); }
         else if (e.type === 'eject') this.viewmodel.ejectHulls(e.def, e.hulls); // (task turnstile-reload-visuals) the fired hulls fly out of the open cylinder
-        else if (e.type === 'reloadEnd') { if (e.def.reload.kind === 'break') this.sfx.breakClose(e.def.sound, e.def.id); else this.sfx.reloadEnd(e.def.reloadCue ?? e.def.sound); } // (lane GUNS: a break action closes — its own barrels-shut cue by id, else a click)
+        else if (e.type === 'reloadEnd') { if (e.def.reload.kind === 'break') this.sfx.breakClose(e.def.sound, e.def.id); else this.sfx.reloadEnd(e.def.reloadCue ?? e.def.sound, e.def.id); } // (lane GUNS: a break action closes — its own barrels-shut cue by id, else a click; lane ARMS, task studio-surface-military-base-20261128-204709-01: + the gun's bolt release by id)
       }
     } else if (heldDef?.kind === 'consumable' && inp.mousePressed[0] && !this.use && !flareOwns) {
       this.startUse(this.inv.selectedRef());
@@ -5218,7 +5247,8 @@ export class Game {
     const right = new THREE.Vector3().crossVectors(fwd, this.camera.up).normalize();
     const up = new THREE.Vector3().crossVectors(right, fwd).normalize();
     const o: Vec3 = {x: origin.x, y: origin.y, z: origin.z};
-    const dmg = new Map<EnemyActor, {total: number; pellets: number; head: boolean; point: THREE.Vector3}>();
+    // (lane ARMOR: `flesh` = a pellet / round of this shot reached the body itself; `armor` = one a plate / helmet stopped — combat/armorHit.ts)
+    const dmg = new Map<EnemyActor, {total: number; pellets: number; head: boolean; point: THREE.Vector3; flesh: boolean; armor: boolean}>();
     const muzzle = this.viewmodel.muzzleWorld(this.camera);
     this.fx.muzzle(muzzle, fwd, def.pellets > 1);
     this.physics.onFire(def.id, this.viewmodel, this.camera, this.player); // brass now; shotgun hull on the pump
@@ -5260,14 +5290,18 @@ export class Game {
       }
       if (bestZ) {
         const mult = bestPart === 'head' ? def.headMult : bestPart === 'limb' ? def.limbMult : 1;
-        const amount = def.damage * WeaponController.falloff(def, bestT) * mult;
-        const e = dmg.get(bestZ) ?? {total: 0, pellets: 0, head: false, point: end};
+        let amount = def.damage * WeaponController.falloff(def, bestT) * mult;
+        const e = dmg.get(bestZ) ?? {total: 0, pellets: 0, head: false, point: end, flesh: false, armor: false};
+        // lane ARMOR: an armored zombie's plate / helmet takes its share of this round / pellet first (sparks + ring, no blood); null = no armour
+        const ar = bestZ.armor ? enemyArmorHit(this.armorHost, bestZ, bestPart as 'head' | 'torso' | 'limb', amount, def, end, dir, {ring: !e.armor}) : null;
+        if (ar) amount = ar.amount;
         e.total += amount;
         e.pellets++;
-        e.head ||= bestPart === 'head';
+        e.head ||= bestPart === 'head' && !ar?.deflected; // (a helmet-stopped round is no head hit: no skull crack)
+        if (ar?.deflected) e.armor = true; else e.flesh = true;
         dmg.set(bestZ, e);
         // Lane D: rest-space flesh / clothing wound + blood + flesh pieces (was fx.bodyHit only)
-        this.damage.hitZombie(bestZ, end, dir, bestPart as 'head' | 'torso' | 'limb', {...shot, damage: amount});
+        if (!ar?.deflected) this.damage.hitZombie(bestZ, end, dir, bestPart as 'head' | 'torso' | 'limb', {...shot, damage: amount});
       } else if (bestP) {
         // (lane COMBAT) the same damage (falloff x the weapon's part multiplier), aggregated per person for this trigger pull
         this.marketCombat.pellet(bestP, playerPelletDamage(def, bestPart as 'head' | 'torso' | 'limb', bestT), end, dir, bestPart === 'head', def.id);
@@ -5283,11 +5317,12 @@ export class Game {
       }
       if (def.pellets === 1 ? this.shotCounter % 3 === 0 : i < 3) this.fx.tracer(muzzle, end);
     }
-    let anyKill = false;
+    let anyKill = false, anyFlesh = false;
     for (const [z, e] of dmg) {
       const killed = z.brain.damage(e.total, this.player.x, this.player.z, this.player.y);
       z.hitFlash = 1;
-      this.sfx.hitConfirm(e.point.x, e.point.y, e.point.z, z, e.head && !z.nonGraphic); // Iteration 12 (AUDIO): foreground (non-spatial) flesh confirm, once per enemy per shot (pellets aggregated in dmg; `z` de-dups); + the skull crack when a pellet / bullet of this shot really hit its HEAD (task studio-general-armor-20261107-231448-01) — never on a non-graphic body (BB: task studio-bb-production-20261112-234540-01; its head hit still counts below)
+      anyFlesh ||= e.flesh;
+      if (e.flesh) this.sfx.hitConfirm(e.point.x, e.point.y, e.point.z, z, e.head && !z.nonGraphic); // (lane ARMOR: no flesh confirm when the armour took every pellet: its ring instead) // Iteration 12 (AUDIO): foreground (non-spatial) flesh confirm, once per enemy per shot (pellets aggregated in dmg; `z` de-dups); + the skull crack when a pellet / bullet of this shot really hit its HEAD (task studio-general-armor-20261107-231448-01) — never on a non-graphic body (BB: task studio-bb-production-20261112-234540-01; its head hit still counts below)
       if (e.head) this.stats.headshots++;
       // knockback along the shot direction (stays out of walls)
       const k = def.knockback * (e.pellets / def.pellets) * (killed ? 1.4 : 1);
@@ -5307,7 +5342,7 @@ export class Game {
     const people = this.marketCombat.endShot(def);
     if (dmg.size || people.hit) {
       this.stats.hits++;
-      this.hud.hitmarker(anyKill || people.kill);
+      this.hud.hitmarker(anyKill || people.kill, dmg.size > 0 && !anyFlesh && !people.hit); // (lane ARMOR: the steel marker when armour stopped it all)
       this.sfx.hitTick(anyKill || people.kill);
     }
     // gunfire alerts zombies; walls muffle it (Lane B, iteration 08: a slab between storeys muffles it more). Task
@@ -5434,7 +5469,7 @@ export class Game {
     if (!sweep.hits.length && !res0) { if (m.propHits) this.meleeProps(def, o, dirs[0], def.range, null, swing.damageMult); this.logMelee({kind: 'miss'}); return; } // a clean miss: only the swing's rustle (lane MELEE: loose items on the line still take it)
     this.damage.beginShot(); // one wound / tear group per swing
     const wound = {damage: 24, pellet: false, weapon: def.id}; // wound / gore sizing of one rifle round
-    let anyKill = false;
+    let anyKill = false, anyFlesh = false, anyArmor = false; // (lane ARMOR: what the blow met — flesh, or only a plate / helmet)
     // lane MELEE: each struck target ONCE (the per-swing hit set: the knife's is its one target)
     for (const [i, res] of sweep.hits.entries()) {
       const point = new THREE.Vector3(res.point.x, res.point.y, res.point.z), dir = new THREE.Vector3(res.dir.x, res.dir.y, res.dir.z);
@@ -5443,15 +5478,18 @@ export class Game {
         // (lane COMBAT) a market person: the blade's damage once (its confirm / flinch / hostility / ragdoll inside)
         const killed = this.marketCombat.meleeHit(res.target, amount, res.part, point, dir, def.id);
         anyKill ||= killed;
+        anyFlesh = true;
         this.logMelee({kind: 'person', part: res.part, t: +res.t.toFixed(3), damage: amount, killed, id: res.target.id});
         continue;
       }
       const z = res.target as EnemyActor, arch = archetypeOf(z);
       const knock = meleeKnockFor(swing.knockback, arch, z.brain.type); // lane MELEE: by the target's mass (protected bosses resist)
-      this.damage.hitZombie(z, point, dir, res.part, wound);
-      const killed = z.brain.damage(amount, this.player.x, this.player.z, this.player.y, swing.stagger > 0 ? meleeStaggerOpts(swing.stagger, arch) : {stagger: false});
+      // lane ARMOR: a blow on an armored zombie's plate / helmet — the piece takes its share (sparks + ring, no wound / blood / flesh confirm)
+      const ar = z.armor ? enemyArmorHit(this.armorHost, z, res.part, amount, def, point, dir) : null, dealt = ar ? ar.amount : amount;
+      if (ar?.deflected) anyArmor = true; else { anyFlesh = true; this.damage.hitZombie(z, point, dir, res.part, wound); }
+      const killed = z.brain.damage(dealt, this.player.x, this.player.z, this.player.y, swing.stagger > 0 ? meleeStaggerOpts(swing.stagger, arch) : {stagger: false});
       z.hitFlash = 1;
-      this.sfx.hitConfirm(point.x, point.y, point.z, z, res.part === 'head' && !z.nonGraphic); // (+ the head crack on a confirmed head hit: task studio-general-armor-20261107-231448-01; never on a non-graphic body — BB: task studio-bb-production-20261112-234540-01)
+      if (!ar?.deflected) this.sfx.hitConfirm(point.x, point.y, point.z, z, res.part === 'head' && !z.nonGraphic); // (+ the head crack on a confirmed head hit: task studio-general-armor-20261107-231448-01; never on a non-graphic body — BB: task studio-bb-production-20261112-234540-01)
       if (killed) {
         anyKill = true;
         this.stats.kills++;
@@ -5463,10 +5501,10 @@ export class Game {
         enemyCues(z).hurt(this.sfx, z);
         if (knock > 0) { const [px, pz] = meleePushDir(res.dir, right, m.knockSide); this.meleeShoves.add(z.brain, px, pz, knock); } // lane MELEE: the push
       }
-      this.logMelee({kind: 'enemy', part: res.part, t: +res.t.toFixed(3), damage: amount, killed, hp: z.brain.hp, archetype: z.archetype ?? 'zombie', type: z.brain.type, ...(knock > 0 ? {knock: +knock.toFixed(3)} : {})});
+      this.logMelee({kind: 'enemy', part: res.part, t: +res.t.toFixed(3), damage: dealt, killed, hp: z.brain.hp, archetype: z.archetype ?? 'zombie', type: z.brain.type, ...(knock > 0 ? {knock: +knock.toFixed(3)} : {})});
     }
     if (sweep.hits.length) {
-      this.hud.hitmarker(anyKill);
+      this.hud.hitmarker(anyKill, anyArmor && !anyFlesh);
       this.sfx.hitTick(anyKill);
     } else if (res0?.kind === 'corpse') {
       const point = new THREE.Vector3(res0.point.x, res0.point.y, res0.point.z), dir = new THREE.Vector3(res0.dir.x, res0.dir.y, res0.dir.z);

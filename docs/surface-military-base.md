@@ -35,7 +35,7 @@ This file is the lead's contract for the lanes; each lane documents its own modu
   - two barracks;
   - the command post (two storeys and a reachable roof);
   - the armory (a vault);
-  - a parade ground with a flagpole, and a helipad with a helicopter wreck.
+  - a parade ground with a flagpole, and a helipad (pad markings and a windsock).
 - **Fog-pressure boundary**: the clear region is the union of the v2 `clear` rect, the road corridor and the compound plus a walking band
   (`SurfaceBoundary.lobes`). `fogPressureAt` takes the nearest clear rect, and both the hazard and the visible green fog read it (one
   source of truth). The walkable ground is the union of each clear rect grown by the v2 reach (`SurfaceBoundary.walk`). Cells outside it
@@ -62,10 +62,20 @@ Boxes are w × d × h in metres, with the front at +Z:
 | `srBoomGate` | 0.6 × 0.6 × 1.25 | no | A barrier post and counterweight; the arm stands raised or broken (visual only). |
 | `srGuardBooth` | 2.2 × 2.2 × 2.8 | yes | A sentry box at the gate. |
 | `srFlagpole` | 0.5 × 0.5 × 10 | no | A flagpole with a tattered flag. |
-| `srHeliWreck` | 15.0 × 3.4 × 4.2 | yes | A crashed utility helicopter (nose +X). |
-| `srWreckHumvee` | 4.9 × 2.2 × 1.9 | no | A military utility vehicle wreck (nose +X). |
+| `srWindsock` | 0.5 × 0.5 × 6.0 | no | (optional) A helipad windsock mast. |
 | `srWeaponRack` | 1.6 × 0.5 × 1.7 | no | An empty armory weapon rack. Guns lie on or against it as pickups, never baked in. |
 | `srBunkBed` | 2.0 × 0.95 × 1.75 | no | A steel double bunk. |
+
+The planned `srHeliWreck` and `srWreckHumvee` models were dropped: the hardstand and the helipad use the existing approved wreck kinds,
+and the helipad is marked by its pad and the windsock.
+
+### Asset route
+
+New models were planned as Codex design images, then Meshy image-to-3D. In this task's launch the Meshy tools were refused by the
+harness before any request left the worker, and Codex blocked the two long-gun designs at its output stage. So every runtime model here
+is derived from **approved existing assets**: cut-downs, scaled and colour-graded variants and kitbashes of approved models. Simple
+architecture is hand-built from existing approved texture sets. No paid generation was spent. Raw generation records stay private, in the
+task folder.
 
 ## Armored zombies (lane ARMOR)
 
@@ -81,6 +91,7 @@ Boxes are w × d × h in metres, with the front at +Z:
 - `WeaponDef.armorPen` sets the through-fraction per weapon. Absent means the caliber default.
 - Armored enemies are placed only inside the base and none outside it. They are permanent layout spawns, so kills are remembered and
   never refilled.
+- The numbers, the feedback, the look and the saves are in `docs/enemy-spawns.md` "Armored soldier zombies".
 
 ## Base-only weapons (lane ARMS; ids in items/militaryBaseIds.ts)
 
@@ -93,7 +104,7 @@ Boxes are w × d × h in metres, with the front at +Z:
 Each gun has:
 
 - distinct handling;
-- normal held and world models (Codex initial design image, then Meshy, cooked normally);
+- normal held and world models, derived from approved gun models and cooked normally (see Asset route);
 - ammo, reload, a HUD icon, a tooltip and audio (existing approved gun voices, shared / processed);
 - one of each per base, as layout pickups.
 

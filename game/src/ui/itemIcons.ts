@@ -187,7 +187,8 @@ const DEG = Math.PI / 180;
  * Lane AMMO (knife-melee-20261030): icon camera (degrees) per caliber box — the Meshy T2.5 models (world/ammoModels.ts) show their
  * caliber print on the front (+Z) face: 9mm carton end, 5.56 ammo-can stencil, 12-gauge carton front with the open top.
  */
-const AMMO_ICON_VIEW: Record<string, {az: number; el: number}> = {ammo_9mm: {az: 28, el: 26}, ammo_556: {az: 26, el: 14}, ammo_12ga: {az: 24, el: 30}};
+const AMMO_ICON_VIEW: Record<string, {az: number; el: number}> = {ammo_9mm: {az: 28, el: 26}, ammo_556: {az: 26, el: 14}, ammo_12ga: {az: 24, el: 30},
+  ammo_50ae: {az: 26, el: 14}}; // (+ lane ARMS, task studio-surface-military-base-20261128-204709-01: the .50 AE can = the 5.56 can's view)
 
 /** Camera direction for an item: azimuth from +Z (front) toward +X, elevation above the horizon. */
 function viewFor(itemId: string): {az: number; el: number} {
