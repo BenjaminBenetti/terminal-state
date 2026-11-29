@@ -913,6 +913,39 @@ Original textures generated for this project with Codex native image generation 
 - `assets/textures/lift/lift-cab-placards-color.jpg` — four cab placards (capacity plate, stand clear of gate, inspection certificate, load evenly) (Codex call 4)
 <!-- END lift-cab-20261118 -->
 
+<!-- BEGIN base-arms-20261128 (build-base-arms.mjs) -->
+## The Military Base guns (Barrage, Breacher, Magistrate)
+
+Task studio-surface-military-base-20261128-204709-01. No new model was generated: each gun is built by deterministic processing (exact cuts, moves, uniform scales, a kitbash of whole islands, planar caps that sample one existing texel, and a recorded OKLab colour grade of a base colour map) of approved models that already ship in this repository, keeping their own PBR maps. They inherit their sources' notices and caveats (AI-generated / user-supplied prototype assets; no licence or commercial clearance implied).
+
+- `assets/models/weapon-barrage.glb` — the Barrage; from `assets/models/weapon-overwatch.glb`, `assets/models/weapon-stub.glb`, `assets/models/ammo-556-t25.glb`; runtime derivative by `tools/asset-pipeline/weapons/build-base-arms.mjs` (provenance: `assets/derivatives/weapon-barrage.json`).
+- `assets/models/weapon-breacher.glb` — the Breacher; from `assets/models/weapon-thresher.glb`; runtime derivative by `tools/asset-pipeline/weapons/build-base-arms.mjs` (provenance: `assets/derivatives/weapon-breacher.json`).
+- `assets/models/weapon-magistrate.glb` — the Magistrate; from `assets/models/pistol.glb`; runtime derivative by `tools/asset-pipeline/weapons/build-base-arms.mjs` (provenance: `assets/derivatives/weapon-magistrate.json`).
+<!-- END base-arms-20261128 -->
+
+<!-- BEGIN train-ammo-crate-20261129 (build-ammo-crate.mjs) -->
+## The wheeled ammo crate (Military Base)
+
+Generated for this project from one Codex INITIAL design image (the owned Codex CLI's built-in image_gen tool) turned into a model with Meshy T2.5 image-to-3D (smart topology, 2K PBR) through the Meshy MCP under the user's Military Base Meshy grant (reservation R003, Meshy task 01a22497-0b7b-77df-b27e-6266cebe1e14); task studio-surface-military-base-20261128-204709-01. The model keeps Meshy's own PBR maps (re-encoded only); runtime derivative by `tools/asset-pipeline/props/build-ammo-crate.mjs` (uniform scale, grounded, the lid's own shells on a hinge node; provenance: `assets/derivatives/train-ammo-crate.json`). It stands on the existing hand truck. AI-generated asset: prototype licensing status as the other Meshy assets — an unapproved prototype, no licence or commercial clearance implied. The raw master, the design image and the job records are kept outside Git.
+
+- `assets/models/train-ammo-crate.glb` — the wheeled ammo crate's body: an olive-drab steel ammunition crate with two front draw latches, side handles and corner guards (Meshy task 01a22497-0b7b-77df-b27e-6266cebe1e14)
+<!-- END train-ammo-crate-20261129 -->
+<!-- BEGIN surface-base-kit-20261129 (build-military-base-kit.mjs) -->
+## The Surface Run Military Base kit
+
+Generated for this project from one Codex INITIAL design image each (the owned Codex CLI's built-in image_gen tool) turned into models with Meshy T2.5 image-to-3D (smart topology, 2K PBR) through the Meshy MCP; every model keeps Meshy's own PBR maps (resized / re-encoded only: no reprojection, retexture or repaint). Task studio-surface-military-base-20261128-204709-01 (continuation studio-surface-military-base-meshy-auth-recovery-20261128-235333-01) under the user's credit grant (one generation each, 15 credits each). The broken boom gate is a processed variant of the same model (its own arm bars clipped short). AI-generated assets: provider terms apply; unapproved prototypes, no licence or commercial clearance implied (the same prototype licensing status as the other Meshy assets). The raw masters, conditioning images and job ledger are kept outside Git. Runtime derivatives by `tools/asset-pipeline/props/build-military-base-kit.mjs` (provenance: `assets/derivatives/surface-base-kit-20261129.json`).
+
+- `assets/models/surface-base-hesco.glb` — one HESCO bastion cell: a galvanised welded-mesh cage lined with khaki geotextile, filled to a sand top (two per srHesco section) (Meshy task 01a22498-cced-76c9-94ac-e92f6cf7ca7f).
+- `assets/models/surface-base-watchtower.glb` — a steel-leg guard tower: four legs with X bracing, the ladder up its back face, a sandbagged platform rail and a corrugated roof (Meshy task 01a2249b-6190-748d-be3f-c488528141b0).
+- `assets/models/surface-base-guard-booth.glb` — an olive prefab sentry booth on a concrete plinth: the door with its window on the front, side window bands, a roof overhang (Meshy task 01a2249b-841e-74f6-b11e-31243d99d10d).
+- `assets/models/surface-base-boom-gate.glb` — a vehicle barrier post: a yellow housing on its base plate, the hub and counterweight, the red / white double-bar arm stood raised (+ the broken variant: the arm snapped short) (Meshy task 01a2249b-a6ab-7625-8f04-df36253d4775).
+- `assets/models/surface-base-weapon-rack.glb` — an empty olive steel armory rack: four posts, three open shelves under a top shelf, a back X brace (the guns are separate pickups) (Meshy task 01a2249b-cb08-7170-a07d-26cc0a386d32).
+- `assets/models/surface-base-bunk-bed.glb` — an olive steel double bunk: two bare canvas mattresses, the side ladder and the upper guard rail (no loose bedding) (Meshy task 01a2249d-0820-7677-82f4-ec3d07bfe4df).
+- `assets/models/surface-base-windsock-head.glb` — a helipad windsock head: the swivel spindle, the mouth hoop and the orange / white sock streaming toward +X (on a simple pole mast) (Meshy task 01a2249d-2921-7142-b8a2-dd98715b8174).
+- `assets/models/surface-base-heli-wreck.glb` — a wrecked twin-engine utility helicopter: collapsed wheels, an open cabin door, drooping broken blades, the tail boom and rotor (Meshy task 01a22498-efab-75fd-8e55-d594b5abd9bf).
+- `assets/models/surface-base-utility-truck-wreck.glb` — a wrecked olive four-door military utility truck with a short bed, chunky tyres and a flat front tyre (Meshy task 01a22499-1150-7315-b11a-b3c3bc35e3b2).
+<!-- END surface-base-kit-20261129 -->
+
 <!-- BEGIN terminal-textures-20261128 (build-terminal-textures.mjs) -->
 ## Grand Terminal: surface textures, poster / noren / chalkboard / locker art, clock dials, crest
 
@@ -958,3 +991,12 @@ Generated for this project from one Codex INITIAL conditioning image each (the o
 - `assets/models/terminal-message-board.glb` — roofed timber message board on two posts (the chalk notes are code)
 - `assets/models/terminal-paper-lantern.glb` — red paper lantern with black rims and a hook (both lantern variants)
 <!-- END terminal-props-20261129 -->
+
+<!-- BEGIN enemy-armored-gear-20261129 (build-armored-gear.mjs) -->
+## The Military Base's armored soldier zombies: helmet and plate carrier
+
+Generated for this project from one Codex INITIAL design image each (the owned Codex CLI's built-in image_gen tool) turned into models with Meshy T2.5 image-to-3D (smart topology, 2K PBR) through the Meshy MCP; both keep Meshy's own PBR maps (resized / re-encoded only: no reprojection, retexture, repaint or colour grade). Task studio-surface-military-base-20261128-204709-01 (continuation studio-surface-military-base-meshy-auth-recovery-20261128-235333-01) under the user's credit grant (one generation each). Worn by the base's armored zombies on their Head / Chest bones (fitted per body at runtime). AI-generated assets: provider terms apply; unapproved prototypes, no licence or commercial clearance implied (the same prototype licensing status as the other Meshy assets). The raw masters, conditioning images and job ledger are kept outside Git. Runtime derivatives by `tools/asset-pipeline/enemy/build-armored-gear.mjs` (provenance: `assets/derivatives/enemy-armored-gear-20261129.json`).
+
+- `assets/models/enemy-armored-helmet.glb` — an olive protective combat helmet: the shell with side rails, a front mount plate and a hanging chin strap (worn on the Head bone) (Meshy task 01a2249d-4a68-70bd-a855-b7ea1a6e68db).
+- `assets/models/enemy-armored-carrier.glb` — a hollow olive plate carrier: front and back plate panels, shoulder straps, a cummerbund, three front pouches and a back drag handle (worn on the Chest bone, wrapping the torso) (Meshy task 01a2249d-6dcd-7210-94c5-fbaa90940c62).
+<!-- END enemy-armored-gear-20261129 -->

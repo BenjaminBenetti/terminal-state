@@ -146,6 +146,12 @@ export function createFogUniforms() {
     // world/surface/fogAir.ts) — the clear rect [x0, z0, x1, z1], [1 / ramp (0 = off), thickening gain, expo, cap], the bank [y0, y1, -, -].
     // Plain uniforms of the shared group (no uniform buffer of their own); read by the surface variant only
     fogClear: uniform(new THREE.Vector4(0, 0, 0, 0)), fogP: uniform(new THREE.Vector4(0, 0, 1, 1)), fogBank: uniform(new THREE.Vector4(1e4, 2e4, 0, 0)),
+    // task studio-surface-military-base-20261128-204709-01 (lane LOOK): a version-3 district's clear region is a UNION (surface.boundary
+    // lobes: the access road's corridor, the base compound) — the further clear rects [x0, z0, x1, z1] (FOG_BOUNDARY_MAX_RECTS - 1 of
+    // them; an unused one repeats `fogClear`, so v2 is the one rect exactly). Plain vec4 uniforms of the shared group (WebGPU's 12
+    // uniform-buffer limit: never a uniformArray)
+    fogClear1: uniform(new THREE.Vector4(0, 0, 0, 0)).setName('vfFogClear1'), fogClear2: uniform(new THREE.Vector4(0, 0, 0, 0)).setName('vfFogClear2'),
+    fogClear3: uniform(new THREE.Vector4(0, 0, 0, 0)).setName('vfFogClear3'),
     // temporal
     prevView: uniform(M4()), prevProj: uniform(M4()), historyValid: uniform(0), blend: uniform(0.85),
     // composite
@@ -338,8 +344,11 @@ export function createMarchMaterial(u: FogUniforms, tex: FogTextures, o: MarchOp
     // fogPressureAt: metres outside the clear rect / ramp; 0 when off) and what it does to the outdoor air there (world/surface/fogAir.ts:
     // the concentration c0 .. 1 at pressure 1, the visual thickening, both x the bank) — the surface variant only
     const fogAt = (q: N, c0: N, mark = false): {c: N; thick: N} => {
-      const cl = n(u.fogClear), fp = n(u.fogP), fb = n(u.fogBank);
-      const out = max(max(max(n(cl.x).sub(n(q).x), n(q).x.sub(cl.z)), max(n(cl.y).sub(n(q).z), n(q).z.sub(cl.w))), 0);
+      const fp = n(u.fogP), fb = n(u.fogBank);
+      // (task studio-surface-military-base-20261128-204709-01, lane LOOK) metres outside the NEAREST clear rect (fogPressureAt: the
+      // min over `clear` + the lobes; the Chebyshev distance to each)
+      const outR = (r: N): N => { const cl = n(r); return max(max(max(n(cl.x).sub(n(q).x), n(q).x.sub(cl.z)), max(n(cl.y).sub(n(q).z), n(q).z.sub(cl.w))), 0); };
+      const out = min(min(outR(u.fogClear), outR(u.fogClear1)), min(outR(u.fogClear2), outR(u.fogClear3)));
       const pr = n(out.mul(fp.x)).toVar(mark ? VF_FOG_MARK : undefined);
       const bank = float(1).sub(smoothstep(fb.x, fb.y, n(q).y));
       const c = n(c0).add(float(1).sub(c0).mul(clamp(pr, 0, 1)).mul(bank));

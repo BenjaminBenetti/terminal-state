@@ -72,7 +72,9 @@ describe('head-hit feedback: a distinct skull crack on a confirmed head hit', ()
 
   it('the game passes the CONFIRMED hit part: guns (any pellet of the shot that hit this enemy\'s head volume) and the knife', () => {
     const game = src('game.ts');
-    expect(game).toMatch(/e\.head \|\|= bestPart === 'head';/); // set only from the hit volume the ray hit
+    // set only from the hit volume the ray hit (task surface-military-base, re-pin: minus a round an armored zombie's helmet stopped — no
+    // skull crack for a deflection: tests/armored-zombie.test.ts)
+    expect(game).toMatch(/e\.head \|\|= bestPart === 'head' && !ar\?\.deflected;/);
     // (task studio-bb-production-20261112-234540-01, re-pin: the same confirmed part, minus the crack on a NON-GRAPHIC body — BB; the
     // confirm itself, the head damage and the headshot count are unchanged: tests/bb-nongraphic.test.ts)
     expect(game).toMatch(/this\.sfx\.hitConfirm\(e\.point\.x, e\.point\.y, e\.point\.z, z, e\.head && !z\.nonGraphic\);/);

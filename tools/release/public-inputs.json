@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "assets/CREDITS.md",
-      "bytes": 109849,
-      "sha256": "b052deece48a8f070bec3f88a03bfdd2c76c139cb734d28e82790a546a8f0b79"
+      "bytes": 117449,
+      "sha256": "756c968eea42a9293103c41cb198450c592ef7ff8347a78c83f0df099f818dad"
     },
     {
       "path": "assets/audio/NOTICE.md",
@@ -2184,6 +2184,11 @@
       "sha256": "2534182960bf96f813b2d57d92d2b530250ddaeb5d9967a7aa15b2fb6ccd23f4"
     },
     {
+      "path": "assets/derivatives/enemy-armored-gear-20261129.json",
+      "bytes": 6368,
+      "sha256": "df6997b0e74856a8f383be2464c261e316d3f2a1088b6cfe660ce579d55cd03a"
+    },
+    {
       "path": "assets/derivatives/enemy-bb-binky.json",
       "bytes": 24347,
       "sha256": "ed2da0b2d08ebfe8a3346d524ba8025a400b6d8de4979239c52b4be2f2cb5138"
@@ -3189,6 +3194,11 @@
       "sha256": "f4afbcc0bdf057e4ba76dd7a1886a00273470db91370a5552fda286ff9a01e61"
     },
     {
+      "path": "assets/derivatives/surface-base-kit-20261129.json",
+      "bytes": 19163,
+      "sha256": "947e9d561190ecb11296ffa1392d8d5d8c148a52efaed29985d89ced67cb0a31"
+    },
+    {
       "path": "assets/derivatives/surface-military-truck.json",
       "bytes": 30184,
       "sha256": "7a368e16e106fc732340aa5ed0804105ffdb9ed4386d49430435eae4a61fcbcd"
@@ -3202,6 +3212,11 @@
       "path": "assets/derivatives/terminal-textures-20261128.json",
       "bytes": 80142,
       "sha256": "97d3b5ef5e7d506b40e61d1d2d80a7463e2cb42e79d1785fe03f3cc1e1dd519b"
+    },
+    {
+      "path": "assets/derivatives/train-ammo-crate.json",
+      "bytes": 6424,
+      "sha256": "78eba6e63a45f2858e43026df3c5efa1ad3f7dff1713a227cb2c852658e4bfa7"
     },
     {
       "path": "assets/derivatives/train-armor-makeover-20261113.json",
@@ -3234,9 +3249,24 @@
       "sha256": "b6703fcbaf5fce1ce404bdfa9ddf68f9f64937f7c0ce6d34e51b7ff76667d4db"
     },
     {
+      "path": "assets/derivatives/weapon-barrage.json",
+      "bytes": 14919,
+      "sha256": "4dcacc698d03e8dde34ae669f9bb6bb3fb1a064f84c3c7ace146a1578d226a81"
+    },
+    {
+      "path": "assets/derivatives/weapon-breacher.json",
+      "bytes": 10184,
+      "sha256": "31b5bc216adc331044088473ad0d66a8a27f09d98ec4651e36fbe4916f04422b"
+    },
+    {
       "path": "assets/derivatives/weapon-flamethrower.json",
       "bytes": 10404,
       "sha256": "02a93765405f85972c30ffccae89c79416cbb8c40b4cd7099934e537b218905d"
+    },
+    {
+      "path": "assets/derivatives/weapon-magistrate.json",
+      "bytes": 6275,
+      "sha256": "f9f12fda8439fc4f99674c7637f29e107c1d94771e2fd9dcd83065f4507f2b5b"
     },
     {
       "path": "assets/derivatives/weapon-putter.json",
@@ -3432,6 +3462,16 @@
       "path": "assets/models/creature-ratdog-t25.glb",
       "bytes": 893544,
       "sha256": "58a5d210e02272a67ae4c7c9bd3f56279f35d6a34000237cb568b19dac57dfad"
+    },
+    {
+      "path": "assets/models/enemy-armored-carrier.glb",
+      "bytes": 350116,
+      "sha256": "1cc3457faf18e70612913544350e9ec3605f0fcf46be1872c01995262dea073b"
+    },
+    {
+      "path": "assets/models/enemy-armored-helmet.glb",
+      "bytes": 328424,
+      "sha256": "236491466bc6d039540c9d4d1dd4d051d37224e48a9294c71c04f301696ecbc5"
     },
     {
       "path": "assets/models/enemy-bb-binky.glb",
@@ -5679,6 +5719,51 @@
       "sha256": "f3d8902c1c6c5dafd795ad18178012bfa4bcce90c606c009ddd1b6421cfa147c"
     },
     {
+      "path": "assets/models/surface-base-boom-gate.glb",
+      "bytes": 860136,
+      "sha256": "cf4f2561fca6e5bb851a55375c9dcf180411e33908664e9f5b27385fb8be4387"
+    },
+    {
+      "path": "assets/models/surface-base-bunk-bed.glb",
+      "bytes": 521088,
+      "sha256": "1596df6dd80176c39c4ea593edec87e1acaa65978955fac5b75837b920ec8525"
+    },
+    {
+      "path": "assets/models/surface-base-guard-booth.glb",
+      "bytes": 494392,
+      "sha256": "59578851226a5e26be2ca4049866a821fdbbfda26ab2507c3b185b16373576ac"
+    },
+    {
+      "path": "assets/models/surface-base-heli-wreck.glb",
+      "bytes": 2418252,
+      "sha256": "16a2c73faa15c39d9cb9905943ad3e01d07cbaa4528415da477c28509118b5fe"
+    },
+    {
+      "path": "assets/models/surface-base-hesco.glb",
+      "bytes": 359828,
+      "sha256": "fdf441acc7606b1bd35acd10cb4e6b6fcbd251d60553a4bd493f4a4ab503f2dd"
+    },
+    {
+      "path": "assets/models/surface-base-utility-truck-wreck.glb",
+      "bytes": 1205000,
+      "sha256": "63cd42b61cbd216ad0741d649ccfd93f4132df3eeebf6a890d45b56dd4eb3e23"
+    },
+    {
+      "path": "assets/models/surface-base-watchtower.glb",
+      "bytes": 1937636,
+      "sha256": "ea4fa7e16f538b2a78e098ed291f7b775b40da1b5aa5d57f58545c3e621f36e5"
+    },
+    {
+      "path": "assets/models/surface-base-weapon-rack.glb",
+      "bytes": 450828,
+      "sha256": "d230254ff0cef66d75576852a4ed63b906b1498ad87fa3e54aaafa8a1f14e20f"
+    },
+    {
+      "path": "assets/models/surface-base-windsock-head.glb",
+      "bytes": 537848,
+      "sha256": "b87d858089e29c1c700b54e45f701cf27799a345b3e5759efc62316d7c3887d5"
+    },
+    {
       "path": "assets/models/surface-military-truck.glb",
       "bytes": 6559388,
       "sha256": "0ab5226b07226aca0a9d0b8264665a0f295df96f0afdc6dda202fea7188aa676"
@@ -5757,6 +5842,11 @@
       "path": "assets/models/terminal-wind-turbine.glb",
       "bytes": 521948,
       "sha256": "4c8f0033a027856118864a3f1308603b04fe5648590831648e6ee1710fa59bf1"
+    },
+    {
+      "path": "assets/models/train-ammo-crate.glb",
+      "bytes": 628984,
+      "sha256": "30dbed6438b18166b6b4e85706cf28f40b4c599869ba3f21260ae3127c94d30f"
     },
     {
       "path": "assets/models/train-armor-end.glb",
@@ -5839,6 +5929,16 @@
       "sha256": "2bfc85c2d8d99a8a785b4406809d8b237db1661f96895f7c145e5680ee4758e3"
     },
     {
+      "path": "assets/models/weapon-barrage.glb",
+      "bytes": 2446756,
+      "sha256": "87c2f95453b1523fd1ce90f605e2db7a9d350460f44b9548969ae21fe2145057"
+    },
+    {
+      "path": "assets/models/weapon-breacher.glb",
+      "bytes": 1934956,
+      "sha256": "3ffa238aadbe448c2673d2a28b9c8ef7dcaad9f11ddc613d9803bc0c8fc22741"
+    },
+    {
       "path": "assets/models/weapon-coach-gun.glb",
       "bytes": 3173172,
       "sha256": "fd9a3e400a67c6ffe34602a1b84dc51fa0821b5ab899a0f61ff30829729e123b"
@@ -5872,6 +5972,11 @@
       "path": "assets/models/weapon-machete.glb",
       "bytes": 777728,
       "sha256": "6da5276e9e86ee217e94f7669f6261140b1aaac21bf815a075f5561f4eafa2e2"
+    },
+    {
+      "path": "assets/models/weapon-magistrate.glb",
+      "bytes": 4490652,
+      "sha256": "1c16fffc8c07fd442502fdb16abdf314049b14d898b7692b58ab7e2ff27a62ad"
     },
     {
       "path": "assets/models/weapon-overwatch.glb",

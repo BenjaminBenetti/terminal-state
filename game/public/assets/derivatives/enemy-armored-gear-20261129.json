@@ -1,0 +1,283 @@
+{
+ "schema": "last-line-derivative/1",
+ "asset": "enemy-armored-gear-20261129",
+ "task": "studio-surface-military-base-20261128-204709-01",
+ "continuation": "studio-surface-military-base-meshy-auth-recovery-20261128-235333-01",
+ "lane": "ARMOR",
+ "status": "runtime derivatives of NEW armour models for the Military Base's armored soldier zombies, generated for this project (Codex initial design image -> Meshy T2.5 image-to-3D, smart topology, 2K PBR) by the task lead under the user's grant; provider terms apply; unapproved prototypes, no licence or commercial clearance implied",
+ "grant": "c7a87fae-7aca-461b-bf0b-21e29b956df7",
+ "recipe": "image-to-3d meshy-t2.5 smart-topology 2K PBR GLB",
+ "rebuild": "node tools/asset-pipeline/enemy/build-armored-gear.mjs",
+ "rawStorage": "reference/tasks/surface-military-base-20261128-204709/gen/raw/ (immutable native GLBs + maps, read-only) + gen/ACCEPTED-RAW-MANIFEST.json; Codex originals reference/tasks/surface-military-base-20261128-204709/gen/out/ (read-only); the lead's job ledger; outside Git",
+ "frame": "worn-piece frame (ai/armoredGear.ts): metres, +Y up, front +Z (Meshy's native frame kept), origin bottom centre (grounded, centred on x / z by the bounds); uniform scale; no rotation",
+ "texturePolicy": "Meshy maps kept channel for channel (base colour / metallicRoughness / normal re-encoded JPEG at the sizes listed; no retexture / reprojection / repaint / colour grade)",
+ "models": [
+  {
+   "id": "helmet",
+   "file": "assets/models/enemy-armored-helmet.glb",
+   "bytes": 328424,
+   "sha256": "236491466bc6d039540c9d4d1dd4d051d37224e48a9294c71c04f301696ecbc5",
+   "tris": 3135,
+   "dims": [
+    0.26,
+    0.3252,
+    0.3294
+   ],
+   "what": "an olive protective combat helmet: the shell with side rails, a front mount plate and a hanging chin strap (worn on the Head bone)",
+   "reservation": "R013",
+   "meshyTaskId": "01a2249d-4a68-70bd-a855-b7ea1a6e68db",
+   "raw": {
+    "file": "ARMOR_HELMET-R013-01a2249d-4a68-70bd-a855-b7ea1a6e68db.glb",
+    "sha256": "0a6fa5e38df4a9685fb6eeb8af47aa02676997d3afffa5d2831679370f683204",
+    "bytes": 8177960,
+    "extent": [
+     0.7554,
+     0.9448,
+     0.957
+    ]
+   },
+   "codexInput": {
+    "file": "ARMOR_HELMET-a1.png",
+    "sha256": "971b5e312b1221146ea39bd53bf15b93b3c0d47764dd9ed1b28a460d361ddd98"
+   },
+   "ops": {
+    "reference": {
+     "measure": "shellWidth",
+     "size": 0.26
+    },
+    "referenceNative": 0.7554,
+    "uniformScale": 0.3442,
+    "origin": "bounds bottom centre"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 153408
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 38847
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 16507
+    }
+   ],
+   "material": {
+    "doubleSided": true,
+    "metallicFactor": 1,
+    "roughnessFactor": 1,
+    "alphaMode": "OPAQUE"
+   },
+   "metallicRoughnessMeans": {
+    "roughness": 0.4424,
+    "metallic": 0.0153
+   },
+   "measured": {
+    "shell": {
+     "min": [
+      -0.13,
+      0.1218,
+      -0.1647
+     ],
+     "max": [
+      0.13,
+      0.3252,
+      0.1647
+     ]
+    },
+    "brim": 0.1652,
+    "islands": 9,
+    "strapBelowShell": 0.1218
+   }
+  },
+  {
+   "id": "carrier",
+   "file": "assets/models/enemy-armored-carrier.glb",
+   "bytes": 350116,
+   "sha256": "1cc3457faf18e70612913544350e9ec3605f0fcf46be1872c01995262dea073b",
+   "tris": 3888,
+   "dims": [
+    0.4347,
+    0.52,
+    0.3118
+   ],
+   "what": "a hollow olive plate carrier: front and back plate panels, shoulder straps, a cummerbund, three front pouches and a back drag handle (worn on the Chest bone, wrapping the torso)",
+   "reservation": "R014",
+   "meshyTaskId": "01a2249d-6dcd-7210-94c5-fbaa90940c62",
+   "raw": {
+    "file": "ARMOR_VEST-R014-01a2249d-6dcd-7210-94c5-fbaa90940c62.glb",
+    "sha256": "8080856a5640bad6018bc6da1b17e786b2cfe38a21ac965972dc83367b22b7a1",
+    "bytes": 8845292,
+    "extent": [
+     0.7964,
+     0.9526,
+     0.5713
+    ]
+   },
+   "codexInput": {
+    "file": "ARMOR_VEST-a1.png",
+    "sha256": "e6a5172c94c70d5221225ed9c74fe4cfca1b897e6fd35ee7c1a0ababe93df516"
+   },
+   "ops": {
+    "reference": {
+     "axis": 1,
+     "size": 0.52
+    },
+    "referenceNative": 0.9526,
+    "uniformScale": 0.5459,
+    "origin": "bounds bottom centre"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 149368
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 32735
+    },
+    {
+     "slot": "normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 14548
+    }
+   ],
+   "material": {
+    "doubleSided": true,
+    "metallicFactor": 1,
+    "roughnessFactor": 1,
+    "alphaMode": "OPAQUE"
+   },
+   "metallicRoughnessMeans": {
+    "roughness": 0.7178,
+    "metallic": 0.0078
+   },
+   "measured": {
+    "cavity": {
+     "x": [
+      -0.2029,
+      0.2034
+     ],
+     "z": [
+      -0.1374,
+      0.1147
+     ],
+     "y": [
+      0.052,
+      0.26
+     ],
+     "w": 0.4063,
+     "d": 0.2521,
+     "origin": [
+      0,
+      0
+     ],
+     "rays": [
+      0.2034,
+      0.1528,
+      0.1147,
+      0.1524,
+      0.2029,
+      0.1826,
+      0.1374,
+      0.1856
+     ],
+     "closed": [
+      0.06,
+      0.5
+     ],
+     "front": 0.77,
+     "back": 0.87,
+     "slices": [
+      {
+       "y": 0.052,
+       "x": [
+        -0.2051,
+        0.2051
+       ],
+       "z": [
+        -0.1374,
+        0.1147
+       ]
+      },
+      {
+       "y": 0.104,
+       "x": [
+        -0.2052,
+        0.2056
+       ],
+       "z": [
+        -0.1392,
+        0.1157
+       ]
+      },
+      {
+       "y": 0.156,
+       "x": [
+        -0.2047,
+        0.2056
+       ],
+       "z": [
+        -0.1405,
+        0.1167
+       ]
+      },
+      {
+       "y": 0.208,
+       "x": [
+        -0.2029,
+        0.2041
+       ],
+       "z": [
+        -0.1418,
+        0.1176
+       ]
+      },
+      {
+       "y": 0.26,
+       "x": [
+        -0.2029,
+        0.2034
+       ],
+       "z": [
+        -0.1431,
+        0.1186
+       ]
+      }
+     ]
+    },
+    "islands": 40
+   }
+  }
+ ]
+}

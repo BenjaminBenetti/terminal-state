@@ -88,6 +88,8 @@ button:disabled { opacity: 0.45; cursor: default; }
   linear-gradient(45deg, transparent 45%, #fff 45%, #fff 55%, transparent 55%) , linear-gradient(-45deg, transparent 45%, #fff 45%, #fff 55%, transparent 55%);
   -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px); mask: radial-gradient(circle, transparent 5px, #000 6px); }
 #hitmarker.kill { background: linear-gradient(45deg, transparent 43%, var(--red) 43%, var(--red) 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, var(--red) 43%, var(--red) 57%, transparent 57%); }
+/* task studio-surface-military-base-20261128-204709-01 (lane ARMOR): a hit an armored zombie's plate / helmet stopped (ui/hud.ts hitmarker) */
+#hitmarker.armor { background: linear-gradient(45deg, transparent 41%, #8fb7d4 41%, #8fb7d4 59%, transparent 59%), linear-gradient(-45deg, transparent 41%, #8fb7d4 41%, #8fb7d4 59%, transparent 59%); }
 #prompt { position: absolute; left: 50%; top: calc(50% + 46px); transform: translateX(-50%); font-size: 16px; background: rgba(20, 22, 24, 0.7); padding: 6px 12px; border-bottom: 2px solid var(--mustard); white-space: nowrap; }
 #prompt:empty { display: none; }
 #prompt b { color: var(--mustard); }

@@ -24,7 +24,9 @@ export interface SBox { x0: number; z0: number; x1: number; z1: number; y0: numb
 
 /** Broad class of a building (map icon, LOOK style family, gas / enemy rules). GEN's programme id says exactly what it is. */
 export type SurfaceBuildingKind =
-  | 'store' | 'centre' | 'office' | 'depot' | 'civic' | 'residential' | 'industrial' | 'parking' | 'ruin';
+  | 'store' | 'centre' | 'office' | 'depot' | 'civic' | 'residential' | 'industrial' | 'parking' | 'ruin'
+  // (task studio-surface-military-base-20261128-204709-01, district v3 only) a building of the Military Base compound (SurfaceInfo.base)
+  | 'military';
 
 /** A building's state as generated (LOOK / AIR / map). */
 export type SurfaceCondition = 'intact' | 'damaged' | 'gutted' | 'collapsed';
@@ -321,8 +323,12 @@ export interface SurfaceOutdoor {
 // The record
 
 export interface SurfaceInfo {
-  /** The district's surface version (its host's record: gen/surface/surfaceRun.ts surfaceFeatures says what each builds). */
-  v: 1 | 2;
+  /**
+   * The district's surface version (its host's record: gen/surface/surfaceRun.ts surfaceFeatures says what each builds; task
+   * studio-surface-military-base-20261128-204709-01: 3 = a district realized with the Military Base, gen/surface/surfaceRun.ts
+   * districtVersionFor — its host's own access record stays 2).
+   */
+  v: 1 | 2 | 3;
   /** The district's display name ("Calder Heights"). */
   name: string;
   /** The host archetype (portal kind, the far skyline the look shows behind the tower / mall). */
@@ -366,6 +372,11 @@ export interface SurfaceInfo {
    * visible cordon wall: world/surface/fogPressure.ts fogPressureAt reads it (hazard AND visual: one source of truth). Absent = v1.
    */
   boundary?: SurfaceBoundary;
+  /**
+   * (v3, task studio-surface-military-base-20261128-204709-01, lane GEN writes) THE MILITARY BASE: the district's one fenced compound off
+   * one side of the city frame, reached by its access road. Absent below version 3.
+   */
+  base?: SurfaceBase;
 }
 
 /**
@@ -378,6 +389,77 @@ export interface SurfaceBoundary {
   /** Metres from the `clear` rect's edge to pressure 1 (the same on every side). */
   ramp: number;
   edge: SRect;
+  /**
+   * (v3, task studio-surface-military-base-20261128-204709-01) MORE clear rects: the boundary's clear region is the UNION of `clear` and
+   * these (the access road's corridor, the base compound) — world/surface/fogPressure.ts fogPressureAt takes the nearest of them, the
+   * hazard AND the visible fog alike (at most FOG_BOUNDARY_MAX_RECTS - 1). Absent = `clear` alone (v2).
+   */
+  lobes?: SRect[];
+  /**
+   * (v3) The WALKABLE ground as a union of rects (each clear rect grown to its own edge reach): cells outside every one are the last-resort
+   * SOLID fill the look hides behind its surroundings. `edge` stays the bounding box of the whole grid's walkable ground. Absent = `edge`.
+   */
+  walk?: SRect[];
+}
+
+/** (v3) Most clear rects the fog-pressure field / its shader uniforms carry (`clear` + lobes). */
+export const FOG_BOUNDARY_MAX_RECTS = 4;
+
+/**
+ * (v3, task studio-surface-military-base-20261128-204709-01, primary contract; lane GEN writes, every other lane reads) THE MILITARY BASE
+ * record. World metres, layout ids of this district. Lanes may ADD optional fields they own; never repurpose one another lane reads.
+ *  - LOOK / KIT draws the compound from its buildings (SurfaceBuilding kind 'military'), lots, props (fence / HESCO / towers / gate) and
+ *    these runs; the MAP lane labels it; ARMOR reads `armored`; ARMS reads `finds`; CRATE seeds `crates` once.
+ */
+export interface SurfaceBase {
+  /** Its display / map name ("Fort Calder"). */
+  name: string;
+  /** The side of the city frame it lies off (its access road leaves the perimeter road that way). */
+  side: Side;
+  /** The compound's fence line (outer bounding rect) and its walkable inside (the compound's outdoor area ids). */
+  fence: SRect;
+  areas: number[];
+  /** The perimeter as straight runs (world segments on the fence line) and what stands on each. */
+  runs: {x0: number; z0: number; x1: number; z1: number; kind: 'chain' | 'hesco' | 'wall'}[];
+  /** The vehicle gate (centre on the fence line, the side it pierces, clear width) and any on-foot breaches through the fence. */
+  gate: {x: number; z: number; side: Side; width: number};
+  breaches: {x: number; z: number; side: Side; width: number}[];
+  /** The access road: its SurfaceStreet id(s), from the perimeter road to the gate. */
+  road: number[];
+  /** The named spaces of the compound (map labels, notes, QA): a building, or an outdoor zone rect. */
+  zones: SurfaceBaseZone[];
+  /** Where a truck stands to load the haul (the motor pool's loading point by the armory), facing out toward the gate. */
+  loading: SPose;
+  /** The base-only weapon finds and their ammo: layout.pickups indices (lane ARMS's item ids). */
+  finds: number[];
+  /** The armored enemies: layout.zombies indices (every spawn with `armored`; none outside the base). */
+  armored: number[];
+  /** The wheeled ammo crates as generated (lane CRATE seeds them ONCE into the district's cargo on its first build; never refilled). */
+  crates: SurfaceBaseCrate[];
+  /**
+   * (optional, lane GEN writes, LOOK paints) The helipad's MARKING on its open pad lot (zone role 'helipad'): centre, the marking's size
+   * (m: the touchdown square / circle) and its yaw (the 'H' upright toward yaw's forward). Pure paint data: no prop, no collider.
+   */
+  helipad?: {x: number; z: number; size: number; yaw: number};
+}
+
+export type SurfaceBaseRole = 'gate' | 'motor-pool' | 'barracks' | 'command' | 'armory' | 'parade' | 'helipad' | 'tower' | 'fuel' | 'mess' | 'medical';
+
+export interface SurfaceBaseZone {
+  id: string;
+  role: SurfaceBaseRole;
+  /** Map / sign name ("Motor Pool", "Barracks B", "Armory"). */
+  name: string;
+  rect: SRect;
+  /** The building it is (SurfaceBuilding id), when it is one. */
+  building?: number;
+}
+
+/** One wheeled ammo crate as generated: where it stands and its contents table (items/lootTables.ts, lane CRATE). */
+export interface SurfaceBaseCrate {
+  pose: SPose;
+  /** The named LootSpec its finite contents are rolled from (once, on the district's first build). */
+  table: string;
 }
 
 /**

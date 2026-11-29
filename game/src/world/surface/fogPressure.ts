@@ -31,5 +31,12 @@ export function outsideRect(r: SRect, x: number, z: number): number {
  */
 export function fogPressureAt(b: SurfaceBoundary | undefined | null, x: number, z: number): number {
   if (!b || !(b.ramp > 0)) return 0;
-  return outsideRect(b.clear, x, z) / b.ramp;
+  let d = outsideRect(b.clear, x, z);
+  // (task studio-surface-military-base-20261128-204709-01, district v3) the clear region is a UNION: the nearest clear rect decides
+  // (the access road's corridor and the base compound are as clear as the city; v2 has no lobes: exactly as before)
+  if (b.lobes) for (const r of b.lobes) { if (d <= 0) break; d = Math.min(d, outsideRect(r, x, z)); }
+  return d / b.ramp;
 }
+
+/** (v3) Every clear rect of a boundary (`clear` first, then the lobes). */
+export const clearRectsOf = (b: SurfaceBoundary): SRect[] => [b.clear, ...(b.lobes ?? [])];

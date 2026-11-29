@@ -38,7 +38,8 @@ export type IconKey =
   | WeaponVarietyIconKey // task studio-weapon-variety-production-20261109-224355-01 (lane LOOT-UI): the twelve new weapons (ui/weaponVarietyIcons.ts)
   | GrenadeIconKey // task studio-refinement-batch-20261113-035659-01: the crafted acid / lure grenades (items/grenades.ts)
   | FlamethrowerIconKey // task studio-flamethrower-fire-20261114-031614-01: the flamethrower (items/flamethrowerItems.ts)
-  | GolfIconKey; // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): the mini-golf putter and golf ball (items/golfItems.ts)
+  | GolfIconKey // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): the mini-golf putter and golf ball (items/golfItems.ts)
+  | BaseArmsIconKey; // task studio-surface-military-base-20261128-204709-01 (lane ARMS): the base-only guns and .50 AE rounds (items/baseArmsItems.ts)
 
 /** How a consumable is used: wording, sound and the stat it mainly restores ('use': the flashlight battery). */
 export type ConsumeVerb = 'apply' | 'eat' | 'drink' | 'use';
@@ -81,6 +82,7 @@ import {VARIETY_WEAPON_ITEMS, type WeaponVarietyIconKey} from './weaponVarietyIt
 import {GRENADE_DIMS, GRENADE_ITEMS, isGrenadeItem, type GrenadeIconKey} from './grenades'; // task studio-refinement-batch-20261113-035659-01: the crafted acid / lure grenades
 import {FLAMETHROWER_DIMS, FLAMETHROWER_ITEMS, type FlamethrowerIconKey} from './flamethrowerItems'; // task studio-flamethrower-fire-20261114-031614-01: the flamethrower
 import {GOLF_DIMS, GOLF_ITEMS, type GolfIconKey} from './golfItems'; // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): the mini-golf putter and golf ball
+import {BASE_ARMS_DIMS, BASE_ARMS_ITEMS, type BaseArmsIconKey} from './baseArmsItems'; // task studio-surface-military-base-20261128-204709-01 (lane ARMS): the Military Base's guns + .50 AE
 
 // + bread (task office-props-physics-scale-20261030, lane FURN): only bakery display cases hold it (items/lootTables.ts BAKERY_ROWS)
 // + the Skyways ramen restaurant's ramen bowls / bento and bubble tea (task studio-skyways-level-20261106-054448, lane FOOD: items/skywaysFood.ts)
@@ -166,7 +168,8 @@ export const ITEMS: Record<string, ItemDef> = {
   ...VARIETY_WEAPON_ITEMS, // task studio-weapon-variety-production-20261109-224355-01 (items/weaponVarietyItems.ts)
   ...GRENADE_ITEMS, // task studio-refinement-batch-20261113-035659-01: the crafted acid / lure grenades (items/grenades.ts; bench only, never loot) — appended last
   ...FLAMETHROWER_ITEMS, // task studio-flamethrower-fire-20261114-031614-01: the flamethrower (items/flamethrowerItems.ts; bench / Market only, never loot) — appended after them
-  ...GOLF_ITEMS, // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): the mini-golf putter and golf ball (items/golfItems.ts; placed on the course only, never loot) — appended last
+  ...GOLF_ITEMS, // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): the mini-golf putter and golf ball (items/golfItems.ts; placed on the course only, never loot) — appended after them
+  ...BASE_ARMS_ITEMS, // task studio-surface-military-base-20261128-204709-01 (lane ARMS): Barrage / Breacher / Magistrate + .50 AE rounds (items/baseArmsItems.ts; the Military Base only, never loot) — appended last
 };
 
 export function itemDef(id: string): ItemDef {
@@ -281,6 +284,7 @@ export const ITEM_DIMS: Record<string, ItemDims> = {
   ...GRENADE_DIMS, // task studio-refinement-batch-20261113-035659-01: the cooked acid / lure canisters' bounds (assets/grenades.generated.ts)
   ...FLAMETHROWER_DIMS, // task studio-flamethrower-fire-20261114-031614-01
   ...GOLF_DIMS, // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY)
+  ...BASE_ARMS_DIMS, // task studio-surface-military-base-20261128-204709-01 (lane ARMS): the guns lying on their side; the .50 AE box (the 9mm carton's size)
 };
 
 export function itemDims(id: string): ItemDims {

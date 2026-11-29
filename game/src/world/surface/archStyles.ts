@@ -26,6 +26,7 @@ export type FacadeWindows = 'punched' | 'band' | 'curtain' | 'high' | 'tall' | '
 export const LOOK_FACADE_IDS = [
   'brick-retail', 'brick-residential', 'stucco', 'concrete-office', 'glass-office', 'precast-centre', 'industrial-shed', 'civic-stone',
   'transit-headhouse', 'tent-canvas',
+  'military-block', 'military-hangar', // (task studio-surface-military-base-20261128-204709-01, lane LOOK: the Military Base, district v3)
 ] as const;
 export type LookFacadeId = typeof LOOK_FACADE_IDS[number];
 
@@ -110,6 +111,19 @@ export const FACADE_STYLES: Readonly<Record<LookFacadeId, FacadeStyle>> = {
     ground: 'none', windows: 'none', win: {w: 0, h: 0, sill: 0, pitch: 0}, cornice: {out: 0, h: 0}, parapet: 0,
     courses: false, fireEscape: 0, clutter: 0, tanks: false,
   },
+  // (task studio-surface-military-base-20261128-204709-01, lane LOOK) the Military Base. Painted block: the Reactor concrete set under a
+  // sand / pale-olive paint (tints relative to the set's own tone), small high-set punched windows, a plain coping, no shopfronts
+  'military-block': {
+    id: 'military-block', wall: 'concrete', tints: [0xe6dfc0, 0xcdd0ac, 0xddd0a8, 0xc3c7a2], trim: 0x3b3e2f, storey: 3.3,
+    ground: 'none', windows: 'punched', win: {w: 0.95, h: 0.95, sill: 1.3, pitch: 3.1}, cornice: {out: 0.08, h: 0.28}, parapet: 0.75,
+    courses: false, fireEscape: 0, clutter: 0.6, tanks: false,
+  },
+  // the motor-pool garage: the Reactor rusted-steel set painted olive / sand (relative to the set's own tone), big roller doors, a clerestory
+  'military-hangar': {
+    id: 'military-hangar', wall: 'metal', tints: [0x9ea67f, 0xb5ac88, 0x8f9a7c, 0xa8aa8e], trim: 0x2c2e25, storey: 7.0,
+    ground: 'dock', windows: 'high', win: {w: 3.0, h: 0.9, sill: 5.0, pitch: 4.6}, cornice: {out: 0.1, h: 0.3}, parapet: 0.45,
+    courses: false, fireEscape: 0, clutter: 0.2, tanks: false,
+  },
 };
 
 /** Styles that suit each kind, most fitting first (LOOK's fallback for a facade id it does not know: the first). */
@@ -117,13 +131,20 @@ const KIND_STYLES: Readonly<Record<SurfaceBuildingKind, readonly LookFacadeId[]>
   store: ['brick-retail', 'stucco'], centre: ['precast-centre', 'stucco'], office: ['concrete-office', 'glass-office'],
   depot: ['industrial-shed'], civic: ['civic-stone', 'concrete-office'], residential: ['brick-residential', 'stucco'],
   industrial: ['industrial-shed', 'concrete-office'], parking: ['concrete-office'], ruin: ['brick-retail', 'stucco', 'concrete-office'],
+  // (task studio-surface-military-base-20261128-204709-01, lane LOOK) a base building: painted block, the motor pool's garage
+  military: ['military-block', 'military-hangar'],
 };
 
 export const isLookFacade = (id: string): id is LookFacadeId => (LOOK_FACADE_IDS as readonly string[]).includes(id);
 
-/** The style a building is drawn with: its own id when known (the skeleton's 'brick' = brick-retail), else its kind's first. */
-export function surfaceStyleOf(b: Pick<SurfaceBuilding, 'facade' | 'kind'>): FacadeStyle {
+/**
+ * The style a building is drawn with: its own id when known (the skeleton's 'brick' = brick-retail), else its kind's first. (Military
+ * Base, lane LOOK) a base building (kind 'military') is drawn in the military styles whatever GEN's generic facade family says (GEN may
+ * record 'concrete-office' / 'industrial-shed'): the motor pool the hangar, every other base building the painted block.
+ */
+export function surfaceStyleOf(b: Pick<SurfaceBuilding, 'facade' | 'kind'> & {programme?: string}): FacadeStyle {
   const id = b.facade === 'brick' ? 'brick-retail' : b.facade;
+  if (b.kind === 'military' && !id.startsWith('military-')) return FACADE_STYLES[/motor-?pool/.test(b.programme ?? '') ? 'military-hangar' : 'military-block'];
   if (isLookFacade(id)) return FACADE_STYLES[id];
   return FACADE_STYLES[(KIND_STYLES[b.kind] ?? ['brick-retail'])[0]];
 }
@@ -131,11 +152,17 @@ export function surfaceStyleOf(b: Pick<SurfaceBuilding, 'facade' | 'kind'>): Fac
 // ---------------------------------------------------------------------------------------------------------------------------
 // Interiors: the finish family of a building programme (walls / floors / ceilings consistent with the station's interiors)
 
-export type InteriorFamily = 'shop' | 'grocery' | 'office' | 'depot' | 'industrial' | 'residential' | 'civic' | 'centre' | 'clinic' | 'service';
-export const INTERIOR_FAMILIES: readonly InteriorFamily[] = ['shop', 'grocery', 'office', 'depot', 'industrial', 'residential', 'civic', 'centre', 'clinic', 'service'];
+export type InteriorFamily = 'shop' | 'grocery' | 'office' | 'depot' | 'industrial' | 'residential' | 'civic' | 'centre' | 'clinic' | 'service'
+  | 'military'; // (task studio-surface-military-base-20261128-204709-01, lane LOOK: the base's barracks / command / gatehouse)
+export const INTERIOR_FAMILIES: readonly InteriorFamily[] = ['shop', 'grocery', 'office', 'depot', 'industrial', 'residential', 'civic', 'centre', 'clinic', 'service', 'military'];
 
 /** Programme id words -> interior family (GEN's programme ids are free strings: matched by keyword, then by kind). */
 const PROGRAMME_WORDS: readonly [RegExp, InteriorFamily][] = [
+  // (task studio-surface-military-base-20261128-204709-01, lane LOOK) the base programmes (GEN: base-gatehouse / -motor-pool / -barracks /
+  // -command / -armory): the motor pool is a garage, the armory vault bare service concrete, the rest the base's painted block
+  [/motor-?pool/, 'depot'],
+  [/armou?ry/, 'service'],
+  [/^base-|barracks|gatehouse/, 'military'],
   [/depot|rail|repair|yard|garage|workshop|transit/, 'depot'],
   [/warehouse|factory|plant|industrial|storage|loading/, 'industrial'],
   [/grocer|market|supermarket|deli|butcher|bakery|food|cafe|diner|restaurant|bar\b|liquor/, 'grocery'],
@@ -149,7 +176,7 @@ const PROGRAMME_WORDS: readonly [RegExp, InteriorFamily][] = [
 
 const KIND_FAMILY: Readonly<Record<SurfaceBuildingKind, InteriorFamily>> = {
   store: 'shop', centre: 'centre', office: 'office', depot: 'depot', civic: 'civic', residential: 'residential', industrial: 'industrial',
-  parking: 'service', ruin: 'service',
+  parking: 'service', ruin: 'service', military: 'military', // (task studio-surface-military-base-20261128-204709-01, lane LOOK)
 };
 
 export function interiorFamilyOf(b: Pick<SurfaceBuilding, 'programme' | 'kind'>): InteriorFamily {
@@ -176,6 +203,8 @@ export const INTERIOR_LOOKS: Readonly<Record<InteriorFamily, InteriorLook>> = {
   centre: {wall: {paint: 0xe0dace, lower: 0xb8b0a2, trim: 0x34373a, lower_kind: 'stone', lowerTop: 1.0, peel: 0.3}, floor: {kind: 'stone', tint: 0xd2cbbe}, ceil: 'grid'},
   clinic: {wall: {paint: 0xe2e2dc, lower: 0xb9c6c4, trim: 0x6a7071, lower_kind: 'paint', lowerTop: 1.0, peel: 0.3}, floor: {kind: 'vinyl', tint: 0xc9cbc2}, ceil: 'grid'},
   service: {wall: {paint: 0xa8aaa2, lower: 0x5b625e, trim: 0x2d2f30, lower_kind: 'paint', lowerTop: 1.0, peel: 0.6}, floor: {kind: 'concrete'}, ceil: 'raw'},
+  // (task studio-surface-military-base-20261128-204709-01, lane LOOK) institutional pale-green block over an olive dado, sheet-vinyl floor
+  military: {wall: {paint: 0xc5cab2, lower: 0x6a6f56, trim: 0x383b2e, lower_kind: 'paint', lowerTop: 1.2, peel: 0.5}, floor: {kind: 'vinyl', tint: 0x9d9b86}, ceil: 'plain'},
 };
 
 /** Generic shop names for the decorative shopfronts of buildings GEN left unnamed (runtime sign text, seeded per building). */

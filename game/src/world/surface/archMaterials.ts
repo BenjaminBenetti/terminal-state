@@ -264,7 +264,7 @@ export function surfaceArchMaterial(mats: WorldMaterials, key: string): THREE.Ma
   else if (key === 'surface-barricade') { m = pbr('rusted', {color: lin(0x9c8f80), metal: 0.45, normal: 1}) ?? fallback('paintedSteel', 0x6b5a48, {metal: 0.35, rough: 0.85}); applyDecay(m, DECAY.metal); }
   else if (key === 'surface-void') m = new SurfaceNodeMaterial({color: 0x0b0b0c, roughness: 1, metalness: 0});
   else if (key === 'surface-canvas') m = mapped('fabric', rel(0x6b6a4a, 0x8a8a8a), 1) ?? fallback('paintedPanel', 0x5e5d42);
-  else if (key === 'surface-sign') m = new SurfaceNodeMaterial({color: 0xffffff, roughness: 0.8, metalness: 0});
+  else if (key === 'surface-sign' || key === SURFACE_BASE_SIGN_KEY) m = new SurfaceNodeMaterial({color: 0xffffff, roughness: 0.8, metalness: 0});
   else if (isSurfaceTintFamily(key)) m = tintFamilyMaterial(key);
   else if (key.startsWith('surface-trim-')) m = trimMaterial(parseInt(key.slice('surface-trim-'.length), 16) || 0x303030);
   else if (key.startsWith('surface-facade-')) m = facadeMaterial(key);
@@ -371,8 +371,11 @@ export function interiorKeys(fam: InteriorFamily): {wall: string; floor: string;
 }
 
 /** The sign material with the district's sign atlas (a runtime-text canvas texture; owned). */
-export function surfaceSignMaterial(mats: WorldMaterials, atlas: THREE.Texture | null): THREE.Material {
-  const m = surfaceArchMaterial(mats, 'surface-sign') as SurfaceNodeMaterial;
+/** (task studio-surface-military-base-20261128-204709-01, lane LOOK) The Military Base's sign material (its own atlas: arch.ts baseSignAtlas). */
+export const SURFACE_BASE_SIGN_KEY = 'surface-sign-base';
+
+export function surfaceSignMaterial(mats: WorldMaterials, atlas: THREE.Texture | null, key: 'surface-sign' | typeof SURFACE_BASE_SIGN_KEY = 'surface-sign'): THREE.Material {
+  const m = surfaceArchMaterial(mats, key) as SurfaceNodeMaterial;
   if (m.map !== atlas) { m.map = atlas; m.needsUpdate = true; }
   return m;
 }

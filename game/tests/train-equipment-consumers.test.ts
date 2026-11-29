@@ -137,7 +137,10 @@ describe('the bench and the equipment system: a craft is a real unit on the car 
     const {h, eq, store, bench} = world();
     const uses = eq.uses;
     expect(uses.chest).toBe(store.use);
-    expect(Object.keys(uses).sort()).toEqual(['chest', 'scanner', 'sentry']);
+    // (re-pin, task studio-surface-military-base-20261128-204709-01, lane CRATE: + the ammo crate — a kind with slots opens through the one
+    // store controller like the chest and the sentry)
+    expect(Object.keys(uses).sort()).toEqual(['ammo-crate', 'chest', 'scanner', 'sentry']);
+    expect(uses['ammo-crate']).toBe(store.use);
     expect(uses.sentry).toBe(store.use); // every kind with slots opens through the one store controller
     expect(eq.promptNotes).toHaveLength(1); // (the sentry's "not plugged in" / "no headroom")
     // a use is a prompt line + a tap: HOLDING E is the system's own for every kind (drag / carry), never a use's

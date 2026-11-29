@@ -632,9 +632,15 @@ export class Hud {
     this.set('stance', crouched ? (standBlocked ? 'CROUCHED · NO HEADROOM' : 'CROUCHED · C') : '', v => { $('#stance-tag').textContent = v; });
   }
 
-  hitmarker(kill: boolean): void {
+  /**
+   * The crosshair hit marker (white; red on a kill). Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): `armor` = every enemy
+   * hit of this shot / swing was stopped by an armored zombie's plate or helmet (combat/armorHit.ts) — a steel-blue marker, so the player
+   * reads "armour took it" (a kill always shows red).
+   */
+  hitmarker(kill: boolean, armor = false): void {
     const el = $('#hitmarker');
     el.classList.toggle('kill', kill);
+    el.classList.toggle('armor', armor && !kill);
     el.getAnimations().forEach(a => a.cancel());
     el.animate([{opacity: 1, transform: 'scale(1.15)'}, {opacity: 0, transform: 'scale(1)'}], {duration: kill ? 420 : 200, easing: 'ease-out'});
   }

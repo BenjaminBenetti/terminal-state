@@ -51,6 +51,8 @@ import {enemyCues, type EnemyActor} from '../ai/creatureArchetypes';
 import type {Sfx} from '../audio/sfx';
 import {TRAIN_EQUIPMENT_MODELS} from '../assets/trainEquipment.generated';
 import {nearestEnemyHit, type RayVolume} from '../combat/enemyRay';
+import {enemyArmorHit} from '../combat/armorHit'; // task studio-surface-military-base-20261128-204709-01 (lane ARMOR): the armored zombie's plate / helmet
+import type {ArmorChunkSink, ArmorWear} from '../ai/armoredGear';
 import {raycastWorld, type WorldHit} from '../combat/hitscan';
 import {moveCircle, type PropIndex} from '../core/physics';
 import type {EquipmentSystemLike, EquipmentUnit} from '../craft/equipmentApi';
@@ -93,6 +95,8 @@ export interface SentryEnemy {
   ragdolled: boolean;
   hitFlash: number;
   readonly hitVolumes: readonly RayVolume[];
+  /** Task studio-surface-military-base-20261128-204709-01 (lane ARMOR): an armored zombie's armour (absent / null: none). */
+  armor?: ArmorWear | null;
 }
 
 /** What the sentry needs from Game (structural: Node tests drive it with a fake host and the game's real combat objects). */
@@ -119,7 +123,7 @@ export interface SentryHost {
     hitZombie(z: never, point: THREE.Vector3, dir: THREE.Vector3, part: 'head' | 'torso' | 'limb', shot: {damage: number; pellet: boolean; weapon: string}): unknown;
     structuralClassAt?(kind: 'wall' | 'floor' | 'ceiling', level: number | undefined, point: THREE.Vector3, normal: THREE.Vector3): string;
   } | null;
-  physics?: {ragdoll(target: never, impulse: KillImpulse | null): boolean} | null;
+  physics?: {ragdoll(target: never, impulse: KillImpulse | null): boolean; chunks?: ArmorChunkSink} | null;
   /** A bullet's world hit offered to the lane handlers first (Game.bulletHitHandlers: window glass, carts, …). */
   bulletHitHandlers?: ((wh: WorldHit, point: THREE.Vector3, dir: THREE.Vector3, shot: number, damage: number) => boolean)[];
   /** Someone else's muzzle flash lights the scene (Game.npcMuzzleLight). */
@@ -538,8 +542,11 @@ export class SentryTurretSystem {
     h.damage?.beginShot();
     if (eh) {
       const z = eh.enemy, part = eh.part;
-      const amount = base * (part === 'head' ? def.headMult : part === 'limb' ? def.limbMult : 1);
-      h.damage?.hitZombie(z as never, end, dir, part, {damage: amount, pellet: false, weapon: def.id});
+      let amount = base * (part === 'head' ? def.headMult : part === 'limb' ? def.limbMult : 1);
+      // (lane ARMOR: the player's own round through an armored zombie's plate / helmet — combat/armorHit.ts; null = no armour, as before)
+      const ar = z.armor ? enemyArmorHit({fx: h.fx as never, sfx: h.sfx, chunks: h.physics?.chunks ?? null}, z, part, amount, def, end, dir) : null;
+      if (ar) amount = ar.amount;
+      if (!ar?.deflected) h.damage?.hitZombie(z as never, end, dir, part, {damage: amount, pellet: false, weapon: def.id});
       const f = this.from(p, this.head);
       const killed = z.brain.damage(amount, f.x, f.z, f.y);
       z.hitFlash = 1;

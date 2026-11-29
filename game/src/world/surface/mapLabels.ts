@@ -112,8 +112,18 @@ export interface LabelReq {
   dirs: readonly LabelDir[];
   /** Obstacle tags this label may cover (YOU / TRUCK / the way back: the checkpoint compound they stand in). */
   ignore?: readonly string[];
-  /** A street name: its own run first, then the same street's other segments nearby (no ring search; `name` for the duplicate rule). */
-  street?: {name: string; runs: readonly StreetRun[]};
+  /**
+   * A street name: its own run first, then the same street's other segments nearby (no ring search; `name` for the duplicate rule).
+   * (v3, lane MAP: a run request with `dirs` — a base zone's name across its plot — tries the rings round its anchor next; `spaced`: it
+   * keeps a plain label's spacing from the other plain labels, being level text like them, not a street's letter-spaced caps.)
+   */
+  street?: {name: string; runs: readonly StreetRun[]; spaced?: boolean};
+  /**
+   * (task studio-surface-military-base-20261128-204709-01, lane MAP) This label's own sheet bounds instead of the placer's: a v3
+   * district's city labels keep to the city's extent exactly as a v2 sheet does, while the Military Base's and the live markers' use the
+   * whole sheet frame. Absent = the placer's bounds.
+   */
+  bounds?: LBox;
 }
 
 export interface Obstacle { box: LBox; tag: string }
@@ -182,10 +192,10 @@ export function placeLabels(reqs: readonly LabelReq[], obstacles: readonly Obsta
 
   /** Is box b free for q (with its leader)? `relax` 1: the leader may pass under other text; 2: under symbols too. */
   const free = (q: LabelReq, b: LBox, leader: [number, number, number, number] | null, relax = 0): boolean => {
-    if (!inside(b, bounds)) return false;
+    if (!inside(b, q.bounds ?? bounds)) return false;
     for (const o of obstacles) if (overlaps(b, o.box, pad) && !(q.ignore?.includes(o.tag))) return false;
     // (between two plain labels the wider text spacing; a street name — letter-spaced caps along its carriageway — only keeps `pad`)
-    for (let i = 0; i < taken.length; i++) if (q.street || takenStreet[i] ? overlaps(b, taken[i], pad) : crowds(b, taken[i], R.apartX, R.apartZ)) return false;
+    for (let i = 0; i < taken.length; i++) if ((q.street && !q.street.spaced) || takenStreet[i] ? overlaps(b, taken[i], pad) : crowds(b, taken[i], R.apartX, R.apartZ)) return false;
     for (const l of leaders) if (segmentHitsBox(l[0], l[1], l[2], l[3], b)) return false;
     if (leader && relax < 2) {
       // a leader crosses no other text and no other symbol (its own symbol is where it ends)
@@ -203,7 +213,7 @@ export function placeLabels(reqs: readonly LabelReq[], obstacles: readonly Obsta
   const commit = (q: LabelReq, p: PlacedLabel) => {
     placed.push(p);
     taken.push(p.box);
-    takenStreet.push(!!q.street);
+    takenStreet.push(!!q.street && !q.street.spaced);
     if (p.leader) { leaders.push(p.leader); stats.leaders++; }
     stats.labels++;
     if (p.ring > 0 || p.fallback) stats.displaced++;
@@ -211,6 +221,26 @@ export function placeLabels(reqs: readonly LabelReq[], obstacles: readonly Obsta
     if (p.crossed) stats.crossed++;
     if (p.overlap) stats.overlap++;
     if (q.street) streetsDone.push({name: q.street.name, x: q.ax, z: q.az, box: p.box});
+  };
+
+  /** The best ring candidate round q's anchor (nearest ring, then its direction order, slide and soft cost), or null. */
+  const ringSearch = (q: LabelReq) => {
+    let best: {b: LBox; cost: number; dir: LabelDir; ring: number; leader: [number, number, number, number] | null} | null = null;
+    for (let ring = 0; ring < R.count; ring++) {
+      if (best && ring * 10 > best.cost) break;
+      const g = R.gap0 + ring * R.step;
+      for (let di = 0; di < q.dirs.length; di++) {
+        const dir = q.dirs[di];
+        for (const slide of [0, -1, 1]) {
+          const b = candidate(q.anchor, q.ax, q.az, q.w, q.h, dir, g, slide);
+          const cost = ring * 10 + di * 1.5 + Math.abs(slide) * 0.8 + softCost(b) * 6;
+          if (best && cost >= best.cost) continue;
+          const leader = leaderFor(q, b);
+          if (free(q, b, leader)) best = {b, cost, dir, ring, leader};
+        }
+      }
+    }
+    return best;
   };
 
   for (const q of reqs) {
@@ -236,22 +266,12 @@ export function placeLabels(reqs: readonly LabelReq[], obstacles: readonly Obsta
       if (!got && streetsDone.some(s => s.name === st.name && Math.hypot(s.x - q.ax, s.z - q.az) < R.sameName)) { skipped.push(q.id); stats.streetSkipped++; continue; }
       if (!got) { got = along([2, -2]); ring = 1; }
       if (got) { commit(q, {id: q.id, box: got, dir: 'along', ring, leader: null, fallback: false, crossed: false, overlap: false}); continue; }
+      // (v3, lane MAP: a run-placed name with directions too — a base zone's name — then stands beside its anchor, as any label does;
+      // the streets have none: unchanged)
+      const best = q.dirs.length ? ringSearch(q) : null;
+      if (best) { commit(q, {id: q.id, box: best.b, dir: best.dir, ring: best.ring + 1, leader: best.leader, fallback: false, crossed: false, overlap: false}); continue; }
     } else {
-      let best: {b: LBox; cost: number; dir: LabelDir; ring: number; leader: [number, number, number, number] | null} | null = null;
-      for (let ring = 0; ring < R.count; ring++) {
-        if (best && ring * 10 > best.cost) break;
-        const g = R.gap0 + ring * R.step;
-        for (let di = 0; di < q.dirs.length; di++) {
-          const dir = q.dirs[di];
-          for (const slide of [0, -1, 1]) {
-            const b = candidate(q.anchor, q.ax, q.az, q.w, q.h, dir, g, slide);
-            const cost = ring * 10 + di * 1.5 + Math.abs(slide) * 0.8 + softCost(b) * 6;
-            if (best && cost >= best.cost) continue;
-            const leader = leaderFor(q, b);
-            if (free(q, b, leader)) best = {b, cost, dir, ring, leader};
-          }
-        }
-      }
+      const best = ringSearch(q);
       if (best) { commit(q, {id: q.id, box: best.b, dir: best.dir, ring: best.ring, leader: best.leader, fallback: false, crossed: false, overlap: false}); continue; }
     }
     // fallback: the nearest free spot further out (square rings of centres around the anchor), with a leader — a street name's leader

@@ -42,13 +42,31 @@
 // on it standing in the PARKED car fits that upgrade through the train's own seam (Game.trainUpgrades: TrainUpgradesApi block / install)
 // and the kit is used up — only when the install succeeded (world/surface/cargoKit.ts). It has no recipe (it is found, never crafted)
 // and no effect of its own. Every older kind's row is unchanged (`upgrade: null`).
+//
+// Task studio-surface-military-base-20261128-204709-01 (lane CRATE; user: "Add wheeled ammo crates stocked with a finite inventory of
+// ammunition. Reuse the proven wheeled fuel-barrel/dolly and cargo conventions where suitable … Preserve the crate's UID, contents and
+// pose across the real journey and saves. No magical transfer, duplicated load or refill on revisit"): one more row — the WHEELED AMMO
+// CRATE ('ammo-crate', items/militaryBaseIds.ts AMMO_CRATE_KIND): a steel ammunition crate strapped to the fuel dolly's hand truck, an
+// ordinary dolly unit of this registry (a uid of the run's counter; grabbed, pushed, shot, secured on the truck's bed points, carried
+// through every crossing, saved / validated like every unit). Two new TRAITS, both read by trait only:
+//  - `slotKind`: a CATEGORY its slots take — 'ammo' = every ammunition item (items/items.ts kind 'ammo': the three calibers, the base-only
+//    .50 rounds and any later caliber — never a literal list); null = no category rule. Its slots are ordinary stacks with a store rule
+//    (world/trainEquipment.ts slotRule): ammunition goes in and comes out through the store view, anything else is refused with the
+//    reason. It is not general storage (isGeneralStore): the bench never draws from it (storesAboard); and it is no feed (slotItem null):
+//    no turret or other consumer uses its rounds up.
+//  - `found`: never crafted — found in the world only (the armour kit in a depot, the ammo crate at a Military Base): no bench recipe.
+// A crate's finite contents are rolled ONCE when its base is first built (world/surface/cargoSeed.ts seedBaseCrates; the tables
+// items/lootTables.ts AMMO_CRATE_LOOT) and never refilled. Every older kind's row is unchanged but for the two traits (`slotKind: null`;
+// `found` false, the armour kit's true).
 
 import type {StackJSON} from '../items/inventory';
+import {ITEMS} from '../items/items';
+import {canonicalItemId} from '../items/calibers';
 import {LOCKBOX_SLOTS} from '../run/trainLockbox';
 import type {TrainUpgradeId} from '../run/trainUpgrades';
 import {SCAN_MODES} from './scanner';
 
-export const EQUIPMENT_KINDS = ['chest', 'radar', 'sentry', 'scanner', 'armor-kit'] as const;
+export const EQUIPMENT_KINDS = ['chest', 'radar', 'sentry', 'scanner', 'armor-kit', 'ammo-crate'] as const;
 export type EquipmentKind = (typeof EQUIPMENT_KINDS)[number];
 
 /** A kind's traits — everything the shared systems need to know about it. */
@@ -72,6 +90,13 @@ export interface EquipmentDef {
    */
   readonly slotItem: string | null;
   /**
+   * (lane CRATE) The CATEGORY of item its slots take, or null (no category rule): 'ammo' = every ammunition item (items/items.ts kind
+   * 'ammo' — all calibers, now and later). Such a store is neither general storage (the bench never draws from it) nor a feed.
+   */
+  readonly slotKind: SlotKind | null;
+  /** (lane CRATE) Found in the world only, never crafted: no bench recipe (the armour kit, the ammo crate). */
+  readonly found: boolean;
+  /**
    * Records of this kind written before it had slots carried a round counter `ammo` of 0..legacyAmmoCap (0: the kind never had one).
    * Only the validators and the one-time adoption of those rounds read it.
    */
@@ -93,21 +118,32 @@ export interface EquipmentDef {
   readonly upgrade: {readonly id: TrainUpgradeId; readonly the: string} | null;
 }
 
+/** (lane CRATE) An item category a kind's slots may be limited to. */
+export type SlotKind = 'ammo';
+
 /** The sentry's feed: four ordinary slots of its rounds (the item's own stack limit each). */
 export const SENTRY_FEED_SLOTS = 4;
+
+/** (lane CRATE) The ammo crate's slots (ordinary stacks of ammunition, each up to the item's own stack limit). */
+export const AMMO_CRATE_SLOTS = 12;
 
 /** The fuel dolly's footprint radius / clear height (fuel/trainPort.ts PORT.cartRadius, world/fuelCartPhysics.ts CART.height): the devices stand on the same hand truck. */
 const DOLLY_RADIUS = 0.36, DOLLY_HEIGHT = 1.25;
 
 export const EQUIPMENT: Readonly<Record<EquipmentKind, EquipmentDef>> = Object.freeze({
-  chest: Object.freeze({kind: 'chest', name: 'Storage chest', the: 'the storage chest', move: 'carry', plug: false, slots: LOCKBOX_SLOTS, slotItem: null, legacyAmmoCap: 0, displayModes: [], kg: 45, radius: 0.4, height: 0.5, upgrade: null}),
-  radar: Object.freeze({kind: 'radar', name: 'Route radar', the: 'the route radar', move: 'dolly', plug: true, slots: 0, slotItem: null, legacyAmmoCap: 0, displayModes: [], kg: 58, radius: DOLLY_RADIUS, height: DOLLY_HEIGHT, upgrade: null}),
-  sentry: Object.freeze({kind: 'sentry', name: 'Defense sentry', the: 'the defense sentry', move: 'dolly', plug: true, slots: SENTRY_FEED_SLOTS, slotItem: 'ammo_556', legacyAmmoCap: 300, displayModes: [], kg: 92, radius: DOLLY_RADIUS, height: DOLLY_HEIGHT, upgrade: null}),
-  scanner: Object.freeze({kind: 'scanner', name: 'Item scanner', the: 'the item scanner', move: 'dolly', plug: true, slots: 0, slotItem: null, legacyAmmoCap: 0, displayModes: SCAN_MODES, kg: 74, radius: DOLLY_RADIUS, height: DOLLY_HEIGHT, upgrade: null}),
+  chest: Object.freeze({kind: 'chest', name: 'Storage chest', the: 'the storage chest', move: 'carry', plug: false, slots: LOCKBOX_SLOTS, slotItem: null, slotKind: null, found: false, legacyAmmoCap: 0, displayModes: [], kg: 45, radius: 0.4, height: 0.5, upgrade: null}),
+  radar: Object.freeze({kind: 'radar', name: 'Route radar', the: 'the route radar', move: 'dolly', plug: true, slots: 0, slotItem: null, slotKind: null, found: false, legacyAmmoCap: 0, displayModes: [], kg: 58, radius: DOLLY_RADIUS, height: DOLLY_HEIGHT, upgrade: null}),
+  sentry: Object.freeze({kind: 'sentry', name: 'Defense sentry', the: 'the defense sentry', move: 'dolly', plug: true, slots: SENTRY_FEED_SLOTS, slotItem: 'ammo_556', slotKind: null, found: false, legacyAmmoCap: 300, displayModes: [], kg: 92, radius: DOLLY_RADIUS, height: DOLLY_HEIGHT, upgrade: null}),
+  scanner: Object.freeze({kind: 'scanner', name: 'Item scanner', the: 'the item scanner', move: 'dolly', plug: true, slots: 0, slotItem: null, slotKind: null, found: false, legacyAmmoCap: 0, displayModes: SCAN_MODES, kg: 74, radius: DOLLY_RADIUS, height: DOLLY_HEIGHT, upgrade: null}),
   // task studio-surface-run-opus-rebuild-20261116-020827-01 (lane CARGO): four armour plates strapped to the hand truck (about 4 x 23 kg
   // of plate + the truck): no plug, no slots, no effect until it is fitted (world/trainEquipmentModel.ts KIT_LOOK)
-  'armor-kit': Object.freeze({kind: 'armor-kit', name: 'Train armour kit', the: 'the train armour kit', move: 'dolly', plug: false, slots: 0, slotItem: null, legacyAmmoCap: 0, displayModes: [], kg: 104, radius: DOLLY_RADIUS, height: DOLLY_HEIGHT,
+  'armor-kit': Object.freeze({kind: 'armor-kit', name: 'Train armour kit', the: 'the train armour kit', move: 'dolly', plug: false, slots: 0, slotItem: null, slotKind: null, found: true, legacyAmmoCap: 0, displayModes: [], kg: 104, radius: DOLLY_RADIUS, height: DOLLY_HEIGHT,
     upgrade: Object.freeze({id: 'armor', the: 'the train armour'})}),
+  // task studio-surface-military-base-20261128-204709-01 (lane CRATE): an empty pressed-steel ammunition crate strapped to the hand truck
+  // (~85 kg empty with the truck); 12 slots of ammunition only (each up to the item's own stack limit: the base tables' boxes with room
+  // to put more in); no plug, no recipe (found at a Military Base). Its look: world/trainEquipmentModel.ts LOAD_LOOKS.
+  'ammo-crate': Object.freeze({kind: 'ammo-crate', name: 'Ammo crate', the: 'the ammo crate', move: 'dolly', plug: false, slots: AMMO_CRATE_SLOTS, slotItem: null, slotKind: 'ammo', found: true, legacyAmmoCap: 0, displayModes: [], kg: 85,
+    radius: DOLLY_RADIUS, height: DOLLY_HEIGHT, upgrade: null}),
 } as const);
 
 /**
@@ -121,6 +157,34 @@ export function recoverableKind(id: string): EquipmentKind | null {
 }
 
 export const isEquipmentKind = (k: unknown): k is EquipmentKind => typeof k === 'string' && (EQUIPMENT_KINDS as readonly string[]).includes(k);
+
+/** (lane CRATE) Is `itemId` ammunition — any caliber, now or later (items/items.ts kind 'ammo'; a legacy id by what it migrates to)? */
+export function isAmmoItem(itemId: string): boolean {
+  return ITEMS[canonicalItemId(itemId)]?.kind === 'ammo';
+}
+
+/** (lane CRATE) Does an item category take `itemId`? */
+export function slotKindTakes(kind: SlotKind, itemId: string): boolean {
+  return kind === 'ammo' ? isAmmoItem(itemId) : false;
+}
+
+/**
+ * (lane CRATE) May a kind's slots hold `itemId`? A feed: only its item; a category store: only items of that category; general storage:
+ * everything. The ONE rule of what a unit's slots take (the live store rule and the record validator read it).
+ */
+export function slotTakes(def: EquipmentDef, itemId: string): boolean {
+  if (def.slotItem) return itemId === def.slotItem;
+  if (def.slotKind) return slotKindTakes(def.slotKind, itemId);
+  return true;
+}
+
+/** (lane CRATE) The words for what a slot category takes (the store rule's refusal, the store view). */
+export const SLOT_KIND_TEXT: Readonly<Record<SlotKind, {readonly name: string; refuse(the: string): string}>> = Object.freeze({
+  ammo: Object.freeze({name: 'ammunition', refuse: (the: string) => `Only ammunition goes in ${the}.`}),
+});
+
+/** (lane CRATE) General storage: slots with no item / category rule (the chest) — the bench draws its materials only from these. */
+export const isGeneralStore = (def: EquipmentDef): boolean => def.slots > 0 && !def.slotItem && !def.slotKind;
 
 /**
  * Limits — input-safety bounds of the save format, never truncation points: more than `aboard` units in the car refuses the departure
@@ -191,6 +255,13 @@ export function equipmentProblem(r: unknown, station: boolean): string | null {
     if (def.slotItem && !legacy) {
       for (const st of o.slots as unknown[]) {
         if (st !== null && (typeof st !== 'object' || (st as {itemId?: unknown}).itemId !== def.slotItem)) return `${def.name.toLowerCase()} slots take only ${def.slotItem}`;
+      }
+    }
+    // (lane CRATE) a category store's stacks are all of its category (an ammo crate: ammunition only)
+    if (def.slotKind && !legacy) {
+      for (const st of o.slots as unknown[]) {
+        const id = st && typeof st === 'object' ? (st as {itemId?: unknown}).itemId : undefined;
+        if (st !== null && (typeof id !== 'string' || !slotKindTakes(def.slotKind, id))) return `${def.name.toLowerCase()} slots take only ${def.slotKind}`;
       }
     }
   }

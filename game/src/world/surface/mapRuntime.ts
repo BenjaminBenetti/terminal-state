@@ -22,7 +22,7 @@ import type {PropPlacement} from '../../gen/props';
 import {sectionId, type SectionKey} from '../../levels/types';
 import type {SBox, SurfaceInfo} from '../../gen/surface/surfaceTypes';
 import {EXPLORE, SURFACE_LIFE_LANE, markDisc, readLifeRecord, writeLifeRecord, type ExploreGrid} from './mapExplore';
-import {buildPlanningMap, mapSignature, rectExplored, vehiclePoseOf, type BuildingStats, type MapReportInput, type PlanningMap} from './mapModel';
+import {buildPlanningMap, mapFrame, mapSignature, rectExplored, vehiclePoseOf, type BuildingStats, type MapReportInput, type PlanningMap} from './mapModel';
 import {drawPlanningCanvas, type MapCtx} from './mapDraw';
 import {PlanningMapView} from './mapView';
 
@@ -169,7 +169,7 @@ export class SurfaceMapRuntime {
     this.surface = s;
     this.layout = layout;
     this.key = {...g.run.current};
-    const rec = readLifeRecord(g.run.laneStore(SURFACE_LIFE_LANE, this.key), s.extent, s.buildings.length);
+    const rec = readLifeRecord(g.run.laneStore(SURFACE_LIFE_LANE, this.key), mapFrame(s), s.buildings.length); // (v3: the sheet's frame, the base included)
     this.grid = rec.grid;
     for (const b of rec.entered) this.entered.add(b);
     if (rec.restored) this.counts.restored++;
@@ -197,7 +197,7 @@ export class SurfaceMapRuntime {
     this.surface = s;
     this.layout = layout;
     this.key = {...key};
-    const rec = readLifeRecord(g.run.laneStore(SURFACE_LIFE_LANE, this.key), s.extent, s.buildings.length);
+    const rec = readLifeRecord(g.run.laneStore(SURFACE_LIFE_LANE, this.key), mapFrame(s), s.buildings.length); // (v3: the sheet's frame, the base included)
     this.grid = rec.grid;
     for (const b of rec.entered) this.entered.add(b);
     if (rec.restored) this.counts.restored++;

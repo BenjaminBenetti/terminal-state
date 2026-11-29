@@ -1,0 +1,853 @@
+{
+ "schema": "last-line-derivative/1",
+ "asset": "surface-base-kit-20261129",
+ "task": "studio-surface-military-base-20261128-204709-01",
+ "continuation": "studio-surface-military-base-meshy-auth-recovery-20261128-235333-01",
+ "lane": "KIT",
+ "status": "runtime derivatives of NEW Military Base prop models generated for this project (Codex initial design image -> Meshy T2.5 image-to-3D, smart topology, 2K PBR) by the task lead under the user's grant; provider terms apply; unapproved prototypes, no licence or commercial clearance implied",
+ "grant": "c7a87fae-7aca-461b-bf0b-21e29b956df7",
+ "recipe": "image-to-3d meshy-t2.5 smart-topology 2K PBR GLB",
+ "rebuild": "node tools/asset-pipeline/props/build-military-base-kit.mjs",
+ "rawStorage": "reference/tasks/surface-military-base-20261128-204709/gen/raw/ (immutable native GLBs + maps, read-only) + gen/ACCEPTED-RAW-MANIFEST.json; Codex originals reference/tasks/surface-military-base-20261128-204709/gen/out/ (read-only); the job ledger in reference/tasks/surface-military-base-20261128-204709/finance/; outside Git",
+ "frame": "prop frame (gen/surface/kinds.ts): metres, +Y up, front +Z, origin bottom centre (watchtower / guard booth: their footprint centre; boom gate: its base plate centre; windsock head: its spindle axis); uniform scale, rotation about Y only (the bunk bed alone: + a recorded vertical-only stretch, its ops.verticalStretch)",
+ "texturePolicy": "Meshy maps kept channel for channel (base colour / metallicRoughness / normal re-encoded JPEG at the sizes listed; no retexture / reprojection / repaint)",
+ "models": [
+  {
+   "id": "hesco",
+   "kind": "srHesco",
+   "file": "assets/models/surface-base-hesco.glb",
+   "bytes": 359828,
+   "sha256": "fdf441acc7606b1bd35acd10cb4e6b6fcbd251d60553a4bd493f4a4ab503f2dd",
+   "tris": {
+    "surface-base-hesco": 3658
+   },
+   "dims": [
+    1.05,
+    1.2597,
+    1.0461
+   ],
+   "nodes": [
+    "surface-base-hesco"
+   ],
+   "what": "one HESCO bastion cell: a galvanised welded-mesh cage lined with khaki geotextile, filled to a sand top (two per srHesco section)",
+   "reservation": "R004",
+   "meshyTaskId": "01a22498-cced-76c9-94ac-e92f6cf7ca7f",
+   "raw": {
+    "file": "HESCO-R004-01a22498-cced-76c9-94ac-e92f6cf7ca7f.glb",
+    "sha256": "1cd48b3bea962a4681e6acfaa5138d2983d8fba981d1409002546d99cf8ceff9",
+    "bytes": 10076788,
+    "extent": [
+     0.7944,
+     0.9531,
+     0.7915
+    ]
+   },
+   "codexInput": {
+    "file": "HESCO-a1.png",
+    "sha256": "c5adb2fe1009936aa03081a22bc36b4872172ec5137c12ae553fb82bd3ec0b90"
+   },
+   "ops": {
+    "rotateYDeg": 0,
+    "reference": {
+     "axis": 0,
+     "size": 1.05
+    },
+    "referenceNative": 0.7944,
+    "uniformScale": 1.3217,
+    "origin": "bounds centre"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 81842
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 79157
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 35838
+    }
+   ],
+   "measured": {
+    "cell": [
+     1.05,
+     1.26,
+     1.046
+    ]
+   }
+  },
+  {
+   "id": "watchtower",
+   "kind": "srWatchtower",
+   "file": "assets/models/surface-base-watchtower.glb",
+   "bytes": 1937636,
+   "sha256": "ea4fa7e16f538b2a78e098ed291f7b775b40da1b5aa5d57f58545c3e621f36e5",
+   "tris": {
+    "surface-base-watchtower": 19212
+   },
+   "dims": [
+    3.6076,
+    8,
+    3.4268
+   ],
+   "nodes": [
+    "surface-base-watchtower"
+   ],
+   "what": "a steel-leg guard tower: four legs with X bracing, the ladder up its back face, a sandbagged platform rail and a corrugated roof",
+   "reservation": "R007",
+   "meshyTaskId": "01a2249b-6190-748d-be3f-c488528141b0",
+   "raw": {
+    "file": "WATCHTOWER-R007-01a2249b-6190-748d-be3f-c488528141b0.glb",
+    "sha256": "60c28d51a2205f969dafaae6c15e12c0f058949fd4af4a37aec4e4ed4892a104",
+    "bytes": 9842800,
+    "extent": [
+     0.4287,
+     0.9507,
+     0.4072
+    ]
+   },
+   "codexInput": {
+    "file": "WATCHTOWER-a1.png",
+    "sha256": "5e085459ff3c4f78bd1a3552418b4786232f5f5662534e2cf597d5ac4311a73c"
+   },
+   "ops": {
+    "rotateYDeg": 180,
+    "reference": {
+     "axis": 1,
+     "size": 8
+    },
+    "referenceNative": 0.9507,
+    "uniformScale": 8.415,
+    "origin": "foot"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 863942
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 175438
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 149416
+    }
+   ],
+   "measured": {
+    "foot": {
+     "w": 3.205,
+     "d": 2.995,
+     "x0": -1.602,
+     "x1": 1.602,
+     "z0": -1.498,
+     "z1": 1.498,
+     "below": 4.5
+    },
+    "legs": [
+     {
+      "x": -1.407,
+      "z": -1.157,
+      "half": 0.201
+     },
+     {
+      "x": 1.389,
+      "z": -1.157,
+      "half": 0.214
+     },
+     {
+      "x": -1.407,
+      "z": 1.296,
+      "half": 0.201
+     },
+     {
+      "x": 1.389,
+      "z": 1.296,
+      "half": 0.214
+     }
+    ],
+    "deckTop": 5.218,
+    "roof": {
+     "w": 3.608,
+     "d": 3.427
+    },
+    "ladderZ": -1.469
+   }
+  },
+  {
+   "id": "guard-booth",
+   "kind": "srGuardBooth",
+   "file": "assets/models/surface-base-guard-booth.glb",
+   "bytes": 494392,
+   "sha256": "59578851226a5e26be2ca4049866a821fdbbfda26ab2507c3b185b16373576ac",
+   "tris": {
+    "surface-base-guard-booth": 7004
+   },
+   "dims": [
+    2.6037,
+    2.8,
+    2.618
+   ],
+   "nodes": [
+    "surface-base-guard-booth"
+   ],
+   "what": "an olive prefab sentry booth on a concrete plinth: the door with its window on the front, side window bands, a roof overhang",
+   "reservation": "R008",
+   "meshyTaskId": "01a2249b-841e-74f6-b11e-31243d99d10d",
+   "raw": {
+    "file": "GUARD_BOOTH-R008-01a2249b-841e-74f6-b11e-31243d99d10d.glb",
+    "sha256": "7ad96767a62191075d8e54620335452c138f75716c829a91430b006bb74b028f",
+    "bytes": 6277604,
+    "extent": [
+     0.8872,
+     0.9541,
+     0.8921
+    ]
+   },
+   "codexInput": {
+    "file": "GUARD_BOOTH-a1.png",
+    "sha256": "35546af0006aa1c258d48edc54fd2fa7ea272af908c3cf453b0dfa8440a693b9"
+   },
+   "ops": {
+    "rotateYDeg": 0,
+    "reference": {
+     "axis": 1,
+     "size": 2.8
+    },
+    "referenceNative": 0.9541,
+    "uniformScale": 2.9347,
+    "origin": "foot"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 115407
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 27759
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 88584
+    }
+   ],
+   "measured": {
+    "foot": {
+     "w": 2.403,
+     "d": 2.502,
+     "x0": -1.202,
+     "x1": 1.202,
+     "z0": -1.251,
+     "z1": 1.251,
+     "below": 2.35
+    }
+   }
+  },
+  {
+   "id": "boom-gate",
+   "kind": "srBoomGate",
+   "file": "assets/models/surface-base-boom-gate.glb",
+   "bytes": 860136,
+   "sha256": "cf4f2561fca6e5bb851a55375c9dcf180411e33908664e9f5b27385fb8be4387",
+   "tris": {
+    "surface-base-boom-gate-raised": 5557,
+    "surface-base-boom-gate-broken": 5473
+   },
+   "dims": [
+    1.096,
+    3.8649,
+    0.4856
+   ],
+   "nodes": [
+    "surface-base-boom-gate-raised",
+    "surface-base-boom-gate-broken"
+   ],
+   "what": "a vehicle barrier post: a yellow housing on its base plate, the hub and counterweight, the red / white double-bar arm stood raised (+ the broken variant: the arm snapped short)",
+   "reservation": "R009",
+   "meshyTaskId": "01a2249b-a6ab-7625-8f04-df36253d4775",
+   "raw": {
+    "file": "BOOM_GATE-R009-01a2249b-a6ab-7625-8f04-df36253d4775.glb",
+    "sha256": "2dce8c48fd77b75e4a2e6e0162d9c5790f430c4b21289ac90272d2faf8f1746a",
+    "bytes": 7649064,
+    "extent": [
+     0.1196,
+     0.9521,
+     0.27
+    ]
+   },
+   "codexInput": {
+    "file": "BOOM_GATE-a1.png",
+    "sha256": "439e618be04044cb181a9b92102aba72b29c059cce660f3e2f280b378710e0be"
+   },
+   "ops": {
+    "rotateYDeg": -90,
+    "reference": {
+     "measure": "housingTop",
+     "size": 1.1
+    },
+    "referenceNative": 0.271,
+    "uniformScale": 4.0591,
+    "origin": "plate",
+    "brokenVariant": "the two arm-bar islands clipped exactly at y 2.2 / 2.08 m (Sutherland-Hodgman; open ends kept)"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 220246
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 64209
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 167660
+    }
+   ],
+   "measured": {
+    "plate": {
+     "w": 0.486,
+     "d": 0.486
+    },
+    "arms": [
+     {
+      "min": [
+       0.082,
+       0.842,
+       -0.074
+      ],
+      "max": [
+       0.782,
+       3.865,
+       -0.001
+      ],
+      "tris": 124
+     },
+     {
+      "min": [
+       0.078,
+       0.842,
+       0.017
+      ],
+      "max": [
+       0.782,
+       3.865,
+       0.074
+      ],
+      "tris": 123
+     }
+    ],
+    "armExitY": 1.374,
+    "post": {
+     "h": 1.389,
+     "w": 0.628,
+     "d": 0.486
+    },
+    "armTop": 3.865,
+    "armReachX": 0.782,
+    "broken": {
+     "top": 2.2,
+     "clipped": 58,
+     "dropped": 118,
+     "cuts": [
+      2.2,
+      2.08
+     ],
+     "armReachX": 0.468
+    }
+   }
+  },
+  {
+   "id": "weapon-rack",
+   "kind": "srWeaponRack",
+   "file": "assets/models/surface-base-weapon-rack.glb",
+   "bytes": 450828,
+   "sha256": "d230254ff0cef66d75576852a4ed63b906b1498ad87fa3e54aaafa8a1f14e20f",
+   "tris": {
+    "surface-base-weapon-rack": 5566
+   },
+   "dims": [
+    1.6,
+    1.6258,
+    0.7925
+   ],
+   "nodes": [
+    "surface-base-weapon-rack"
+   ],
+   "what": "an empty olive steel armory rack: four posts, three open shelves under a top shelf, a back X brace (the guns are separate pickups)",
+   "reservation": "R010",
+   "meshyTaskId": "01a2249b-cb08-7170-a07d-26cc0a386d32",
+   "raw": {
+    "file": "WEAPON_RACK-R010-01a2249b-cb08-7170-a07d-26cc0a386d32.glb",
+    "sha256": "76663f3644a1f81dcb43c7d99f9293f12443c30d700193bc82b857dca2bffca2",
+    "bytes": 6345892,
+    "extent": [
+     0.9375,
+     0.9526,
+     0.4644
+    ]
+   },
+   "codexInput": {
+    "file": "WEAPON_RACK-a1.png",
+    "sha256": "cd7c6d23fffca3a991c84b457475b6c7e0e6dbaaaff588ebfeb10776d5753c50"
+   },
+   "ops": {
+    "rotateYDeg": 0,
+    "reference": {
+     "axis": 0,
+     "size": 1.6
+    },
+    "referenceNative": 0.9375,
+    "uniformScale": 1.7067,
+    "origin": "bounds centre"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 112448
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 33152
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 101184
+    }
+   ],
+   "measured": {
+    "shelves": [
+     {
+      "y": 0.237,
+      "x0": -0.708,
+      "x1": 0.708,
+      "z0": -0.338,
+      "z1": 0.366,
+      "clear": 0.402
+     },
+     {
+      "y": 0.679,
+      "x0": -0.708,
+      "x1": 0.708,
+      "z0": -0.334,
+      "z1": 0.366,
+      "clear": 0.522
+     },
+     {
+      "y": 1.239,
+      "x0": -0.708,
+      "x1": 0.708,
+      "z0": -0.361,
+      "z1": 0.366,
+      "clear": 0.347
+     }
+    ],
+    "topShelf": 1.626
+   }
+  },
+  {
+   "id": "bunk-bed",
+   "kind": "srBunkBed",
+   "file": "assets/models/surface-base-bunk-bed.glb",
+   "bytes": 521088,
+   "sha256": "1596df6dd80176c39c4ea593edec87e1acaa65978955fac5b75837b920ec8525",
+   "tris": {
+    "surface-base-bunk-bed": 7622
+   },
+   "dims": [
+    2,
+    1.6,
+    0.8838
+   ],
+   "nodes": [
+    "surface-base-bunk-bed"
+   ],
+   "what": "an olive steel double bunk: two bare canvas mattresses, the side ladder and the upper guard rail (no loose bedding)",
+   "reservation": "R011",
+   "meshyTaskId": "01a2249d-0820-7677-82f4-ec3d07bfe4df",
+   "raw": {
+    "file": "BUNK_BED-R011-01a2249d-0820-7677-82f4-ec3d07bfe4df.glb",
+    "sha256": "264c3d7e13c70abc17008a05c628e7d6ecd040a74e9c7a665b7e6bf445469e9f",
+    "bytes": 7993196,
+    "extent": [
+     0.9536,
+     0.5469,
+     0.4214
+    ]
+   },
+   "codexInput": {
+    "file": "BUNK_BED-a1.png",
+    "sha256": "5418790410f52eb9b30bb20299ba0a6ed3f6212f43b13ba0e61b5d6c91eecca3"
+   },
+   "ops": {
+    "rotateYDeg": 180,
+    "reference": {
+     "axis": 0,
+     "size": 2
+    },
+    "referenceNative": 0.9536,
+    "uniformScale": 2.0973,
+    "origin": "bounds centre",
+    "verticalStretch": {
+     "axis": "y",
+     "factor": 1.395,
+     "heightBefore": 1.147,
+     "heightAfter": 1.6,
+     "about": "the ground plane (y 0)",
+     "normals": "inverse transpose (ny / factor), renormalised",
+     "uvsAndMaps": "unchanged",
+     "reason": "the accepted model came out squat: at its real 2.0 m length (uniform scale) it stood 1.15 m with the mattress tops at 0.30 / 0.99 m, too low for a steel double bunk (~1.6-1.75 m tall, lower mattress ~0.4 m, upper ~1.3-1.4 m); a vertical-only stretch (deterministic processing, lead follow-up, prop rule 5) brings it to 1.60 m with the length kept 2.0 m"
+    }
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 115535
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 47695
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 93786
+    }
+   ],
+   "measured": {
+    "lowerTop": 0.411,
+    "upperTop": 1.381,
+    "gap": 0.786
+   }
+  },
+  {
+   "id": "windsock-head",
+   "kind": "srWindsock",
+   "file": "assets/models/surface-base-windsock-head.glb",
+   "bytes": 537848,
+   "sha256": "b87d858089e29c1c700b54e45f701cf27799a345b3e5759efc62316d7c3887d5",
+   "tris": {
+    "surface-base-windsock-head": 5179
+   },
+   "dims": [
+    3,
+    1.1042,
+    0.8655
+   ],
+   "nodes": [
+    "surface-base-windsock-head"
+   ],
+   "what": "a helipad windsock head: the swivel spindle, the mouth hoop and the orange / white sock streaming toward +X (on a simple pole mast)",
+   "reservation": "R012",
+   "meshyTaskId": "01a2249d-2921-7142-b8a2-dd98715b8174",
+   "raw": {
+    "file": "WINDSOCK-R012-01a2249d-2921-7142-b8a2-dd98715b8174.glb",
+    "sha256": "58ca8dac24973b2b845da248b3854ff1462162c958a093408fcf33faeb92db17",
+    "bytes": 7901072,
+    "extent": [
+     0.9512,
+     0.3501,
+     0.2744
+    ]
+   },
+   "codexInput": {
+    "file": "WINDSOCK-a1.png",
+    "sha256": "b80d2e120657db0a1345025e9fb6a560ad823538f42d53e2e312b3c36c834c18"
+   },
+   "ops": {
+    "rotateYDeg": 0,
+    "reference": {
+     "axis": 0,
+     "size": 3
+    },
+    "referenceNative": 0.9512,
+    "uniformScale": 3.154,
+    "origin": "spindle"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 176595
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 46952
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 124272
+    }
+   ],
+   "measured": {
+    "spindle": {
+     "r": 0.113,
+     "top": 0.796
+    },
+    "sock": {
+     "x0": 0.372,
+     "x1": 2.893,
+     "y0": 0.276,
+     "y1": 1.1
+    },
+    "height": 1.104
+   }
+  },
+  {
+   "id": "heli-wreck",
+   "kind": "srHeliWreck",
+   "file": "assets/models/surface-base-heli-wreck.glb",
+   "bytes": 2418252,
+   "sha256": "16a2c73faa15c39d9cb9905943ad3e01d07cbaa4528415da477c28509118b5fe",
+   "tris": {
+    "surface-base-heli-wreck": 28610
+   },
+   "dims": [
+    16,
+    4.0781,
+    7.0545
+   ],
+   "nodes": [
+    "surface-base-heli-wreck"
+   ],
+   "what": "a wrecked twin-engine utility helicopter: collapsed wheels, an open cabin door, drooping broken blades, the tail boom and rotor",
+   "reservation": "R005",
+   "meshyTaskId": "01a22498-efab-75fd-8e55-d594b5abd9bf",
+   "raw": {
+    "file": "HELI_WRECK-R005-01a22498-efab-75fd-8e55-d594b5abd9bf.glb",
+    "sha256": "a2847f1bf98e45480e55f85e6018c0261b0fbe35e541e78b737963f6754a8829",
+    "bytes": 10721056,
+    "extent": [
+     0.9502,
+     0.2422,
+     0.4189
+    ]
+   },
+   "codexInput": {
+    "file": "HELI_WRECK-a1.png",
+    "sha256": "d8f80ac931ab1d09070ce260b62fb8d2e4fb322c85c4e31f5e671d92786291e4"
+   },
+   "ops": {
+    "rotateYDeg": 180,
+    "reference": {
+     "axis": 0,
+     "size": 16
+    },
+    "referenceNative": 0.9502,
+    "uniformScale": 16.8386,
+    "origin": "bounds centre"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 922777
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 194545
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 172949
+    }
+   ],
+   "measured": {}
+  },
+  {
+   "id": "utility-truck-wreck",
+   "kind": "srWreckHumvee",
+   "file": "assets/models/surface-base-utility-truck-wreck.glb",
+   "bytes": 1205000,
+   "sha256": "63cd42b61cbd216ad0741d649ccfd93f4132df3eeebf6a890d45b56dd4eb3e23",
+   "tris": {
+    "surface-base-utility-truck-wreck": 19647
+   },
+   "dims": [
+    4.9,
+    1.8717,
+    2.1828
+   ],
+   "nodes": [
+    "surface-base-utility-truck-wreck"
+   ],
+   "what": "a wrecked olive four-door military utility truck with a short bed, chunky tyres and a flat front tyre",
+   "reservation": "R006",
+   "meshyTaskId": "01a22499-1150-7315-b11a-b3c3bc35e3b2",
+   "raw": {
+    "file": "HUMVEE_WRECK-R006-01a22499-1150-7315-b11a-b3c3bc35e3b2.glb",
+    "sha256": "0702256a0d47469d9f8784629f3bf1779f2dc5c7edccfc8f765605074ad27623",
+    "bytes": 10093508,
+    "extent": [
+     0.9536,
+     0.3643,
+     0.4248
+    ]
+   },
+   "codexInput": {
+    "file": "HUMVEE_WRECK-a1.png",
+    "sha256": "33e5354651a394834f49c26ebe5fb91d75af1bbf79805c29a49788d33d9bca9b"
+   },
+   "ops": {
+    "rotateYDeg": 180,
+    "reference": {
+     "axis": 0,
+     "size": 4.9
+    },
+    "referenceNative": 0.9536,
+    "uniformScale": 5.1383,
+    "origin": "bounds centre"
+   },
+   "textures": [
+    {
+     "slot": "baseColor",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 208721
+    },
+    {
+     "slot": "metallicRoughness",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 49492
+    },
+    {
+     "slot": "normal",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 158498
+    }
+   ],
+   "measured": {}
+  }
+ ]
+}

@@ -6,6 +6,9 @@
 //    into their rigid bodies when shot or bumped);
 //  - the wrecks: their lazy library model (gen/surface/kinds.ts SURFACE_WRECK_MODEL; fetched under the 'surface' asset family) through the
 //    builder's instanceModel at their runtime box (the measured bounds x k); a missing model draws an honest box stand-in;
+//  - (task studio-surface-military-base-20261128-204709-01, auth-recovery continuation, lane KIT) the Military Base's model kinds: their
+//    accepted Meshy models (gen/surface/kinds.ts SURFACE_BASE_MODEL, surface-base-*.glb) at scale 1 in the cooked prop frame (drawBaseModel);
+//    the windsock's head on its procedural mast;
 //  - the street signs' NAMES: a code-drawn dynamic atlas (one canvas per build: each distinct street name of layout.surface.streets once,
 //    white on the blades' green) on merged per-storey face quads — runtime-composited per-seed text, root CLAUDE.md's dynamic exemption.
 // The crate (srMilitaryCrate) is an openable holder: world/containers.ts / world/openables.ts draw it (the builder skips container kinds).
@@ -17,7 +20,10 @@ import type {GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import {PROP_DEFS, type PropPlacement} from '../../gen/props';
 import type {StationLayout} from '../../gen/stationTypes';
 import {isPurposeMat} from '../../gen/purposeShapes';
-import {SR_SIGN, SURFACE_WRECK_MODEL, isSurfaceDrawnKind, isSurfaceWreckKind, srStreetSignStreets, type SurfaceKind} from '../../gen/surface/kinds';
+import {
+  SR_SIGN, SURFACE_BASE_MODEL, SURFACE_WRECK_MODEL, isSurfaceBaseModelKind, isSurfaceDrawnKind, isSurfaceWreckKind, srStreetSignStreets, surfaceBaseModelParts,
+  type SurfaceBaseModelKind, type SurfaceKind,
+} from '../../gen/surface/kinds';
 import {isKitOwnMat, kitTriangles, srStreetSignFaces, surfaceKitMesh, surfaceKitVariantKey, type KitBuf, type KitMat, type KitOwnMat} from '../../gen/surface/kitMesh';
 import {SurfaceNodeMaterial, surfaceMaterial, thinTrim, type WorldMaterials} from '../materials';
 import {shapeMaterial} from '../shapeMaterials';
@@ -34,7 +40,7 @@ export const SURFACE_KIT_BUILD = {instances: 0, meshes: 0, signFaces: 0, standIn
 
 const WORN = {grime: [0.35, 0.45] as [number, number], macro: 0.15};
 /** The kit-own materials: tinted EXISTING surface sets (world/canvasTextures.ts generated sets), created once, shared. */
-const KIT_MATERIALS: Readonly<Record<KitOwnMat, () => THREE.Material>> = {
+const KIT_MATERIALS: Readonly<Record<KitOwnMat, (wm: WorldMaterials) => THREE.Material>> = {
   // woven polypropylene sandbags, sun-faded tan / olive drab (the moulded-plastic set, rough)
   bagTan: () => surfaceMaterial('plastic', {color: 0xa79470, roughness: 0.95}, {grime: [0.45, 0.5], macro: 0.25}),
   bagOlive: () => surfaceMaterial('plastic', {color: 0x6e7050, roughness: 0.95}, {grime: [0.45, 0.5], macro: 0.25}),
@@ -51,7 +57,7 @@ const kitOwn = new Map<KitOwnMat, THREE.Material>();
 export function kitMaterial(wm: WorldMaterials, m: KitMat): THREE.Material {
   if (isKitOwnMat(m)) {
     let mat = kitOwn.get(m);
-    if (!mat) { mat = KIT_MATERIALS[m](); mat.name = `surface-kit-${m}`; kitOwn.set(m, mat); }
+    if (!mat) { mat = KIT_MATERIALS[m](wm); mat.name = `surface-kit-${m}`; kitOwn.set(m, mat); }
     return mat;
   }
   return isPurposeMat(m) ? purposeMaterial(m) : shapeMaterial(wm, m);
@@ -96,6 +102,12 @@ export function buildSurfaceKitProp(group: THREE.Group, kind: SurfaceKind, list:
     SURFACE_KIT_BUILD.instances += n;
     return n;
   }
+  if (isSurfaceBaseModelKind(kind)) {
+    // (auth-recovery continuation, lane KIT) the Military Base's accepted models, in their cooked prop frame (scale 1); the windsock's
+    // head stands on its procedural mast (drawn below with the other kit meshes)
+    drawBaseModel(group, kind, list, models[SURFACE_BASE_MODEL[kind].key], wm);
+    if (kind !== 'srWindsock') { SURFACE_KIT_BUILD.instances += list.length; return list.length; }
+  }
   if (!isSurfaceDrawnKind(kind)) return 0; // the crate: world/containers.ts
   const byKey = new Map<string, PropPlacement[]>();
   for (const p of list) { const k = surfaceKitVariantKey(kind, p.variant); const l = byKey.get(k); if (l) l.push(p); else byKey.set(k, [p]); }
@@ -113,6 +125,57 @@ export function buildSurfaceKitProp(group: THREE.Group, kind: SurfaceKind, list:
   }
   SURFACE_KIT_BUILD.instances += list.length;
   return list.length;
+}
+
+/**
+ * (auth-recovery continuation, lane KIT) A model-backed base kind's placements: the GLB node of each placement's variant
+ * (gen/surface/kinds.ts surfaceBaseModelParts) instanced at scale 1 — the cook baked the prop frame into its vertices — once per part
+ * offset (the HESCO section's two cells: ONE InstancedMesh, shared geometry / material, 2 instances a section), in the kit's culling
+ * cohorts, named `prop-<kind>[-tag]` (damage/propDamage.ts RenderIndex). The GLTF's geometry / material stay owned by the model library.
+ * A missing model (node builds / a failed optional load) draws a plain stand-in box (`prop-<kind>-standin`; SURFACE_KIT_BUILD.standIns).
+ */
+function drawBaseModel(group: THREE.Group, kind: SurfaceBaseModelKind, list: readonly PropPlacement[], gltf: GLTF | undefined, wm: WorldMaterials): void {
+  if (!gltf) {
+    if (kind === 'srHeliWreck' || kind === 'srWreckHumvee') wreckStandIn(group, kind, list, wm);
+    else if (kind !== 'srWindsock') boxStandIn(group, kind, list, wm); // (the windsock's mast still draws: only its head is missing)
+    return;
+  }
+  const root = gltf.scene;
+  root.updateMatrixWorld(true);
+  const byVariant = new Map<string, {parts: ReturnType<typeof surfaceBaseModelParts>; list: PropPlacement[]}>();
+  for (const p of list) {
+    const parts = surfaceBaseModelParts(kind, p.variant);
+    const e = byVariant.get(parts.node);
+    if (e) e.list.push(p); else byVariant.set(parts.node, {parts, list: [p]});
+  }
+  const local = new THREE.Matrix4(), m = new THREE.Matrix4();
+  for (const {parts, list: ps} of byVariant.values()) {
+    const node = root.getObjectByName(parts.node);
+    const meshes: THREE.Mesh[] = [];
+    node?.traverse(o => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+    if (!meshes.length) { boxStandIn(group, kind, ps, wm); continue; }
+    const cohorts = planCohorts(ps, p => ({x: p.x, z: p.z, level: p.level ?? 0}), SURFACE_KIT_CHUNK, Infinity, false);
+    for (const mesh of meshes) for (const {level, list: cs} of cohorts.values()) {
+      const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, cs.length * parts.at.length);
+      let i = 0;
+      for (const p of cs) {
+        const P = placeM(p);
+        for (const [x, y, z] of parts.at) im.setMatrixAt(i++, m.multiplyMatrices(P, local.makeTranslation(x, y, z)).multiply(mesh.matrixWorld));
+      }
+      im.name = `prop-${kind}${parts.tag ? `-${parts.tag}` : ''}`;
+      im.userData.level = level;
+      im.computeBoundingSphere();
+      group.add(im);
+      SURFACE_KIT_BUILD.meshes++;
+    }
+  }
+}
+/** A missing base model: its PropDef box in dark steel (an honest placeholder, never nothing). */
+function boxStandIn(group: THREE.Group, kind: SurfaceKind, list: readonly PropPlacement[], wm: WorldMaterials): void {
+  const def = PROP_DEFS[kind], g = new THREE.BoxGeometry(def.w, def.h, def.d);
+  g.translate(0, def.h / 2, 0);
+  instanceCohorts(group, g, kitMaterial(wm, 'steelDark'), list, `prop-${kind}-standin`);
+  SURFACE_KIT_BUILD.standIns += list.length;
 }
 
 /** A missing wreck model (node tests / a failed optional load): the footprint as a low body + cabin in dark steel, never nothing. */

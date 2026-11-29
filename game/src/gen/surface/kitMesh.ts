@@ -9,7 +9,7 @@
 // above head height (lamp / signal arms, sign blades), recorded in SURFACE_SCALE.
 
 import type {PartMat} from '../purposeShapes';
-import {SR_MAP_TABLE, SR_SIGN, srStreetSignStreets, type SurfaceDrawnKind} from './kinds';
+import {SR_CONCERTINA, SR_FLAGPOLE, SR_MAP_TABLE, SR_SIGN, SR_WINDSOCK, srStreetSignStreets, type SurfaceDrawnKind} from './kinds';
 
 /** Kit-own materials (tinted existing surface sets, world/surface/kit.ts KIT_MATERIALS) on top of the shape / purpose keys. */
 export const KIT_OWN_MATS = ['bagTan', 'bagOlive', 'olive', 'lens', 'wire', 'galv'] as const;
@@ -111,6 +111,14 @@ class MeshB {
   wire(m: KitMat, a: V3, b: V3, t: number): void {
     const {x, len} = along(a, b);
     this.box(m, [len, t, t], {r: x.r, t: [x.t[0] + x.r[0] * len / 2, x.t[1] + x.r[3] * len / 2, x.t[2] + x.r[6] * len / 2]}, false);
+  }
+  /**
+   * (task studio-surface-military-base-20261128-204709-01, lane KIT) A capped rectangular bar from a to b: `ty` across its local Y (the
+   * side nearest world up for a non-vertical bar), `tz` across its local Z.
+   */
+  bar(m: KitMat, a: V3, b: V3, ty: number, tz = ty): void {
+    const {x, len} = along(a, b);
+    this.box(m, [len, ty, tz], {r: x.r, t: [x.t[0] + x.r[0] * len / 2, x.t[1] + x.r[3] * len / 2, x.t[2] + x.r[6] * len / 2]}, true);
   }
   /**
    * A filled bag: a superellipsoid "pillow" L (local X) x H x W (local Z), boxy in plan and rounded in section, its ends pinched
@@ -353,11 +361,72 @@ function cot(b: MeshB): void {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
+// (task studio-surface-military-base-20261128-204709-01, lane KIT) the Military Base kinds that stay procedural (auth-recovery
+// continuation: the HESCO / watchtower / boom gate / booth / rack / bunk draw their accepted Meshy models — world/surface/kit.ts — and the
+// windsock its model head on the mast below)
+
+/** Concertina coil 3.0 x 0.9 x 0.9: razor-wire loops alternately leaning (the clipped coil's diamonds), barbs, two pickets. */
+function concertina(b: MeshB): void {
+  const {w, r, loops} = SR_CONCERTINA, cy = r + 0.02, tilt = 0.42, seg = 16, t = 0.0045;
+  const span = w / 2 - 0.02 - r * Math.sin(tilt * 1.15);
+  for (let i = 0; i < loops; i++) {
+    const x0 = -span + (2 * span * i) / (loops - 1), tl = (i % 2 ? 1 : -1) * tilt * (0.85 + 0.3 * hash(i, 3)), rr = r * (0.95 + 0.05 * hash(i, 5));
+    const ph = hash(i, 9) * Math.PI * 2;
+    const pt = (k: number): V3 => { const a = ph + (k / seg) * Math.PI * 2, yy = Math.sin(a) * rr, zz = Math.cos(a) * rr; return [x0 + yy * Math.sin(tl), cy + yy * Math.cos(tl), zz]; };
+    for (let k = 0; k < seg; k++) {
+      const p = pt(k), q = pt(k + 1);
+      b.wire('wire', p, q, t);
+      if (k % 2 === 0) { // a razor barb across the wire (toward the coil's axis and out)
+        const m: V3 = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2], dy = m[1] - cy, dz = m[2], l = Math.hypot(dy, dz) || 1;
+        b.wire('wire', [m[0], m[1] - (dy / l) * 0.018, m[2] - (dz / l) * 0.018], [m[0] + 0.01, m[1] + (dy / l) * 0.012, m[2] + (dz / l) * 0.012], 0.007);
+      }
+    }
+  }
+  for (const x of [-1.25, 1.25]) { b.box('steelDark', [0.045, 0.88, 0.012], at(x, 0.44, 0)); b.box('steelDark', [0.012, 0.88, 0.045], at(x - 0.017, 0.44, 0.017)); }
+}
+
+/** Flagpole 0.5 x 0.5 x 10: concrete footing, tapered pole, finial, halyard + cleat, the tattered olive flag flying toward +X. */
+function flagpole(b: MeshB): void {
+  const {h, base, flagY0, flagY1, flagL} = SR_FLAGPOLE;
+  b.box('concrete', [0.5, base, 0.5], at(0, base / 2, 0));
+  b.cyl('galv', 0.085, 0.072, 0.22, at(0, base, 0), 12, 2);
+  const top = h - 0.16;
+  b.cyl('galv', 0.062, 0.036, top - base, at(0, base, 0), 12, 0);
+  b.cyl('galv', 0.05, 0.05, 0.05, at(0, top, 0), 12, 2); // the truck
+  b.cyl('galv', 0.012, 0.045, 0.05, at(0, top + 0.05, 0), 10, 0); // the finial: a double cone
+  b.cyl('galv', 0.045, 0, 0.06, at(0, top + 0.1, 0), 10, 0);
+  b.box('steelDark', [0.03, 0.14, 0.05], at(0.06, 1.2, 0)); // the cleat
+  b.wire('black', [0.075, 1.2, 0.012], [0.05, top, 0.012], 0.006); // the halyard
+  // the flag: six torn horizontal bands (their fly ends ragged), waving in Z, drooping a little toward the fly
+  const bands = 6, bh = (flagY1 - flagY0) / bands, x0 = 0.055, seg = 0.15;
+  for (let i = 0; i < bands; i++) {
+    const L = flagL * (i === bands - 1 ? 0.95 : 0.55 + 0.4 * hash(i, 31)), yc = flagY1 - (i + 0.5) * bh;
+    const zAt = (x: number) => 0.11 * Math.sin(2.3 * x + 0.6) * Math.min(1, x / 0.4), yAt = (x: number) => yc - 0.1 * (x / flagL) ** 1.6;
+    for (let x = x0; x < x0 + L - 1e-6; x += seg) {
+      const xe = Math.min(x0 + L, x + seg), shrink = 1 - 0.35 * Math.max(0, (xe - x0 - L + 0.3) / 0.3) * hash(i, Math.round(x * 100));
+      b.bar('vinyl', [x, yAt(x), zAt(x)], [xe, yAt(xe), zAt(xe)], (bh - 0.012) * shrink, 0.008);
+    }
+  }
+}
+
+/**
+ * Helipad windsock MAST 0.5 x 0.5 to SR_WINDSOCK.mount (auth-recovery continuation: the accepted model's head — spindle, hoop, sock —
+ * stands on its top collar, world/surface/kit.ts): a concrete footing, a base collar, a tapered galvanised pole, the top collar.
+ */
+function windsockMast(b: MeshB): void {
+  const {mount, base, spindleR} = SR_WINDSOCK, collar = Math.min(0.08, Math.max(0.05, spindleR * 0.6)), top = 0.045;
+  b.box('concrete', [0.5, base, 0.5], at(0, base / 2, 0));
+  b.cyl('galv', 0.075, 0.065, 0.18, at(0, base, 0), 10, 2);
+  b.cyl('galv', 0.06, top, mount - base - 0.05, at(0, base, 0), 10, 0);
+  b.cyl('galv', collar, collar, 0.05, at(0, mount - 0.05, 0), 10, 3);
+}
 
 const BUILD: Readonly<Record<SurfaceDrawnKind, (b: MeshB, variant: number) => void>> = {
   srSandbagWall: sandbagWall, srJerseyBarrier: jerseyBarrier, srTrafficCone: trafficCone, srFireHydrant: fireHydrant, srStreetLamp: streetLamp,
   srTrafficSignal: trafficSignal, srStreetSign: (b, v) => streetSign(b, srStreetSignStreets(v).b >= 0 ? 2 : 1), srChainFence: chainFence, srBollard: bollard,
   srMapTable: mapTable, srFieldRadio: fieldRadio, srCot: cot,
+  // (task studio-surface-military-base-20261128-204709-01, lane KIT) the Military Base kinds still drawn here (the windsock: its mast)
+  srConcertina: concertina, srFlagpole: flagpole, srWindsock: windsockMast,
 };
 
 /** The geometry batch a placement variant draws with (only the street sign has two: one or two blades). */

@@ -10,6 +10,9 @@
 //  - e: the ids of the buildings the player has entered (sorted, unique; at most the layout's building count).
 // A record that does not match the layout (another cell size / frame, a malformed string) is read as empty: never a throw, never a
 // partial reveal of the wrong cells. Writing is change-driven (a new cell, a new building), so the record is current at any save.
+// (Task studio-surface-military-base-20261128-204709-01, lane MAP) A district version 3's record covers the sheet's FRAME
+// (world/surface/mapModel.ts mapFrame: the city's extent + the access road and the Military Base compound, e.g. 66 x 96 cells = 1056
+// characters), so the base reveals exactly as the city does; a v1 / v2 district's frame IS its extent (its record is unchanged).
 
 import type {SRect} from '../../gen/surface/surfaceTypes';
 

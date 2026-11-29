@@ -337,6 +337,13 @@ export interface ZombieSpawn {
    * green light, a short-range radiation dose and 1.5x its type's hp. Never set on a spawn the generator placed. Absent = ordinary.
    */
   irradiated?: true;
+  /**
+   * Task studio-surface-military-base-20261128-204709-01 (contract; lane ARMOR owns the rule, lane GEN places them): an ARMORED soldier
+   * zombie (ai/armoredZombie.ts) — an ordinary zombie archetype wearing a helmet and a plate carrier whose plates really stop / spend
+   * bullets (torso and head hits are mitigated until the plate / helmet is shot off; limbs are bare), stronger than its type. Placed ONLY
+   * by a version-3 district's Military Base (SurfaceInfo.base.armored indexes them). Absent = ordinary (every other spawn of every level).
+   */
+  armored?: true;
 }
 /**
  * Task mall-lingerie-20261102-221554 (lane CONTEXT): store-local look selectors of ZombieSpawn.look. (Task

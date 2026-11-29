@@ -31,7 +31,7 @@ import type {EquipmentMountPoint, EquipmentMounts, MountedJSON, TrainEquipmentSy
 import {equipmentModelKey} from '../trainEquipmentModel';
 import {surfaceCrossers, type SurfaceCrosser} from './crossing';
 import {kitUse} from './cargoKit';
-import {seedDepot} from './cargoSeed';
+import {seedBaseCrates, seedDepot} from './cargoSeed';
 import {SURFACE_CARGO_LANE, SURFACE_CARGO_LIMITS, surfaceCargoOf, surfaceCargoRecord} from './cargoStore';
 import {truckCargoSource, type TruckAttachPoint} from './cargoTypes';
 
@@ -80,7 +80,7 @@ export class SurfaceCargo {
   /** A district world is built (between this lane's build and teardown hooks). */
   live = false;
   /** QA / tests. */
-  readonly counts = {seeded: 0, seededUnits: 0, builds: 0};
+  readonly counts = {seeded: 0, seededUnits: 0, builds: 0, seededCrates: 0};
   private attached: TrainEquipmentSystem | null = null;
 
   /** The crossing participant (world/surface/crossing.ts). */
@@ -160,13 +160,18 @@ export class SurfaceCargo {
     if (rec.seeded) return 0;
     const here = stationEquipmentOf(run.laneStore(STATION_EQUIPMENT_LANE));
     const E = this.host.playerTrain.equipment;
-    const {units: add, depot} = seedDepot(S.depot?.recoverables ?? [], {seed: S.seed, nextUid: () => E.nextUid(), makeStack: (id, n) => inv.makeStack!(id, n)},
-      Math.max(0, EQUIPMENT_LIMITS.station - here.length));
-    if (add.length) run.setLaneStore(STATION_EQUIPMENT_LANE, {v: 1, here: [...here, ...add].sort(bySeq)} satisfies StationEquipmentJSON);
+    const deps = {seed: S.seed, nextUid: () => E.nextUid(), makeStack: (id: string, n: number) => inv.makeStack!(id, n)};
+    const {units: add, depot} = seedDepot(S.depot?.recoverables ?? [], deps, Math.max(0, EQUIPMENT_LIMITS.station - here.length));
+    // (task studio-surface-military-base-20261128-204709-01, lane CRATE) a version-3 district's Military Base: its wheeled ammo crates, in
+    // the SAME step behind the same marker (cargoSeed.ts seedBaseCrates: their uids after the depot's, their rounds on their own streams);
+    // no base (versions 1 / 2): nothing, so an older district seeds exactly as before
+    const crates = S.base ? seedBaseCrates(S.base.crates ?? [], deps, Math.max(0, EQUIPMENT_LIMITS.station - here.length - add.length)) : [];
+    if (add.length || crates.length) run.setLaneStore(STATION_EQUIPMENT_LANE, {v: 1, here: [...here, ...add, ...crates].sort(bySeq)} satisfies StationEquipmentJSON);
     run.setLaneStore(SURFACE_CARGO_LANE, surfaceCargoRecord(true, rec.secured ?? [], depot));
     this.counts.seeded++;
-    this.counts.seededUnits += add.length;
-    return add.length;
+    this.counts.seededUnits += add.length + crates.length;
+    this.counts.seededCrates += crates.length;
+    return add.length + crates.length;
   }
 
   /** The truck's points now (only while a district world is built; at most the record's bound). */

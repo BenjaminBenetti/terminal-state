@@ -709,6 +709,43 @@ Skyways / Office wreck models, loaded lazily under the `surface` family. Nothing
 - Tests: `tests/surface-kinds.test.ts` (names / boxes, both audits, physics class, the crate's lid / cavity / loot theme, geometry
   inside its box and grounded, wreck dims / catalogue / level family, renderer names / RenderIndex / sign-name atlas).
 
+#### The Military Base kinds (district version 3; task studio-surface-military-base-20261128-204709-01, lane KIT)
+The base compound's own kinds (`SURFACE_BASE_KINDS` in `gen/surface/kinds.ts`, the contract names of `docs/surface-military-base.md`, +
+the helipad's `srWindsock`, + the auth-recovery continuation's `srHeliWreck` / `srWreckHumvee`). The model-backed kinds
+(`SURFACE_BASE_MODEL_KINDS`) draw the **accepted Meshy models** (Codex initial design → Meshy T2.5, Meshy maps kept; cooked by
+`tools/asset-pipeline/props/build-military-base-kit.mjs`, `assets/surfaceBaseKit.generated.ts`) at scale 1 (`world/surface/kit.ts`
+drawBaseModel). Their boxes are the cooked models' measured footprints: the HESCO section is two model cells; the tower's box is its legs;
+the boom post's box its housing / hub / counterweight (the arm visual only); the windsock is the model head on a procedural mast. The
+concertina and the flagpole stay procedural (`gen/surface/kitMesh.ts`) in existing approved sets. Nothing is storage, nothing is loose:
+every kind is static with its reason.
+
+| Kind | Openables audit | Physics audit | Scale check W×H×D (contact) |
+|---|---|---|---|
+| `srHesco` | `none` (decor; filled earthwork) | static `too heavy` (~2.5 t of fill) | 2.10 × 1.26 × 1.05 (two model cells); grounded, 8 contacts over 2.10 × 1.05 |
+| `srConcertina` | `none` (decor) | static `anchored` (picketed coil) | 2.93 × 0.88 × 0.86 (procedural, box 3.00 × 0.90 × 0.90); grounded on 2 pickets |
+| `srWatchtower` | `none` (decor; open tower) | static `structure` (the box = the legs; ladder not climbable) | 3.61 × 8.00 × 3.43 with the roof, leg footprint 3.21 × 3.00; grounded on four pads (40 contacts); deck 5.22 m |
+| `srBoomGate` | `exception` (equipment; sealed housing) | static `anchored`; the arm is visual only (raised / broken variants) | post 0.63 × 1.39 × 0.49; raised 1.10 × 3.87, broken 0.78 × 2.20 tall; grounded on the 0.49 m plate (4 contacts) |
+| `srGuardBooth` | `exception` (decor; a closed booth, door jammed, bare inside) | static `structure` | 2.60 × 2.80 × 2.62 with the roof, box 2.41 × 2.51; grounded (5 contacts over 2.40 × 2.46); door ~2.1 m |
+| `srFlagpole` | `none` (decor) | static `anchored` | 2.31 × 10.00 × 0.50 with the flag (procedural, box = the 0.50 m footing); grounded (4 contacts); flag 8.25–9.55 m |
+| `srWeaponRack` | `none` (**surface**: open shelves, `PropDef.shelves`) | static `anchored` (arms racks are fastened to the structure) | 1.60 × 1.63 × 0.79; grounded (4 feet over 1.60 × 0.79); shelves 0.24 / 0.68 / 1.24 m |
+| `srBunkBed` | `none` (decor; fixed mattresses, no drawers) | static `too heavy` (~65 kg welded double bunk) | 2.00 × 1.60 × 0.88 (the model with a recorded vertical-only stretch × 1.395); grounded (4 feet over 2.00 × 0.87); mattresses 0.41 / 1.38 m |
+| `srWindsock` | `none` (decor) | static `anchored` | 3.14 × 6.00 × 0.87 (the head streams +X above 5 m); grounded on the 0.5 m footing (4 contacts) |
+| `srHeliWreck` | `exception` (decor; the open cabin door is a fixed gap, bays sealed) | static `too heavy` (~5 t wreck) | 16.00 × 4.08 × 7.05; grounded (27 contacts over 6.19 × 3.11) |
+| `srWreckHumvee` | `exception` (decor; doors / bed rusted shut) | static `too heavy` (~2.5 t wreck) | 4.90 × 1.87 × 2.18; grounded on four tyres (12 contacts over 3.39 × 1.74) |
+
+Renders (rule 5, beside zombie lastshift × 1.0, front + side viewed; 2026-11-29): the private
+`qa-artifacts/surface-military-base/kit/kit-{a-hesco-boom-booth,b-rack-bunk-windsock,c-watchtower,d-heli-humvee,e-concertina-flagpole}.png`,
+and the stretched bunk in `kit-b2-bunk-stretched.png`. The generated bunk came out squat: at its real 2 m length it stood 1.15 m with
+the mattresses at 0.30 / 0.99 m. The cook gives it a recorded vertical-only stretch (× 1.395; the provenance's `ops.verticalStretch`).
+It now stands 1.60 m with the mattresses at 0.41 / 1.38 m, which is right for a steel double bunk.
+
+- The weapon rack's shelves are MEASURED on the model (`SR_WEAPON_RACK.shelves` → `PropDef.shelves`: each board's top, x between the
+  posts, z clear of the back brace): the base-only guns lie on them as layout pickups (lanes ARMS / GEN), never baked into the rack. No
+  model vertex lies in any shelf's clear volume, and every find of a real v3 district lies on a shelf (tested).
+- The bunk bed carries no loose bedding; its two bare mattresses are part of the frame model.
+- Tests: `tests/surface-kinds.test.ts` (kinds, boxes, cooked GLBs vs the registry, maps, allowlist / provenance, the rack shelves, the
+  broken boom, the instancer) and `tests/surface-base-kit.test.ts` (the wrecks' placements and the finds on the shelves in real districts).
+
 ## 6. Player-train fixtures (not layout prop kinds)
 Task train-lockbox-windows-20261101-232156. The player train's parts are built by `world/playerTrain.ts`, not from `PROP_DEFS`, so
 they sit outside the two audits; their classification is recorded here.
@@ -865,6 +902,43 @@ they sit outside the two audits; their classification is recorded here.
     stack from the nose plate (0.07 m) to 0.92 m, at the zombie's hip. It stands grounded on the truck's two wheels (2 contacts, span
     0.49 m), as the devices do. The drag footprint is the dolly's (radius 0.36 m, height 1.25 m).
   - Tests: `tests/surface-cargo-kit.test.ts`; the recoverables and the truck: `tests/surface-cargo-{seed,mount,crossing,save}.test.ts`.
+- **Wheeled ammo crate** (task studio-surface-military-base-20261128-204709-01, lane CRATE; found at a version-3 district's Military
+  Base, never crafted; `craft/equipment.ts` kind `ammo-crate`; look `world/ammoCrateLook.ts`; `docs/train-crafting.md` "Ammo crate"):
+  an olive steel ammunition crate standing on the fuel dolly's hand truck. The crate is a Meshy model
+  (`assets/models/train-ammo-crate.glb`: image-to-3D from a Codex initial design, its own maps kept; cooked by
+  `tools/asset-pipeline/props/build-ammo-crate.mjs`). It replaces the earlier code-drawn box crate. Until the model arrives, or if
+  it fails to load, the unit is the measured stand-in box, never a crash.
+  - Storage opens (rule 1): a tap of [E] swings its hinged lid up 78° (`ammo-crate-lid`) and opens the shared store view over its
+    12 slots ("Ammo crate · Ammunition only · finite, never restocked"). Its slots take ammunition only, any caliber, by category
+    (`slotKind: 'ammo'`). Anything else is refused with the reason.
+  - Contents: ammunition "by deliberate rule". The named tables `AMMO_CRATE_LOOT` are `base-armory-crate` (4–6 boxes) and
+    `base-motorpool-crate` (3–5 boxes), with box sizes from `AMMO_CRATE_BOX` (`items/lootTables.ts`, `docs/loot-tables.md`). They
+    are rolled once on the district's first build on each crate's own stream, behind the district's seeded marker
+    (`world/surface/cargoSeed.ts seedBaseCrates`). Finite, remembered with the unit, never refilled. The bench never draws from it.
+  - Physics (rule 2): movable, exactly like the devices. Hold [E] to grab and drag it ([R] turns it), walk into it to push it, and a
+    bullet stops on it with a shove by its 85 kg. It rides lifts, can be secured on the truck's bed points, and crosses with the
+    player while grabbed: through an Office / Mall connector tube the tube carries it (`docs/train-crafting.md` "Through a
+    connector tube"), as it does any grabbed device. One sleeping kinematic body on the fuel cart's controller. The drag footprint
+    is the dolly's (radius 0.36 m, height 1.25 m); every part of the crate lies within 0.335 m of the dolly's centre.
+  - No baked clutter (rule 4): the ribs, corner guards, side handles and draw latches are the crate's permanent parts. The model's
+    cavity is empty (checked), and a plain dark liner lines it. The rounds are stacks in its slots, never meshes.
+  - Scale (rule 5): `CRATE_PICTURES=<dir> vitest run tests/ammo-crate-look.preview.test.ts` renders it through
+    `scale-check.mjs renderSheet` at its runtime transform on the truck, viewed beside zombie lastshift (1.78 m, runtime scale 1).
+    W × H × D overall is 0.56 × 1.20 × 0.563 m; the truck's handle is the 1.20 m. The crate (with handles, latches and corner
+    guards) is 0.56 × 0.36 × 0.372 m, and its body 0.506 × 0.294 × 0.334 m. Its floor rests on the nose plate (0.073 m). Its lid
+    top is at 0.43 m (below the knee on the zombie), and 0.764 m with the lid open. It stands grounded on the truck's two wheels
+    (2 contacts at x −0.212 / +0.214 m, span 0.486 m). `tests/ammo-crate-look.test.ts` checks:
+    - the floor rests on the plate (vertical rays every 2 cm: within 0.5 mm);
+    - every part clears the truck's wheels and uprights by more than 1 mm, shut, half open and open (4.3 mm measured).
+  - Where it stands: on lane GEN's base (`gen/surface/rooms/base.ts`), two on the armory vault floor and one on the motor-pool bay
+    floor, each at the centre of a 2 m square kept clear of dressing. `tests/ammo-crate-base.test.ts` checks nine real version-3
+    districts (three per host). Each crate must stand on free floor: the footprint on floor at its height, nothing pushing its
+    circle, no pickup under it. Each must also have a dolly route out to the base's loading point (full `moveCart` steps of the
+    loaded dolly). `tests/ammo-crate-rollout.test.ts` walks both kinds out on the real grab, one district per host, and loads them
+    into the truck there.
+  - Tests: `tests/ammo-crate-look.test.ts`, `tests/ammo-crate-seed.test.ts`, `tests/ammo-crate-base.test.ts`,
+    `tests/ammo-crate-rollout.test.ts`, `tests/ammo-crate-truck.test.ts`, `tests/ammo-crate-saves.test.ts`,
+    `tests/ammo-crate-journey-{subway,office,mall}.test.ts`, `tests/equipment-off-grid-carry.test.ts` (the tube's carry).
 - **Limits:** at most 24 crafted units in the car and 48 left in one station (`craft/equipment.ts EQUIPMENT_LIMITS`); a craft or a
   departure beyond them is refused. Enemies walk through units on the floor, as they do through fuel carts.
 - **Tests:** `tests/train-equipment-*.test.ts`, `tests/equipment-chest-store.test.ts`, `tests/sentry-ammo.test.ts`,

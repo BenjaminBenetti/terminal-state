@@ -96,6 +96,13 @@ export interface SectionGenContext {
    * version too (gen/surface/surfaceRun.ts districtVersionOf: absent = 1, the first release's district).
    */
   surfaceVersion?: number;
+  /**
+   * Task studio-surface-military-base-20261128-204709-01: the 'surface' section's DISTRICT version (gen/surface/surfaceRun.ts
+   * districtVersionFor: the district memory's own record, else the host-derived version for a district realized before it, else the
+   * current SURFACE_DISTRICT_VERSION for a never-realized district of a version-2 host). The game always passes it for a district key.
+   * Absent = the host-derived rule (districtVersionOf(surfaceVersion)): every direct generator call and pinned fixture is unchanged.
+   */
+  districtVersion?: number;
 }
 
 /**

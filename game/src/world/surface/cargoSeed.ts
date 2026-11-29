@@ -20,12 +20,22 @@
 // one uid from the train's counter. The layout's list stays as generated; a depot seeded before this rule keeps every unit it got
 // (world/surface/cargo.ts: the marker decides, nothing is rerolled; depotRecoverables says what a depot holds for the map).
 
+//
+// Task studio-surface-military-base-20261128-204709-01 (lane CRATE): THE MILITARY BASE's WHEELED AMMO CRATES -> REAL TRAIN UNITS. A
+// version-3 district's base lists its crates as generated (SurfaceInfo.base.crates: a world pose + a contents table name); seedBaseCrates
+// makes each an ordinary 'ammo-crate' station record (craft/equipment.ts: a dolly unit with twelve ammunition-only slots) with a fresh run
+// uid from the train's counter, its slots rolled ONCE from its named table (items/lootTables.ts AMMO_CRATE_LOOT, exact, never empty:
+// ammoCrateSlots) on its own stream of the district seed — `surface-base-crate:<index>:<table>` — so a Retry / reload of the same first
+// build rolls the same rounds, and the depot's / every other stream is untouched (RNG-neutral). world/surface/cargo.ts seeds them in
+// the same step as the depot, behind the same 'surface.cargo' marker: never a second time, never refilled.
+
 import {Rng, hashString} from '../../core/rng';
-import {EQUIPMENT, freshEquipment, recoverableKind, type EquipmentJSON} from '../../craft/equipment';
-import type {SurfaceInfo, SurfaceRecoverable} from '../../gen/surface/surfaceTypes';
-import {BASE_WORKSHOP_SALVAGE, BOX_COUNT, TENANT_SUPPLY, type LootSpec} from '../../items/lootTables';
+import {EQUIPMENT, freshEquipment, isGeneralStore, recoverableKind, type EquipmentJSON} from '../../craft/equipment';
+import type {SurfaceBaseCrate, SurfaceInfo, SurfaceRecoverable} from '../../gen/surface/surfaceTypes';
+import {AMMO_CRATE_BOX, AMMO_CRATE_BOX_FALLBACK, AMMO_CRATE_LOOT, BASE_WORKSHOP_SALVAGE, BOX_COUNT, TENANT_SUPPLY, type LootSpec} from '../../items/lootTables';
 import {stackToJSON, type ItemStack, type StackJSON} from '../../items/inventory';
-import {itemDef} from '../../items/items';
+import {ITEMS, itemDef} from '../../items/items';
+import {AMMO_CRATE_KIND} from '../../items/militaryBaseIds';
 
 /** A recovered depot chest's table: the workshop salvage + the supply rows, 3..5 lots, never empty, rolled exactly. */
 export const DEPOT_CHEST: LootSpec = Object.freeze({
@@ -96,7 +106,7 @@ function recoverableRecord(r: SurfaceRecoverable, i: number, deps: SeedDeps): Eq
   const rec = freshEquipment(kind, deps.nextUid(), {x: r4(p.x), y: r4(p.y), z: r4(p.z), yaw: r4(p.yaw)});
   rec.level = Math.max(0, Math.min(63, Math.floor(p.level)));
   // a storage chest holds the depot's salvage; a feed / a device / a kit is recovered empty
-  if (def.slots && !def.slotItem) rec.slots = depotChestSlots(new Rng(hashString(`surface-cargo-depot:${i}:${kind}`, deps.seed)), def.slots, deps.makeStack);
+  if (isGeneralStore(def)) rec.slots = depotChestSlots(new Rng(hashString(`surface-cargo-depot:${i}:${kind}`, deps.seed)), def.slots, deps.makeStack);
   return rec;
 }
 
@@ -131,6 +141,73 @@ export function seedDepot(list: readonly SurfaceRecoverable[], deps: SeedDeps, r
   if (i < 0 || room < 1) return {units: [], depot: []};
   const rec = recoverableRecord(list[i], i, deps);
   return rec ? {units: [rec], depot: [i]} : {units: [], depot: []};
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// (lane CRATE) The Military Base's wheeled ammo crates
+
+/** (lane CRATE) A crate's own stream: the district seed, this salt with the crate's index in the base's list and its table name. */
+export const baseCrateSalt = (i: number, table: string): string => `surface-base-crate:${i}:${table}`;
+
+/**
+ * (lane CRATE) An ammo crate's stacks (`slots` entries) from its named table, exactly: `lots` boxed lots (never empty), each an item drawn
+ * by weight and its rounds (AMMO_CRATE_BOX, else AMMO_CRATE_BOX_FALLBACK), merged into a stack of that item up to its stack size, else
+ * a new stack (the live inventory's makeStack: run item uids). Draw order per lot: the item, then its count — ALWAYS both, even for an item
+ * this build does not define (it is skipped after its draws), so the rounds of every other lot never depend on which items exist. What
+ * does not fit the slots is not rolled into existence (finite).
+ */
+export function ammoCrateSlots(rng: Rng, slots: number, makeStack: SeedDeps['makeStack'], table: LootSpec): (StackJSON | null)[] {
+  const out: (ItemStack | null)[] = new Array<ItemStack | null>(slots).fill(null);
+  const [lo, hi] = table.lots ?? [1, 1];
+  if (table.empty && rng.chance(table.empty)) return out.map(stackToJSON);
+  const lots = rng.int(lo, hi);
+  for (let k = 0; k < lots; k++) {
+    const id = rng.weighted(table.items);
+    const [a, b] = AMMO_CRATE_BOX[id] ?? AMMO_CRATE_BOX_FALLBACK;
+    let n = rng.int(a, b);
+    if (!ITEMS[id] || itemDef(id).kind !== 'ammo') continue; // (an item this build lacks, or not ammunition: never put in a crate)
+    const max = Math.max(1, itemDef(id).stackMax);
+    for (const st of out) {
+      if (n <= 0) break;
+      if (!st || st.itemId !== id || st.count >= max) continue;
+      const add = Math.min(n, max - st.count);
+      st.count += add;
+      n -= add;
+    }
+    for (let i = 0; i < out.length && n > 0; i++) {
+      if (out[i]) continue;
+      const st = makeStack(id, Math.min(n, max));
+      out[i] = st;
+      n -= st.count;
+    }
+  }
+  return out.map(stackToJSON);
+}
+
+/** (lane CRATE) One generated crate (index i of the base's list) as a station record with a fresh run uid, or null (an unknown table: no uid). */
+export function baseCrateRecord(c: SurfaceBaseCrate, i: number, deps: SeedDeps): EquipmentJSON | null {
+  const table = (AMMO_CRATE_LOOT as Readonly<Record<string, LootSpec | undefined>>)[c.table];
+  if (!table) return null;
+  const def = EQUIPMENT[AMMO_CRATE_KIND], p = c.pose;
+  const rec = freshEquipment(AMMO_CRATE_KIND, deps.nextUid(), {x: r4(p.x), y: r4(p.y), z: r4(p.z), yaw: r4(p.yaw)});
+  rec.level = Math.max(0, Math.min(63, Math.floor(p.level)));
+  rec.slots = ammoCrateSlots(new Rng(hashString(baseCrateSalt(i, c.table), deps.seed)), def.slots, deps.makeStack, table);
+  return rec;
+}
+
+/**
+ * (lane CRATE) A newly seeded district's base crates (world/surface/cargo.ts, marker absent; a version-3 district: `SurfaceInfo.base`) as
+ * station records — each with exactly one uid from the train's counter, in list order — at most `room` of them (the station lane's
+ * bound: the rest stay unseeded, never invented elsewhere). A crate naming no known table is skipped.
+ */
+export function seedBaseCrates(list: readonly SurfaceBaseCrate[], deps: SeedDeps, room: number): EquipmentJSON[] {
+  const out: EquipmentJSON[] = [];
+  list.forEach((c, i) => {
+    if (out.length >= room) return;
+    const rec = baseCrateRecord(c, i, deps);
+    if (rec) out.push(rec);
+  });
+  return out;
 }
 
 /**

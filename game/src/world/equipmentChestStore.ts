@@ -35,9 +35,14 @@
 //    nothing moves. Its prompt counts the rounds ("[E] Open the defense sentry · 120 × 5.56mm") and ends with the notes its own
 //    system adds (EquipmentSystemLike.promptNotes: "not plugged in" / no headroom). The turret using rounds up while the view is
 //    open redraws it (the unit's storeVersion is part of the redraw key).
+//  - (task studio-surface-military-base-20261128-204709-01, lane CRATE) a CATEGORY store (def.slotKind — the wheeled ammo crate's twelve
+//    slots of ammunition, any caliber) opens the same LockboxView with its own options: "Ammo crate", its slots in two rows, no backpack
+//    stow, "Ammunition only" in the heading and the help line. Ammunition may be taken out AND put in (the crate is the player's to fill
+//    or empty); anything else is refused by its store rule ("Only ammunition goes in the ammo crate.") and nothing moves. Its prompt
+//    counts the used slots like general storage. Nothing here ever refills it.
 
 import type {Game} from '../game';
-import {EQUIPMENT, EQUIPMENT_KINDS, type EquipmentDef} from '../craft/equipment';
+import {EQUIPMENT, EQUIPMENT_KINDS, SLOT_KIND_TEXT, type EquipmentDef} from '../craft/equipment';
 import type {EquipmentSystemLike, EquipmentUnit, EquipmentUse} from '../craft/equipmentApi';
 import type {Inventory, StoreSideRef} from '../items/inventory';
 import {itemDef} from '../items/items';
@@ -88,9 +93,9 @@ const FEED_VIEWS = new Map<string, Readonly<StoreViewOptions>>();
  * sentry) = its own small view — its slots in one row, no backpack stow, the one item it takes named in the heading and the help line.
  */
 export function storeViewOptions(def: EquipmentDef): Readonly<StoreViewOptions> {
-  if (!def.slotItem) return CHEST_VIEW;
+  if (!def.slotItem && !def.slotKind) return CHEST_VIEW;
   let o = FEED_VIEWS.get(def.kind);
-  if (!o) {
+  if (!o && def.slotItem) {
     const item = itemDef(def.slotItem);
     o = Object.freeze({
       id: `${def.kind}view`, name: def.name, the: def.the, slots: def.slots, columns: Math.min(def.slots, LOCKBOX_GRID.columns),
@@ -98,8 +103,18 @@ export function storeViewOptions(def: EquipmentDef): Readonly<StoreViewOptions> 
       help: `Click a stack to move it across · drag onto a slot · Shift-drag splits · only ${item.name} go in · walking away or getting hit closes ${def.the}`,
     });
     FEED_VIEWS.set(def.kind, o);
+  } else if (!o && def.slotKind) {
+    // (lane CRATE) a category store — the ammo crate: its slots in rows of half its count, no backpack stow, the category named. Taking
+    // ammunition out and putting ammunition in are both allowed (the store rule refuses anything else); nothing is ever refilled.
+    const what = SLOT_KIND_TEXT[def.slotKind].name;
+    o = Object.freeze({
+      id: `${def.kind}view`, name: def.name, the: def.the, slots: def.slots, columns: Math.min(Math.ceil(def.slots / 2), LOCKBOX_GRID.columns),
+      heading: `${capital(what)} only · finite, never restocked`, stow: false,
+      help: `Click a stack to move it across · drag onto a slot · Shift-drag splits · only ${what} goes in · walking away or getting hit closes ${def.the}`,
+    });
+    FEED_VIEWS.set(def.kind, o);
   }
-  return o;
+  return o!;
 }
 
 export type ChestCloseReason = 'user' | 'hit' | 'distance' | 'state' | 'travel' | 'gone' | 'moved';
