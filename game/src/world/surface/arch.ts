@@ -1231,7 +1231,7 @@ function warningBand(ctx: CanvasRenderingContext2D, b: BaseBoardBand, cx: number
  * plaques, in their own texture and material (SURFACE_BASE_SIGN_KEY) so none falls past the city atlas's capacity (a slot-less sign
  * would show the whole atlas). Null without a base (below v3) or outside a browser.
  */
-function baseSignAtlas(P: SurfaceLookPlan): SignAtlas | null {
+export function baseSignAtlas(P: SurfaceLookPlan): SignAtlas | null {
   if (typeof document === 'undefined') return null;
   const plaques = P.buildings.flatMap(b => b.signs).filter(s => s.stencil);
   // (the restricted-area boards' bands: one slot per distinct kind + text, shared by every board showing it)
@@ -1247,7 +1247,9 @@ function baseSignAtlas(P: SurfaceLookPlan): SignAtlas | null {
   const ctx = c.getContext('2d');
   if (!ctx) return null;
   const uv = new Map<object | string, [number, number, number, number]>();
-  let rnd = ((P.seed ^ 0x2b5e) % 2147483647) || 11;
+  // (>>> 0: the XOR of a seed at or past 2^31 is a NEGATIVE int32, which would make r() negative and the grime ellipses' radii negative:
+  // a browser canvas throws on that and the district build fails. Identical for every seed whose XOR was already non-negative.)
+  let rnd = (((P.seed ^ 0x2b5e) >>> 0) % 2147483647) || 11;
   const r = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
   // a board band's face aspect (its width over its height) against the slot's 8:1: the glyphs are drawn stretched to read true
   const D = BASE_FENCE_DRESS.board, sx = (SIGN_PX.w / SIGN_PX.h) / (D.w / D.header);
