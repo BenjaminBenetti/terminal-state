@@ -1,23 +1,19 @@
 // Task studio-surface-military-base-20261128-204709-01 (lane CRATE): REVIEW PICTURES + the prop rule-5 SCALE CHECK of the wheeled ammo
 // crate (craft/equipment.ts kind 'ammo-crate') as the runtime composes it — the fuel dolly's hand truck (the cooked p7-hand-truck model at
-// CART_LOOK.truckZ, as world/fuelCartModel.ts buildTruckBody places it) + the authored crate (world/ammoCrateLook.ts AMMO_CRATE_BOXES at
-// (0, plateTop, AMMO_CRATE_LOOK.back)) in its existing surface sets (world/canvasTextures.ts, rasterised by the canvas shim) — beside a
-// runtime-scaled standing zombie through tools/asset-pipeline/props/scale-check.mjs's own loaders / measures / sheet renderer.
-// Also the lead's alternative for the comparison only: the approved ammo-can pickup model (ammo-556-t25.glb) stacked and strapped.
-// Nothing new is generated or drawn; the pictures are QA captures (never committed).
+// CART_LOOK.truckZ, as world/fuelCartModel.ts buildTruckBody places it) + the crate. Task
+// studio-surface-military-base-meshy-auth-recovery-20261128-235333-01 (user: "re-work any hand made items"): the crate is the accepted
+// Meshy model (assets/models/train-ammo-crate.glb, its own maps) at (0, AMMO_CRATE_LOOK.y, AMMO_CRATE_LOOK.z), its lid node turned about
+// its hinge — beside a runtime-scaled standing zombie through tools/asset-pipeline/props/scale-check.mjs's own loaders / measures / sheet
+// renderer. Nothing new is generated or drawn; the pictures are QA captures (never committed).
 // Off by default:  CRATE_PICTURES=<out dir> vitest run tests/ammo-crate-look.preview.test.ts
 import {describe, expect, it} from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import sharp from 'sharp';
-import {installCanvasShim, type ShimCanvas} from './helpers/canvas2d';
-import * as THREE from 'three';
-import {AMMO_CRATE_BOUNDS, AMMO_CRATE_LOOK, AMMO_CRATE_SETS, buildAmmoCrate, type CrateSet} from '../src/world/ammoCrateLook';
+import {AMMO_CRATE_BOUNDS, AMMO_CRATE_LOOK} from '../src/world/ammoCrateLook';
+import {AMMO_CRATE_MEASURED, AMMO_CRATE_MODEL} from '../src/assets/ammoCrate.generated';
 import {CART_LOOK} from '../src/world/fuelCartModel';
-import {surface} from '../src/world/canvasTextures';
-
-installCanvasShim(true);
 
 const OUT = process.env.CRATE_PICTURES ?? '';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -27,51 +23,17 @@ type V3 = [number, number, number];
 interface Img { data: Uint8Array; w: number; h: number }
 interface Tri { p: V3[]; uv: [number, number][] | null; img: Img | null; bc: number[]; blend: boolean; name: string; flipY?: boolean }
 
-const imgCache = new Map<string, Img>();
-/** A surface set's colour map as the scale-check renderer's RGB image. */
-function setImage(name: Parameters<typeof surface>[0]): Img {
-  let im = imgCache.get(name);
-  if (im) return im;
-  const c = surface(name).map.image as unknown as ShimCanvas, data = new Uint8Array(c.width * c.height * 3);
-  for (let i = 0; i < c.width * c.height; i++) for (let k = 0; k < 3; k++) data[i * 3 + k] = c.data[i * 4 + k];
-  imgCache.set(name, (im = {data, w: c.width, h: c.height}));
-  return im;
-}
-
-const rgb = (hex: number) => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255, 1];
-
 /**
- * The crate's triangles exactly as the runtime builds them (world/ammoCrateLook.ts buildAmmoCrate: the merged meshes, their UVs, the lid
- * pivot at its hinge) at its place on the nose plate, the lid at `lidAngle` (rotation.x), textured from each mesh's set.
+ * The crate model's triangles (scale-check loadModel: its own base-colour map) as the view places them on the nose plate, the lid node's
+ * triangles turned about its hinge by `open` rad (rotation.x = -open).
  */
-function crateTris(lidAngle: number): Tri[] {
-  const c = buildAmmoCrate(), out: Tri[] = [];
-  c.group.position.set(0, CART_LOOK.plateTop, AMMO_CRATE_LOOK.back);
-  c.lid.rotation.x = lidAngle;
-  c.group.updateMatrixWorld(true);
-  const v = new THREE.Vector3();
-  c.group.traverse(o => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
-    const set = m.name.split(':')[1] as CrateSet, S = AMMO_CRATE_SETS[set], img = setImage(S.set), bc = rgb(S.color);
-    const pos = m.geometry.getAttribute('position'), uv = m.geometry.getAttribute('uv'), idx = m.geometry.getIndex()!;
-    const P = (i: number): V3 => { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); return [v.x, v.y, v.z]; };
-    for (let k = 0; k + 2 < idx.count; k += 3) {
-      const ids = [idx.getX(k), idx.getX(k + 1), idx.getX(k + 2)];
-      out.push({p: ids.map(P), uv: ids.map(i => [uv.getX(i), uv.getY(i)] as [number, number]), img, bc, blend: false, name: m.name, flipY: true});
-    }
-  });
-  return out;
-}
-
-/** A plain box's triangles (the comparison's straps). */
-function plainBox(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, hex: number, name: string): Tri[] {
-  const X = [x0, x1], Y = [y0, y1], Z = [z0, z1], q = (i: number, j: number, k: number): V3 => [X[i], Y[j], Z[k]], bc = rgb(hex), out: Tri[] = [];
-  for (const f of [[q(1, 0, 1), q(1, 0, 0), q(1, 1, 0), q(1, 1, 1)], [q(0, 0, 0), q(0, 0, 1), q(0, 1, 1), q(0, 1, 0)], [q(0, 1, 1), q(1, 1, 1), q(1, 1, 0), q(0, 1, 0)],
-    [q(0, 0, 0), q(1, 0, 0), q(1, 0, 1), q(0, 0, 1)], [q(0, 0, 1), q(1, 0, 1), q(1, 1, 1), q(0, 1, 1)], [q(1, 0, 0), q(0, 0, 0), q(0, 1, 0), q(1, 1, 0)]]) {
-    out.push({p: [f[0], f[1], f[2]], uv: null, img: null, bc, blend: false, name}, {p: [f[0], f[2], f[3]], uv: null, img: null, bc, blend: false, name});
-  }
-  return out;
+function crateTris(model: {tris: Tri[]}, open: number): Tri[] {
+  const c = Math.cos(-open), s = Math.sin(-open), H = AMMO_CRATE_LOOK.hinge, L = AMMO_CRATE_LOOK;
+  return model.tris.map(t => ({...t, name: `crate/${t.name}`, p: t.p.map(q => {
+    let [x, y, z] = q;
+    if (t.name.startsWith('ammo-crate-lid')) { const hy = y - H.y, hz = z - H.z; y = H.y + hy * c - hz * s; z = H.z + hy * s + hz * c; }
+    return [x, y + L.y, z + L.z] as V3;
+  })}));
 }
 
 /**
@@ -139,46 +101,21 @@ async function png(buf: Buffer, size: number, file: string): Promise<void> {
 }
 
 describe.runIf(!!OUT)('ammo crate review pictures + scale check (CRATE_PICTURES=<dir>)', () => {
-  it('renders the authored crate on the hand truck (shut / open), the stacked-can alternative, and the rule-5 sheet beside a zombie', async () => {
+  it('renders the Meshy crate on the hand truck (shut / open / back) and the rule-5 sheet beside a zombie', async () => {
     fs.mkdirSync(OUT, {recursive: true});
     const sc = await import(pathToFileURL(path.join(ROOT, 'tools/asset-pipeline/props/scale-check.mjs')).href);
     const truckModel = await sc.loadModel(path.join(MODELS, 'p7-hand-truck-t25.glb'));
     const truck: Tri[] = truckModel.tris.map((t: Tri) => ({...t, name: `truck/${t.name}`, p: t.p.map(q => [q[0], q[1], q[2] + CART_LOOK.truckZ] as V3)}));
-    const shut = crateTris(0), open = crateTris(-AMMO_CRATE_LOOK.lidOpen);
+    const model = await sc.loadModel(path.join(ROOT, 'game/public', AMMO_CRATE_MODEL.url));
+    const shut = crateTris(model, 0), open = crateTris(model, AMMO_CRATE_LOOK.lidOpen);
     const r3 = (v: number) => Math.round(v * 1000) / 1000;
     const tb = sc.boundsOf(truck), cb = sc.boundsOf(shut), ob = sc.boundsOf(open), full = sc.boundsOf([...truck, ...shut]);
-    // the truck's parts near the crate (wheels / uprights): their bounds, for the clearance numbers
-    const parts = new Map<string, Tri[]>();
-    for (const t of truck) { const k = t.name; if (!parts.has(k)) parts.set(k, []); parts.get(k)!.push(t); }
-    const partBounds = [...parts].map(([k, ts]) => { const b = sc.boundsOf(ts); return {name: k, tris: ts.length, min: b.min.map(r3), max: b.max.map(r3)}; });
-    // A: the authored crate (3/4 front-left, front-right, the lid open, the back with the strap round the uprights)
+    // A: the crate on the truck (3/4 front-left, front-right, the lid open, the back with the handle)
     const S = 900;
-    await png(perspective([...truck, ...shut], S, 35, 18), S, path.join(OUT, 'A-authored-crate-3q.png'));
-    await png(perspective([...truck, ...shut], S, -40, 22), S, path.join(OUT, 'A-authored-crate-3q-right.png'));
-    await png(perspective([...truck, ...open], S, 28, 34), S, path.join(OUT, 'A-authored-crate-lid-open.png'));
-    await png(perspective([...truck, ...shut], S, 150, 20), S, path.join(OUT, 'A-authored-crate-back.png'));
-    // B (comparison only): the approved 5.56 ammo-can pickup model stacked 2 across x 1 deep x 3 high, two straps round the uprights
-    const can = await sc.loadModel(path.join(MODELS, 'ammo-556-t25.glb'));
-    const kb = sc.boundsOf(can.tris), cw = kb.size[0], ch = kb.size[1], cd = kb.size[2];
-    const stack: Tri[] = [];
-    const turn = cw < cd; // stand the cans long side across
-    const W = turn ? cd : cw, D = turn ? cw : cd;
-    for (let ix = 0; ix < 2; ix++) for (let iy = 0; iy < 3; iy++) {
-      const ox = (ix - 0.5) * (W + 0.004), oy = CART_LOOK.plateTop + iy * (ch + 0.002), oz = AMMO_CRATE_LOOK.back + D / 2;
-      for (const t of can.tris) stack.push({...t, name: `can-${ix}-${iy}/${t.name}`, p: t.p.map(q => {
-        const x0 = q[0] - (kb.min[0] + kb.max[0]) / 2, z0 = q[2] - (kb.min[2] + kb.max[2]) / 2, y0 = q[1] - kb.min[1];
-        const [x, z] = turn ? [z0, -x0] : [x0, z0];
-        return [x + ox, y0 + oy, z + oz] as V3;
-      })});
-    }
-    const sw = W * 2 + 0.03, sz0 = AMMO_CRATE_LOOK.back - 0.08, sz1 = AMMO_CRATE_LOOK.back + D + 0.008;
-    const straps: Tri[] = [];
-    for (const yc of [CART_LOOK.plateTop + ch * 0.7, CART_LOOK.plateTop + ch * 2.3]) {
-      straps.push(...plainBox(-sw / 2, yc - 0.022, sz1 - 0.008, sw / 2, yc + 0.022, sz1, 0x1d1e1b, 'strap'));
-      for (const sx of [-1, 1]) straps.push(...plainBox(sx * sw / 2 - (sx > 0 ? 0.008 : 0), yc - 0.022, sz0, sx * sw / 2 + (sx > 0 ? 0 : 0.008), yc + 0.022, sz1, 0x1d1e1b, 'strap'));
-      straps.push(...plainBox(-sw / 2, yc - 0.022, sz0, sw / 2, yc + 0.022, sz0 + 0.008, 0x1d1e1b, 'strap'));
-    }
-    await png(perspective([...truck, ...stack, ...straps], S, 35, 18), S, path.join(OUT, 'B-stacked-cans-3q.png'));
+    await png(perspective([...truck, ...shut], S, 35, 18), S, path.join(OUT, 'A-meshy-crate-3q.png'));
+    await png(perspective([...truck, ...shut], S, -40, 22), S, path.join(OUT, 'A-meshy-crate-3q-right.png'));
+    await png(perspective([...truck, ...open], S, 28, 34), S, path.join(OUT, 'A-meshy-crate-lid-open.png'));
+    await png(perspective([...truck, ...shut], S, 150, 20), S, path.join(OUT, 'A-meshy-crate-back.png'));
     // the rule-5 sheet: the crate (shut) on the truck beside a runtime-scaled standing zombie (scale 1: the game's 0.95 .. 1.05 middle)
     const body = [...truck, ...shut];
     const contact = sc.contactOf(body, 0), surf = sc.surfacesOf(body);
@@ -186,22 +123,22 @@ describe.runIf(!!OUT)('ammo crate review pictures + scale check (CRATE_PICTURES=
     const fmt3 = (a: number[]) => a.map(v => v.toFixed(2)).join('×');
     const zobj = {label: `zombie ${z.id}`, lines: [`zombie ${z.id} (reference)`, `${z.heightM.toFixed(2)} m tall · runtime scale ${z.scale.toFixed(2)}`], side: `zombie ${z.id}`,
       body: z.tris, loose: [], full: z.bounds, bb: null, plates: [], contact: null};
-    const cobj = {label: 'wheeled ammo crate', lines: ['wheeled ammo crate (hand truck + authored crate)', `${fmt3(full.size)} m (W×H×D) overall`,
+    const cobj = {label: 'wheeled ammo crate', lines: ['wheeled ammo crate (hand truck + Meshy crate)', `${fmt3(full.size)} m (W×H×D) overall`,
       `crate ${fmt3(cb.size)} · ${contact.state} · ${contact.clusterCount} contacts`], side: 'wheeled ammo crate',
       body, loose: [], full, bb: cb, plates: surf.plateaus.filter((p: {share: number; y: number}) => p.share >= 0.1 && p.y > 0.03).slice(0, 3), contact};
-    const sheet = await sc.renderSheet([zobj, cobj], path.join(OUT, 'scale-check-ammo-crate.png'), {ppm: 200, refs: true, title: 'scale check — wheeled ammo crate beside zombie lastshift'});
+    const sheet = await sc.renderSheet([zobj, cobj], path.join(OUT, 'scale-check-ammo-crate.png'), {ppm: 200, refs: true, title: 'scale check — wheeled ammo crate (Meshy) beside zombie lastshift'});
     const report = {
-      look: {...AMMO_CRATE_LOOK, lidOpenDeg: Math.round((AMMO_CRATE_LOOK.lidOpen * 180) / Math.PI)}, bounds: AMMO_CRATE_BOUNDS,
+      model: {url: AMMO_CRATE_MODEL.url, bytes: AMMO_CRATE_MODEL.bytes, tris: AMMO_CRATE_MODEL.tris, dims: AMMO_CRATE_MODEL.dims, textures: AMMO_CRATE_MODEL.textures},
+      look: {...AMMO_CRATE_LOOK, lidOpenDeg: Math.round((AMMO_CRATE_LOOK.lidOpen * 180) / Math.PI)}, bounds: AMMO_CRATE_BOUNDS, measured: AMMO_CRATE_MEASURED,
       overall: {size: full.size.map(r3), min: full.min.map(r3), max: full.max.map(r3)},
       crate: {size: cb.size.map(r3), min: cb.min.map(r3), max: cb.max.map(r3)},
       crateLidOpen: {size: ob.size.map(r3), min: ob.min.map(r3), max: ob.max.map(r3)},
       truck: {size: tb.size.map(r3), min: tb.min.map(r3), max: tb.max.map(r3), truckZ: r3(CART_LOOK.truckZ), plateTop: CART_LOOK.plateTop},
-      truckParts: partBounds, contact, surfaces: surf.plateaus, footprint: {radius: 0.36, height: 1.25},
-      cans: {canSize: kb.size.map(r3), turned: turn, stack: '2 x 1 x 3'},
+      contact, surfaces: surf.plateaus, footprint: {radius: 0.36, height: 1.25},
       zombie: {heightM: z.heightM, size: z.bounds.size.map(r3)}, sheet: sheet.file,
     };
     fs.writeFileSync(path.join(OUT, 'scale-check-ammo-crate.json'), JSON.stringify(report, null, 1));
-    console.log(JSON.stringify({overall: report.overall, crate: report.crate, contact: {state: contact.state, clusters: contact.clusterCount}, truckParts: partBounds}, null, 1));
+    console.log(JSON.stringify({overall: report.overall, crate: report.crate, crateLidOpen: report.crateLidOpen, contact: {state: contact.state, clusters: contact.clusterCount, points: contact.clusters ?? null}}, null, 1));
     expect(contact.state).toBe('grounded');
   }, 300000);
 });

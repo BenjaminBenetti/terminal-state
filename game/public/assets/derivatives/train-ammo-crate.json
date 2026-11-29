@@ -1,0 +1,199 @@
+{
+ "schema": "terminal-state-derivative-v1",
+ "id": "train-ammo-crate",
+ "what": "the wheeled ammo crate's body: an olive-drab steel ammunition crate (two front draw latches, side handles, corner guards, ribs) on the existing hand truck; train-equipment kind 'ammo-crate'",
+ "task": "studio-surface-military-base-meshy-auth-recovery-20261128-235333-01",
+ "parentTask": "studio-surface-military-base-20261128-204709-01",
+ "approval": {
+  "grant": "c7a87fae-7aca-461b-bf0b-21e29b956df7",
+  "reservation": "R003",
+  "note": "the user's Military Base Meshy grant; the lead made and accepted the one generation (this lane made no generation call)"
+ },
+ "accepted": true,
+ "route": "Codex native image_gen INITIAL design -> Meshy T2.5 image-to-3D (smart topology, 2K PBR), own PBR maps kept",
+ "conditioningImage": {
+  "sha256": "c3a64d7e6cd37e52f3ac5921f90f4602d693631fe62b6d70b5ba338c827210c6",
+  "bytes": 1848923,
+  "size": [
+   1254,
+   1254
+  ],
+  "file": "reference/tasks/surface-military-base-20261128-204709/gen/out/AMMO_CRATE-a1.png (raw original, outside Git)"
+ },
+ "meshy": {
+  "task": "01a22497-0b7b-77df-b27e-6266cebe1e14",
+  "recipe": "image-to-3d meshy-t2.5 smart-topology 2K PBR GLB",
+  "polycount": 12000
+ },
+ "source": {
+  "file": "reference/tasks/surface-military-base-20261128-204709/gen/raw/AMMO_CRATE-R003-01a22497-0b7b-77df-b27e-6266cebe1e14.glb (raw original, outside Git)",
+  "sha256": "7ab5c3f771af9d6a76b0d5624f460ce752e282badf12e86d0d3e18d1abea2aad",
+  "bytes": 8261552,
+  "triangles": 11443,
+  "extent": [
+   0.9575,
+   0.6147,
+   0.6367
+  ],
+  "textures": [
+   {
+    "size": [
+     2048,
+     2048
+    ],
+    "mime": "image/jpeg",
+    "bytes": 2459735
+   },
+   {
+    "size": [
+     2048,
+     2048
+    ],
+    "mime": "image/png",
+    "bytes": 2361492
+   },
+   {
+    "size": [
+     2048,
+     2048
+    ],
+    "mime": "image/png",
+    "bytes": 3001675
+   }
+  ]
+ },
+ "output": {
+  "file": "game/public/assets/models/train-ammo-crate.glb",
+  "url": "assets/models/train-ammo-crate.glb",
+  "sha256": "30dbed6438b18166b6b4e85706cf28f40b4c599869ba3f21260ae3127c94d30f",
+  "bytes": 628984,
+  "triangles": 11443,
+  "dims": [
+   0.56,
+   0.3595,
+   0.3724
+  ]
+ },
+ "scale": 0.584844,
+ "orientation": "Meshy native frame kept (no rotation): +Y up, the front (two draw latches, the stencil plate) = +Z",
+ "transform": "uniform scale to the runtime overall width 0.56 m (side handles included), grounded (min y = 0), centred on x / z, baked into the vertices; no geometry simplification",
+ "split": "the raw shells classified (never cut; no triangle added or removed): a shell whose centre lies above the lid seam (midway between the body rim and the lid band's lower edge) is the lid's; the open-topped body as generated",
+ "shells": {
+  "shells": 62,
+  "body": 38,
+  "lid": 24,
+  "lidTris": 1939,
+  "bodyTris": 9504
+ },
+ "convention": "metres at runtime size, +Y up, origin at the bottom centre of the bounds; +Z = the front. Nodes: ammo-crate-body (identity), ammo-crate-lid (origin on the hinge line along X at the lid's top-back edge; rotation.x negative opens it). On the hand truck the origin sits at (0, mountY, mountZ) in the dolly frame",
+ "measured": {
+  "size": {
+   "w": 0.56,
+   "h": 0.3595,
+   "d": 0.3724
+  },
+  "bounds": {
+   "x0": -0.28,
+   "x1": 0.28,
+   "y0": 0,
+   "y1": 0.3595,
+   "z0": -0.1862,
+   "z1": 0.1862
+  },
+  "body": {
+   "x0": -0.2532,
+   "x1": 0.2532,
+   "y0": 0.0029,
+   "y1": 0.2964,
+   "z0": -0.1679,
+   "z1": 0.1665
+  },
+  "seam": 0.2948,
+  "hinge": {
+   "y": 0.3595,
+   "z": -0.1742
+  },
+  "lidOpenDeg": 78,
+  "cavity": {
+   "x0": -0.2469,
+   "x1": 0.2469,
+   "y0": 0.0229,
+   "y1": 0.2964,
+   "z0": -0.1596,
+   "z1": 0.1605
+  },
+  "seatY": 0.0029,
+  "mountY": 0.0701,
+  "mountZ": 0.056,
+  "radius": 0.335
+ },
+ "onTruck": {
+  "clearance": 0.0042,
+  "tightestAt": {
+   "at": "body",
+   "x": 0.15,
+   "y": 0.371,
+   "truckZ": -0.134
+  },
+  "truckRadius": 0.395,
+  "topAboveFloor": 0.43,
+  "openLidTopAboveFloor": 0.764,
+  "frontPastPlate": 0.081,
+  "overhang": {
+   "x": 0.107,
+   "note": "the bottom runners straddle the nose plate; the body floor sits on it"
+  }
+ },
+ "measureMethod": {
+  "mountZ": "the truck's cooked model (assets/models/p7-hand-truck-t25.glb, at z -0.071268 in the dolly frame) sampled every 2 mm above its nose plate (top 0.073 m): frontmost z per 4 mm (x, y) cell; every sample of the crate — shut and the lid at every 6 deg up to 78 deg — stays 4 mm in front of it in its own and the neighbouring cells; rounded up to a millimetre",
+  "seatY": "the lowest crate sample over the nose plate's width (x -0.174 .. 0.173): the body's floor stands on the plate (mountY = plate top - seatY); the bottom runners hang beside it",
+  "radius": "largest plan distance from the dolly origin of the mounted crate's samples (limit 0.36 m)",
+  "cavity": "the body rim's plan extent inset 6 mm; floor 20 mm over the body's bottom; top = the rim (the runtime's plain dark liner)"
+ },
+ "texturePolicy": "Meshy maps kept channel for channel (base colour, packed metallic-roughness, normal), Lanczos downsize + JPEG: base 1024 px q85, metallic-roughness 512 px q85, normal 1024 px q90; no reprojection / retexture / repaint",
+ "textures": [
+  {
+   "slot": "baseColor",
+   "size": [
+    1024,
+    1024
+   ],
+   "mime": "image/jpeg",
+   "bytes": 112167,
+   "sha256": "fefa2fe3ca7d82f3fd1f7f69263151305d1cdbe73cb733c6367c0d7807e7bc09"
+  },
+  {
+   "slot": "metallicRoughness",
+   "size": [
+    512,
+    512
+   ],
+   "mime": "image/jpeg",
+   "bytes": 56362,
+   "sha256": "52c8ddb75aef6c253a6936b07559256605e581d99eee135bc4e83035dad9c556"
+  },
+  {
+   "slot": "normal",
+   "size": [
+    1024,
+    1024
+   ],
+   "mime": "image/jpeg",
+   "bytes": 90252,
+   "sha256": "c1fb5b17afc2ad797413d9eb78fc7026f5abb1c7827c89eb827fd3eb5e6b7368"
+  }
+ ],
+ "handTruck": {
+  "url": "assets/models/p7-hand-truck-t25.glb",
+  "sha256": "0af42f234fb10701aed95c0326453631f1ccfbc9e3b77ea9e02b8cd3022b7abd",
+  "bytes": 296240,
+  "dollyFrame": {
+   "truckZ": -0.071268,
+   "plateTop": 0.073,
+   "footprintRadius": 0.36
+  },
+  "note": "the existing approved hand truck the crate stands on (not changed by this cook)"
+ },
+ "licence": "AI-generated for this project under the existing provider accounts; prototype licensing status as the other Meshy assets — no blanket licence or commercial clearance implied (assets/CREDITS.md)",
+ "rebuild": "node tools/asset-pipeline/props/build-ammo-crate.mjs"
+}

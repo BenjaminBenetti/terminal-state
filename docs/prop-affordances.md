@@ -892,8 +892,10 @@ they sit outside the two audits; their classification is recorded here.
   - Tests: `tests/surface-cargo-kit.test.ts`; the recoverables and the truck: `tests/surface-cargo-{seed,mount,crossing,save}.test.ts`.
 - **Wheeled ammo crate** (task studio-surface-military-base-20261128-204709-01, lane CRATE; found at a version-3 district's Military
   Base, never crafted; `craft/equipment.ts` kind `ammo-crate`; look `world/ammoCrateLook.ts`; `docs/train-crafting.md` "Ammo crate"):
-  an olive steel ammunition crate strapped to the fuel dolly's hand truck. The crate is box geometry in the existing tiling
-  `paintedPanel` / `paintedSteel` / `plastic` sets, tinted (the processing exemption: no new model, image or texture).
+  an olive steel ammunition crate standing on the fuel dolly's hand truck. The crate is a Meshy model
+  (`assets/models/train-ammo-crate.glb`: image-to-3D from a Codex initial design, its own maps kept; cooked by
+  `tools/asset-pipeline/props/build-ammo-crate.mjs`). It replaces the earlier code-drawn box crate. Until the model arrives, or if
+  it fails to load, the unit is the measured stand-in box, never a crash.
   - Storage opens (rule 1): a tap of [E] swings its hinged lid up 78° (`ammo-crate-lid`) and opens the shared store view over its
     12 slots ("Ammo crate · Ammunition only · finite, never restocked"). Its slots take ammunition only, any caliber, by category
     (`slotKind: 'ammo'`). Anything else is refused with the reason.
@@ -905,16 +907,17 @@ they sit outside the two audits; their classification is recorded here.
     bullet stops on it with a shove by its 85 kg. It rides lifts, can be secured on the truck's bed points, and crosses with the
     player while grabbed: through an Office / Mall connector tube the tube carries it (`docs/train-crafting.md` "Through a
     connector tube"), as it does any grabbed device. One sleeping kinematic body on the fuel cart's controller. The drag footprint
-    is the dolly's (radius 0.36 m, height 1.25 m); every crate box corner lies inside that radius.
-  - No baked clutter (rule 4): the ribs, corner brackets, hinge knuckles, straps and latches are the crate's permanent parts. The
-    rounds are stacks in its slots, never meshes.
+    is the dolly's (radius 0.36 m, height 1.25 m); every part of the crate lies within 0.335 m of the dolly's centre.
+  - No baked clutter (rule 4): the ribs, corner guards, side handles and draw latches are the crate's permanent parts. The model's
+    cavity is empty (checked), and a plain dark liner lines it. The rounds are stacks in its slots, never meshes.
   - Scale (rule 5): `CRATE_PICTURES=<dir> vitest run tests/ammo-crate-look.preview.test.ts` renders it through
     `scale-check.mjs renderSheet` at its runtime transform on the truck, viewed beside zombie lastshift (1.78 m, runtime scale 1).
-    W × H × D overall is 0.568 × 1.20 × 0.573 m; the truck's handle is the 1.20 m. The crate (with brackets and straps) is
-    0.568 × 0.494 × 0.428 m, and its sheet-steel body 0.50 × 0.46 × 0.32 m. It sits on the nose plate (0.073 m), its lid top at
-    0.567 m (knee to thigh on the zombie), 0.857 m with the lid open. It stands grounded on the truck's two wheels (2 contacts at
-    x ±0.213 m, span 0.486 m). `tests/ammo-crate-look.test.ts` checks that it clears the truck's wheels and uprights, shut, half
-    open and open.
+    W × H × D overall is 0.56 × 1.20 × 0.563 m; the truck's handle is the 1.20 m. The crate (with handles, latches and corner
+    guards) is 0.56 × 0.36 × 0.372 m, and its body 0.506 × 0.294 × 0.334 m. Its floor rests on the nose plate (0.073 m). Its lid
+    top is at 0.43 m (below the knee on the zombie), and 0.764 m with the lid open. It stands grounded on the truck's two wheels
+    (2 contacts at x −0.212 / +0.214 m, span 0.486 m). `tests/ammo-crate-look.test.ts` checks:
+    - the floor rests on the plate (vertical rays every 2 cm: within 0.5 mm);
+    - every part clears the truck's wheels and uprights by more than 1 mm, shut, half open and open (4.3 mm measured).
   - Where it stands: on lane GEN's base (`gen/surface/rooms/base.ts`), two on the armory vault floor and one on the motor-pool bay
     floor, each at the centre of a 2 m square kept clear of dressing. `tests/ammo-crate-base.test.ts` checks nine real version-3
     districts (three per host). Each crate must stand on free floor: the footprint on floor at its height, nothing pushing its

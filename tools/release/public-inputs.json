@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "assets/CREDITS.md",
-      "bytes": 104160,
-      "sha256": "e2566eb18459f2d8fcaa3c398c477a52a53eb8d0d1609fc1e841f26ee319addc"
+      "bytes": 105409,
+      "sha256": "917b1ff30cbcb1b237790e2c9d9d9a3cf2f8291d30ccc06636a8c385b7c6e030"
     },
     {
       "path": "assets/audio/NOTICE.md",
@@ -3194,6 +3194,11 @@
       "sha256": "7a368e16e106fc732340aa5ed0804105ffdb9ed4386d49430435eae4a61fcbcd"
     },
     {
+      "path": "assets/derivatives/train-ammo-crate.json",
+      "bytes": 6424,
+      "sha256": "78eba6e63a45f2858e43026df3c5efa1ad3f7dff1713a227cb2c852658e4bfa7"
+    },
+    {
       "path": "assets/derivatives/train-armor-makeover-20261113.json",
       "bytes": 20568,
       "sha256": "74d5f8084f2f8361ff04275ec2d7241d0dceab5f6710070beca431ae141261d2"
@@ -5692,6 +5697,11 @@
       "path": "assets/models/tech-display-t25.glb",
       "bytes": 500576,
       "sha256": "014bc3ef3c6cbc59661b6d51f85f556afd608e33678a058a01ce8261b8e3208e"
+    },
+    {
+      "path": "assets/models/train-ammo-crate.glb",
+      "bytes": 628984,
+      "sha256": "30dbed6438b18166b6b4e85706cf28f40b4c599869ba3f21260ae3127c94d30f"
     },
     {
       "path": "assets/models/train-armor-end.glb",

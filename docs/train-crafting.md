@@ -334,10 +334,13 @@ Meshy T2.5 derivatives of Codex design images, `world/grenadeModels.ts`).
 - **Finite.** Its rounds are rolled once, on the district's first build, from a named table (`items/lootTables.ts
   AMMO_CRATE_LOOT`, see `docs/loot-tables.md` "Military Base ammo crates"). Nothing refills it: not a revisit, not an emptied
   crate, not a save, Continue or Retry.
-- **Look.** It is built in code from boxes (`world/ammoCrateLook.ts`): a body with ribs, corner brackets, a hinged lid
-  (`ammo-crate-lid`, opens 78°), two straps and latches. It uses the existing tiling `paintedPanel`, `paintedSteel` and `plastic`
-  sets, tinted (olive 0x666b4c, steel 0x8a8f94, strap 0x1d1e1b). No new image or model. The lid opens with the store view, like
-  the chest's.
+- **Look.** The crate is a Meshy model (`assets/models/train-ammo-crate.glb`, `world/ammoCrateLook.ts`). It is an olive-drab steel
+  crate with two front draw latches, side handles and corner guards, and it keeps the Meshy texture maps. It stands on the
+  existing hand truck's nose plate with its latched front facing out. The lid is the model's own `ammo-crate-lid` node, hinged at
+  the top back edge. It opens 78° when the store view opens, like the chest's lid. A plain dark liner lines the empty cavity. The
+  model loads with the car's other models at every station that parks the train, and with the district cargo on the Surface.
+  Until it arrives (or if it fails to load), the unit is drawn as the measured stand-in box like every module, and it is rebuilt
+  in place when the model arrives.
 
 ### Through a connector tube (any grabbed device)
 
@@ -395,9 +398,17 @@ belongs to the station it was left in. One mechanism covers every kind; the code
   `game/public/assets/derivatives/train-equipment.json`.
 - The chest reuses the Lockbox model at 0.8 scale. The devices reuse the fuel dolly's hand truck. Sockets, lamps and cables are
   plain geometry with plain materials; the cable reuses the fuel hose.
-- The ammo crate reuses the hand truck too. Its crate is box geometry in the existing `paintedPanel`, `paintedSteel` and
-  `plastic` sets (`world/ammoCrateLook.ts`). No new model, image or texture. `tests/ammo-crate-look.test.ts` checks that it
-  clears the truck's wheels and uprights, shut and open.
+- The ammo crate reuses the hand truck too. Its crate is a Meshy model (image-to-3D from a Codex initial design) that keeps its own
+  texture maps (base colour 1024 px, metallic-roughness 512 px, normal 1024 px, JPEG).
+  `tools/asset-pipeline/props/build-ammo-crate.mjs` cooks it into `game/public/assets/models/train-ammo-crate.glb` (11,443
+  triangles, 0.56 × 0.36 × 0.37 m) and writes the measurements the game reads (`game/src/assets/ammoCrate.generated.ts`). The
+  cook splits the lid off as its own node without cutting or adding triangles, and measures the mount against the hand truck's
+  cooked model. Credits and provenance: `game/public/assets/CREDITS.md`, `game/public/assets/derivatives/train-ammo-crate.json`.
+  `tests/ammo-crate-look.test.ts` checks:
+  - the floor rests on the nose plate;
+  - every part clears the truck's wheels and uprights by more than 1 mm, shut and through the lid's stroke (4.3 mm measured);
+  - the crate stays inside the dolly's footprint circle;
+  - the stand-in is used until the model arrives.
 - The turret may only fire over the real roof. `tools/asset-pipeline/train/measure-train-roof.mjs` measures the cooked car shell
   and writes `game/src/assets/trainRoof.generated.ts`. Re-run it if the shell model changes (`--check` compares).
 - Sounds are existing cues. No new audio.
