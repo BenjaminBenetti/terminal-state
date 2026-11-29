@@ -167,10 +167,14 @@ export interface OutdoorRules {
   footprints: readonly SRect[];
   /** The playable boundary (the 8 x 8 footprint). */
   extent: SRect;
+  /** (district v3) The clear lobes beyond it (the Military Base's road corridor and compound, `boundary.lobes`): playable too, so the
+   *  base's own spawn zones (gen/surface/baseLayout.ts spawnZones) are not refused as outside the extent. Absent / empty before v3. */
+  lobes?: readonly SRect[];
 }
 
 export function outdoorRulesOf(s: SurfaceInfo): OutdoorRules {
-  return {zones: s.outdoor.spawnZones.filter(z => z.weight > 0 && z.x1 > z.x0 && z.z1 > z.z0), safe: s.outdoor.safe ?? null, footprints: s.buildings.map(b => b.footprint), extent: s.extent};
+  return {zones: s.outdoor.spawnZones.filter(z => z.weight > 0 && z.x1 > z.x0 && z.z1 > z.z0), safe: s.outdoor.safe ?? null, footprints: s.buildings.map(b => b.footprint), extent: s.extent,
+    ...(s.boundary?.lobes?.length ? {lobes: s.boundary.lobes} : {})};
 }
 
 const inRect = (r: SRect, x: number, z: number, pad = 0): boolean => x >= r.x0 - pad && x <= r.x1 + pad && z >= r.z0 - pad && z <= r.z1 + pad;
@@ -289,7 +293,7 @@ export class OutdoorReplenisher<A extends ReplenishActor> {
   check(v: Viewer, x: number, z: number): {ok: true; at: Standable} | {ok: false; why: string} {
     const R = this.rules, d = Math.hypot(x - v.x, z - v.z);
     if (d < REPLENISH.spawnMin || d > REPLENISH.spawnMax) return {ok: false, why: 'distance'};
-    if (!inRect(R.extent, x, z, -1)) return {ok: false, why: 'extent'};
+    if (!inRect(R.extent, x, z, -1) && !(R.lobes ?? []).some(r => inRect(r, x, z, -1))) return {ok: false, why: 'extent'};
     if (R.zones.length && !R.zones.some(r => inRect(r, x, z))) return {ok: false, why: 'zone'};
     if (R.safe && inRect(R.safe, x, z, REPLENISH.clearR)) return {ok: false, why: 'safe'};
     if (R.footprints.some(r => inRect(r, x, z, REPLENISH.clearR))) return {ok: false, why: 'building'};
