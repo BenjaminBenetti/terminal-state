@@ -377,7 +377,7 @@ export function layoutPlanningLabels(m: PlanningMap): MapLabelLayout {
       const runs = [row(mk.z)], dz = h * 1.8;
       for (let k = 1; zr && mk.z - k * dz >= zr.z0 + h / 2; k++) runs.push(row(mk.z - k * dz), row(mk.z + k * dz));
       // (no room across it: beside the plot, as any label)
-      reqs.push({req: {id: mk.id, ax: mk.x, az: mk.z, anchor: zr ? {...zr} : boxAt(mk.x, mk.z, 0.5, 0.5), w, h, dirs: AROUND_S, street: {name: `zone:${mk.id}`, runs}},
+      reqs.push({req: {id: mk.id, ax: mk.x, az: mk.z, anchor: zr ? {...zr} : boxAt(mk.x, mk.z, 0.5, 0.5), w, h, dirs: AROUND_S, street: {name: `zone:${mk.id}`, runs, spaced: true}},
         label: {id: mk.id, kind: 'zone', markers: [mk.id], lines: [{text: mk.label, font: f, fill: MAP_BASE_STYLE.zone, w}], align: 'middle', vertical: false, colour: MAP_BASE_STYLE.zone}});
     }
     for (const mk of m.markers) {
@@ -523,7 +523,7 @@ export function renderPlanningSvg(m: PlanningMap): string {
   });
   if (edges.length) out.push(`<path class="spm-fog-edge" d="${edges.join('')}" fill="none" stroke="${MAP_FOG.edge}" stroke-width="${MAP_FOG.edgeWidth}" stroke-opacity="${MAP_FOG.edgeOpacity}" stroke-dasharray="${MAP_FOG.edgeDash}"/>`);
   // (v3, lane MAP) the district's outline: plain margin paper beyond it (white in the multiply blend: the paper itself), its neat line
-  if (m.frame && m.outline) out.push(outlineSvg(m.frame, m.outline));
+  if (m.frame && m.outline) out.push(outlineSvg(maskFrame(m.frame, m.fog), m.outline));
   // street names (over the fog: the city plan is printed), placed
   out.push(`<g class="spm-street-names" ${HALO}>`);
   for (const L of Lay.labels) if (L.kind === 'street' || L.kind === 'zone') out.push(labelSvg(L)); // (v3: + the base's zones, named in place)
@@ -609,6 +609,11 @@ function baseWorksSvg(b: MapBase): string {
   }
   out.push('</g>');
   return out.join('');
+}
+
+/** (v3) The area the margin paper covers: the frame, and the fog grid's last part-cells past its far edges (whole 8 m cells). */
+function maskFrame(f: SRect, F: PlanningMap['fog']): SRect {
+  return {x0: Math.min(f.x0, F.x0), z0: Math.min(f.z0, F.z0), x1: Math.max(f.x1, F.x0 + F.w * F.cell), z1: Math.max(f.z1, F.z0 + F.h * F.cell)};
 }
 
 /** The sheet beyond the district's outline as plain margin paper, and the outline's neat line. */
@@ -777,7 +782,7 @@ export function drawPlanningCanvas(ctx: MapCtx, m: PlanningMap, px: number): {sc
   ctx.globalAlpha = 1;
   // (v3) the sheet beyond the district's outline is plain paper, the outline its neat line
   if (m.frame && m.outline) {
-    const sh = outlineShape(m.frame, m.outline);
+    const sh = outlineShape(maskFrame(m.frame, m.fog), m.outline);
     ctx.fillStyle = PAPER;
     for (const q of sh.outside) R(q, 'fill');
     ctx.strokeStyle = MAP_BASE_STYLE.outline;
@@ -847,7 +852,9 @@ export function drawPlanningCanvas(ctx: MapCtx, m: PlanningMap, px: number): {sc
     const roleOf = new Map(Bs.buildings.map(q => [q.id, q.role]));
     for (const role of MAP_BASE_STYLE.tableRoles) for (const mk of m.markers) if (mk.kind === 'destination' && mk.base && mk.ref.type === 'building' && roleOf.get(mk.ref.id) === role) destName(mk, {});
   }
-  const lab = placeLabels(reqs, obstacles, {x0: pad, z0: pad, x1: px - pad, z1: px - pad}, [], s);
+  // (v3: the names keep to the centred frame — the grid references stand in the margin round it, as on a v2 copy)
+  const sheetB: LBox = m.frame ? {x0: Math.max(pad, X(E.x0)), z0: Math.max(pad, Y(E.z0)), x1: Math.min(px - pad, X(E.x1)), z1: Math.min(px - pad, Y(E.z1))} : {x0: pad, z0: pad, x1: px - pad, z1: px - pad};
+  const lab = placeLabels(reqs, obstacles, sheetB, [], s);
   ctx.font = `bold ${fs}px Arial, sans-serif`;
   for (const p of lab.placed) {
     const t = texts.get(p.id)!, b = p.box, pf = fonts.get(p.id);

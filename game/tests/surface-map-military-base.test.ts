@@ -25,7 +25,7 @@ import {createRun} from '../src/run/runState';
 import {EXPLORE, SURFACE_LIFE_LANE, exploreGridFor, isExplored, markDisc} from '../src/world/surface/mapExplore';
 import {buildPlanningMap, gridLines, mapFrame, mapOutline, mapSignature, outlineShape, placeAt, refHolds, type MapState, type PlanningMap} from '../src/world/surface/mapModel';
 import {MAP_WRAP, baseSymbols, drawPlanningCanvas, layoutPlanningLabels, renderPlanningSvg, sheetBox, type MapCtx} from '../src/world/surface/mapDraw';
-import {LINE, overlaps, wrapText, type LBox} from '../src/world/surface/mapLabels';
+import {LABEL_RINGS, LINE, crowds, overlaps, textWidth, wrapText, type LBox} from '../src/world/surface/mapLabels';
 import {SurfaceMapRuntime} from '../src/world/surface/mapRuntime';
 
 type Host = 'subway' | 'office' | 'mall';
@@ -257,7 +257,11 @@ describe('Surface Run planning map: the Military Base of a version 3 district', 
       for (let i = 0; i < L.labels.length; i++) {
         const a = L.labels[i].placed.box;
         expect(within(F, a), `${key} ${L.labels[i].id} on the frame`).toBe(true);
-        for (let j = i + 1; j < L.labels.length; j++) expect(overlaps(a, L.labels[j].placed.box), `${key} ${L.labels[i].id} x ${L.labels[j].id}`).toBe(false);
+        for (let j = i + 1; j < L.labels.length; j++) {
+          expect(overlaps(a, L.labels[j].placed.box), `${key} ${L.labels[i].id} x ${L.labels[j].id}`).toBe(false);
+          // (level text — a zone's name too — keeps a word space and more from other level text: never read as one phrase)
+          if (L.labels[i].kind !== 'street' && L.labels[j].kind !== 'street') expect(crowds(a, L.labels[j].placed.box, LABEL_RINGS.apartX, LABEL_RINGS.apartZ), `${key} ${L.labels[i].id} crowds ${L.labels[j].id}`).toBe(false);
+        }
         for (const ic of L.icons) expect(overlaps(a, ic.box), `${key} ${L.labels[i].id} over ${ic.id}`).toBe(false);
         for (const sb of syms) expect(overlaps(a, sb.box), `${key} ${L.labels[i].id} over ${sb.id}`).toBe(false);
         for (const f of L.fixed) expect(overlaps(a, f), `${key} ${L.labels[i].id} over fixed text`).toBe(false);
@@ -312,9 +316,15 @@ describe('Surface Run planning map: the Military Base of a version 3 district', 
         const x0 = t.align === 'left' ? t.x : t.align === 'right' ? t.x - t.w! : t.x - t.w! / 2;
         return {x0, z0: t.y - t.size * LINE.ascent, x1: x0 + t.w!, z1: t.y + t.size * LINE.descent};
       };
+      // the names inside the centred frame; the grid references (drawn without a width) in the margin round it, clear of every name
+      const fw = (F.x1 - F.x0) * out.scale, fh = (F.z1 - F.z0) * out.scale, pad = 1024 * 0.05;
+      const frame = {x0: pad + (1024 - pad * 2 - fw) / 2, z0: pad + (1024 - pad * 2 - fh) / 2, x1: pad + (1024 - pad * 2 + fw) / 2, z1: pad + (1024 - pad * 2 + fh) / 2};
+      const refs = texts.filter(t => t.w === undefined).map(t => { const w = textWidth(t.t, {size: t.size, bold: true}); return {x0: t.x - w / 2, z0: t.y - t.size * LINE.ascent, x1: t.x + w / 2, z1: t.y + t.size * LINE.descent}; });
+      expect(refs.length, key).toBe(m.grid.cols.length + m.grid.rows.length);
       for (let i = 0; i < labels.length; i++) {
-        expect(within({x0: 0, z0: 0, x1: 1024, z1: 1024}, box(labels[i])), `${key} ${labels[i].t} on the sheet`).toBe(true);
+        expect(within(frame, box(labels[i]), 1e-6), `${key} ${labels[i].t} in the frame`).toBe(true);
         for (let j = i + 1; j < labels.length; j++) expect(overlaps(box(labels[i]), box(labels[j])), `${key} ${labels[i].t} x ${labels[j].t}`).toBe(false);
+        for (const r of refs) expect(overlaps(box(labels[i]), r), `${key} ${labels[i].t} over a grid reference`).toBe(false);
       }
       const shown = labels.map(t => t.t);
       expect(shown, key).toContain(s.base!.name.toUpperCase());
