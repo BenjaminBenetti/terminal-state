@@ -104,6 +104,8 @@ export async function loadRuntime() {
     // task studio-surface-run-opus-rebuild-20261116-020827-01 (lane KIT): the Surface Run kit — its procedural triangle meshes, wreck models, crate
     `export {surfaceKitMesh, KIT_MAT_RGB} from '${G}/gen/surface/kitMesh';`,
     `export {isSurfaceKind, isSurfaceDrawnKind, isSurfaceWreckKind, SURFACE_WRECK_MODEL} from '${G}/gen/surface/kinds';`,
+    // (task studio-surface-military-base-20261128-204709-01, auth-recovery continuation, lane KIT): the Military Base's model kinds
+    `export {isSurfaceBaseModelKind, SURFACE_BASE_MODEL, surfaceBaseModelParts} from '${G}/gen/surface/kinds';`,
   ].join('\n');
   const bundle = await rolldown({
     input: 'scale-check-entry', platform: 'node', logLevel: 'silent',
@@ -156,6 +158,15 @@ export async function resolveKind(kind, variantArg = 0) { // (+ variantArg: lane
   if (rt.isSurfaceWreckKind?.(kind)) {
     const m = rt.SURFACE_WRECK_MODEL[kind], file = path.join(PUBLIC, m.url);
     if (fs.existsSync(file)) return {kind, file, path: 'Surface Run wreck (world/surface/kit.ts instanceModel box fit)', fit: {type: 'box', ...box}, turn: false, lift: 0, def, modelKey: m.key};
+  }
+  // (task studio-surface-military-base-20261128-204709-01, auth-recovery continuation, lane KIT) a Military Base model kind: the variant's
+  // cooked GLB node at each part offset, scale 1 — exactly world/surface/kit.ts drawBaseModel (gen/surface/kinds.ts surfaceBaseModelParts;
+  // the HESCO section's two cells) — plus the windsock's procedural mast (its kit mesh)
+  if (rt.isSurfaceBaseModelKind?.(kind)) {
+    const m = rt.SURFACE_BASE_MODEL[kind], file = path.join(PUBLIC, m.url), parts = rt.surfaceBaseModelParts(kind, variantArg);
+    if (fs.existsSync(file)) return {kind, file, baseModel: {parts, mast: rt.isSurfaceDrawnKind(kind) ? rt.surfaceKitMesh(kind, variantArg) : null},
+      path: `Surface Run base model (world/surface/kit.ts drawBaseModel: node ${parts.node} x ${parts.at.length}, scale 1${rt.isSurfaceDrawnKind(kind) ? ' + the kit-mesh mast' : ''})`,
+      fit: null, turn: false, lift: 0, def, modelKey: m.key, notes: ['the cooked prop frame (no runtime fit)']};
   }
   if (rt.isSurfaceDrawnKind?.(kind)) {
     return {kind, file: path.join(GAME, 'src/gen/surface/kitMesh.ts'), mesh: rt.surfaceKitMesh(kind, variantArg), path: `Surface Run kit mesh (gen/surface/kitMesh.ts, variant ${variantArg}; world/surface/kit.ts)`,
@@ -263,6 +274,22 @@ function kitMeshModel(kind, mesh, def, rgbOwn) {
     for (let i = 0; i + 2 < q.idx.length; i += 3) tris.push({p: [v(q.idx[i]), v(q.idx[i + 1]), v(q.idx[i + 2])], uv: null, img: null, bc, blend: false, name: `${kind}/${m}`});
   }
   return {file: `procedural:${kind}`, tris, fitBox: {min: [-def.w / 2, 0, -def.d / 2], max: [def.w / 2, def.h, def.d / 2]}};
+}
+
+/**
+ * (task studio-surface-military-base-20261128-204709-01, auth-recovery continuation, lane KIT) A Military Base model kind as the runtime
+ * draws it: the variant's GLB node at each part offset (scale 1: the cook baked the prop frame), + the windsock's kit-mesh mast. Its fit box
+ * is symmetric about the origin so applyTransform's centring / grounding is the identity.
+ */
+async function baseModelComposite(kind, file, bm, def, rgbOwn) {
+  const src = await loadModel(file);
+  const own = src.tris.filter(t => t.name.split('/')[0] === bm.parts.node);
+  if (!own.length) throw new Error(`${file}: no node '${bm.parts.node}'`);
+  const tris = [];
+  for (const [ox, oy, oz] of bm.parts.at) for (const t of own) tris.push({...t, p: t.p.map(q => [q[0] + ox, q[1] + oy, q[2] + oz])});
+  if (bm.mast) tris.push(...kitMeshModel(kind, bm.mast, def, rgbOwn).tris);
+  const b = boundsOf(tris), rx = Math.max(-b.min[0], b.max[0]), rz = Math.max(-b.min[2], b.max[2]);
+  return {file, tris, fitBox: {min: [-rx, 0, -rz], max: [rx, b.max[1], rz]}};
 }
 
 /** Kind sets for --batch / --list. */
@@ -706,7 +733,8 @@ export async function measureProp(spec) {
   }
   const file = spec.model ?? spec.file ?? base.file;
   // (lane CACHE, R5) an authored procedural purpose shape: its box parts, unless a --model GLB is swapped in
-  const model = base.mesh && !spec.model ? kitMeshModel(spec.kind, base.mesh, base.def, (await loadRuntime()).KIT_MAT_RGB) // (lane KIT: the Surface Run kit's triangles)
+  const model = base.baseModel && !spec.model ? await baseModelComposite(spec.kind, file, base.baseModel, base.def, (await loadRuntime()).KIT_MAT_RGB) // (lane KIT: a base model kind)
+    : base.mesh && !spec.model ? kitMeshModel(spec.kind, base.mesh, base.def, (await loadRuntime()).KIT_MAT_RGB) // (lane KIT: the Surface Run kit's triangles)
     : base.parts && !spec.model ? partsModel(spec.kind, base.parts, base.def, base.accent) : await loadModel(path.resolve(file));
   const o = {
     fit: spec.fit ?? base.fit ?? null, scale: spec.scale ?? null,

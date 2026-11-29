@@ -28,7 +28,7 @@ import type {LightPlacement, PickupPlacement, Side, SignPlacement, ZombieSpawn} 
 import type {PropPlacement} from '../props';
 import type {LevelLink} from '../levels';
 import {cellsOfBox} from '../placeKit';
-import {SR_BOOM_BROKEN, SR_BOOM_RAISED} from './kinds';
+import {SR_BOOM_BROKEN, SR_BOOM_RAISED, SURFACE_PROP_DEFS} from './kinds';
 import type {SPose, SRect, SurfaceBase, SurfaceBaseRole, SurfaceBaseZone, SurfaceBuilding, SurfaceLot, SurfaceNote, SurfaceStreet, SurfaceWindowSpan} from './surfaceTypes';
 import type {SurfaceFacadeId} from './facades';
 import {crArea, type CR, type CityFrame} from './cityFrame';
@@ -351,6 +351,30 @@ export function buildBase(c: BaseBuildIn): BaseBuildOut {
   const sock = F.world(gc + hp.a[1] - 3, hp.d[0] + 3);
   put('srWindsock', sock.x, sock.z, ROT_X[F.side('hi')], {role: 'base-helipad', floorTol: 0.2});
   const pad = F.world(gc + (hp.a[0] + hp.a[1]) / 2, (hp.d[0] + hp.d[1]) / 2);
+  // --- (auth-recovery continuation, lane KIT) the Meshy wrecks: the crashed helicopter BESIDE the pad (off its 20 m square: the pad stays
+  // readable) and one or two wrecked utility trucks continuing the motor pool's bay row (off the drive, the loading lane / box and every
+  // dolly route). Each on its own stream, placed after every other prop (no earlier stream draws move); the first slot that fits wins.
+  const heli = rng.fork('heli-wreck');
+  const nose = heli.chance(0.5), padA = gc + (hp.a[0] + hp.a[1]) / 2, padD = (hp.d[0] + hp.d[1]) / 2, padHalf = 20 / CELL / 2;
+  const heliOff = padHalf + SURFACE_PROP_DEFS.srHeliWreck.d / CELL / 2 + 0.6; // the wreck's half depth (its blades) + a little clearance
+  const heliSlots = heli.shuffle([
+    {at: F.world(padA, padD + heliOff), rot: ROT_X[F.side(nose ? 'hi' : 'lo')]}, // beyond the pad, lengthwise along a
+    {at: F.world(padA + heliOff, padD), rot: ROT_X[F.side(nose ? 'front' : 'back')]}, // beside it (hi), lengthwise along d
+    {at: F.world(padA - heliOff, padD), rot: ROT_X[F.side(nose ? 'front' : 'back')]}, // beside it (lo)
+  ]);
+  const firstFit = (kind: string, slots: readonly {at: {x: number; z: number}; rot: number}[], role: string, n = 1) => {
+    let placed = 0;
+    for (const s of slots) if (placed < n && op.fits(kind, s.at.x, s.at.z, s.rot, {floorTol: 0.2}) !== null && put(kind, s.at.x, s.at.z, s.rot, {role, floorTol: 0.2})) placed++;
+    if (!placed && slots.length) put(kind, slots[0].at.x, slots[0].at.z, slots[0].rot, {role, floorTol: 0.2}); // (records the miss)
+  };
+  firstFit('srHeliWreck', heliSlots, 'base-helipad');
+  const hv = rng.fork('utility-truck-wreck');
+  const hvSlots = hv.shuffle([
+    {at: F.world(gc - 104 + 5 * 13, 66 + hv.int(-2, 2)), rot: ROT_X[F.side(hv.chance(0.5) ? 'front' : 'back')]}, // the bay row's next two bays
+    {at: F.world(gc - 104 + 6 * 13, 66 + hv.int(-2, 2)), rot: ROT_X[F.side(hv.chance(0.5) ? 'front' : 'back')]},
+    {at: F.world(gc - 70 + hv.int(-4, 4), 34), rot: ROT_X[F.side(hv.chance(0.5) ? 'lo' : 'hi')]}, // abandoned across the open hardstand
+  ]);
+  firstFit('srWreckHumvee', hvSlots, 'base-parked', hv.int(1, 2));
   // --- enemies: the interiors' + inside-fence patrols (armored 10-18 in all), a few ordinary -------------------------------------------
   const zombies: ZombieSpawn[] = [...inner.zombies];
   const armored: number[] = [];
