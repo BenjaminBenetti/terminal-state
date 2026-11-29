@@ -35,7 +35,7 @@ describe('the Military Base kit in real v3 districts (lane KIT)', () => {
       // the helicopter beside the pad
       const heli = L.props.filter(p => p.kind === 'srHeliWreck');
       expect(heli, tag).toHaveLength(1);
-      const hp = base.helipad, padSq: SRect = {x0: hp.x - hp.size / 2, x1: hp.x + hp.size / 2, z0: hp.z - hp.size / 2, z1: hp.z + hp.size / 2};
+      const hp = base.helipad!, padSq: SRect = {x0: hp.x - hp.size / 2, x1: hp.x + hp.size / 2, z0: hp.z - hp.size / 2, z1: hp.z + hp.size / 2};
       const hb = boxOf(heli[0]);
       expect(overlap(hb, padSq), `${tag}: the helicopter off the pad`).toBe(false);
       expect(inside(zone('helipad'), hb, 1.0), `${tag}: the helicopter beside the pad, in the helipad lot`).toBe(true);
@@ -55,6 +55,10 @@ describe('the Military Base kit in real v3 districts (lane KIT)', () => {
         expect(g.blocked[cy * g.w + cx], `${tag}: ${p.kind} blocks its cells`).toBe(1);
         expect(p.blocksSight, p.kind).toBe(true);
       }
+      // the measured boxes still fit their slots: the four corner towers, the gate's post and booth, the windsock, the fence / racks / bunks
+      const count = (k: string) => L.props.filter(p => p.kind === k).length;
+      expect([count('srWatchtower'), count('srBoomGate'), count('srGuardBooth'), count('srWindsock')], tag).toEqual([4, 1, 1, 1]);
+      for (const k of ['srHesco', 'srWeaponRack', 'srBunkBed']) expect(count(k), `${tag} ${k}`).toBeGreaterThan(0);
       // the finds lie on the racks' measured shelves
       const racks = L.props.filter(p => p.kind === 'srWeaponRack');
       expect(racks.length, `${tag}: armory racks`).toBeGreaterThan(0);
@@ -70,7 +74,8 @@ describe('the Military Base kit in real v3 districts (lane KIT)', () => {
       }
       expect(onShelf, `${tag}: finds on a rack shelf`).toBe(base.finds.length);
       console.log(`${tag}: heli ${f1(heli[0].x)},${f1(heli[0].z)} rot ${heli[0].rot.toFixed(2)} (pad ${f1(hp.x)},${f1(hp.z)}); ` +
-        `trucks ${trucks.map(t => `${f1(t.x)},${f1(t.z)} rot ${t.rot.toFixed(2)}`).join(' / ')}; racks ${racks.length}, finds on shelves ${onShelf}/${base.finds.length} ` +
+        `trucks ${trucks.map(t => `${f1(t.x)},${f1(t.z)} rot ${t.rot.toFixed(2)}`).join(' / ')}; hesco ${count('srHesco')} bunks ${count('srBunkBed')} ` +
+        `racks ${racks.length}, finds on shelves ${onShelf}/${base.finds.length} ` +
         `(y ${[...new Set(base.finds.map(i => (L.pickups[i].y - racks[0].y).toFixed(3)))].join(' / ')})`);
     }, 120_000);
   }

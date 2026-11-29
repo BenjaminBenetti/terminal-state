@@ -447,16 +447,17 @@ export const SURFACE_SCALE: Readonly<Record<SurfaceKind, string>> = {
   srWreckCar: '4.60 x 1.306 x 1.781 m; grounded (rims / sills, base 0)',
   srWreckArmyTruck: '7.60 x 3.259 x 2.867 m; grounded (tyres, base 0.003); canvas top 3.13 m',
   srWreckBus: '9.36 x 3.387 x 2.934 m (the 12 m catalogue file x 0.78); grounded (tyres, base 0); ~1 m wheels, roof 3.2 m',
-  // (task studio-surface-military-base-20261128-204709-01, lane KIT) designed boxes; the scale-check numbers replace these (step 6)
-  srHesco: '2.10 x 1.40 x 1.05 m (design; scale check pending); two 1.05 m cells, chest-high cover',
+  // (task studio-surface-military-base-20261128-204709-01, lane KIT; auth-recovery continuation: the Meshy models, scale check 2026-11-29
+  // beside zombie lastshift x 1.0, front + side viewed)
+  srHesco: '2.10 x 1.26 x 1.05 m (two 1.05 x 1.26 x 1.046 model cells); grounded (8 contacts, span 2.10 x 1.05, base 0); sand top 1.25 m: chest-high cover on the zombie',
   srConcertina: '3.00 x 0.90 x 0.90 m (design; scale check pending); 0.86 m coil on two pickets',
-  srWatchtower: '3.20 x 8.00 x 3.20 m (design; scale check pending); platform deck 5.1 m, rail top 5.72 m, roof 7.6-8.0 m',
-  srBoomGate: '0.60 x 1.25 x 0.60 m post (design; scale check pending); raised arm visual only to ~5.6 m',
-  srGuardBooth: '2.20 x 2.80 x 2.20 m (design; scale check pending); sill 1.05 m, roof 2.6-2.8 m',
+  srWatchtower: '3.61 x 8.00 x 3.43 m with the roof (the leg footprint = the box 3.21 x 3.00); grounded (40 contacts on the four footing pads, span 3.21 x 3.00); platform deck 5.22 m, sandbag rail to ~6.1 m, roof 7.9-8.0 m; ladder on the back face',
+  srBoomGate: 'post box 0.63 x 1.39 x 0.49 m; raised 1.10 x 3.87 x 0.49 m, broken 0.78 x 2.20 x 0.49 m (the arm visual only: out of the post footprint above 1.37 m); grounded (4 contacts, base plate 0.49 x 0.49); housing top 1.10 m, hub 1.27-1.37 m',
+  srGuardBooth: '2.60 x 2.80 x 2.62 m with the roof overhang (plinth / walls = the box 2.41 x 2.51); grounded (5 contacts, span 2.40 x 2.46); door ~2.1 m beside the zombie, roof 2.79 m',
   srFlagpole: '0.50 x 10.0 x 0.50 m (design; scale check pending); flag 8.25-9.55 m flying 2.1 m toward +X',
-  srWeaponRack: '1.60 x 1.70 x 0.50 m (design; scale check pending); shelves 0.32 / 0.87 / 1.42 m',
-  srBunkBed: '2.00 x 1.75 x 0.95 m (design; scale check pending); lower pad 0.45 m (seat height), upper 1.38 m',
-  srWindsock: '0.50 x 6.00 x 0.50 m mast (design; scale check pending); sock 5.3-5.85 m streaming 2.3 m toward +X',
-  srHeliWreck: 'pending',
-  srWreckHumvee: 'pending',
+  srWeaponRack: '1.60 x 1.63 x 0.79 m; grounded (4 post feet, span 1.60 x 0.79); open shelves 0.24 / 0.68 / 1.24 m (clear 0.40 / 0.52 / 0.35 m), top 1.63 m',
+  srBunkBed: '2.00 x 1.15 x 0.88 m; grounded (4 post feet, span 2.00 x 0.87); mattress tops 0.30 / 0.99 m, 0.56 m between: a LOW-profile bunk (the model\'s proportions at its real 2 m length; a typical bunk stands ~1.6-1.8 m)',
+  srWindsock: '3.14 x 6.00 x 0.87 m (the head streams +X above 5 m; the box = the mast footing 0.50 x 0.50); grounded (4 contacts); spindle on the 4.9 m mast, the sock 5.2-6.0 m streaming 2.5 m',
+  srHeliWreck: '16.00 x 4.08 x 7.05 m; grounded (27 contacts: collapsed wheels / belly, span 6.19 x 3.11, base 0); cabin door ~1.9 m, rotor head ~3.6-4.1 m, blades drooping',
+  srWreckHumvee: '4.90 x 1.87 x 2.18 m; grounded (12 contacts on the four tyres incl. the flat front one, span 3.39 x 1.74); roof 1.87 m, bed floor ~0.77 m, wheels ~0.9 m',
 };
