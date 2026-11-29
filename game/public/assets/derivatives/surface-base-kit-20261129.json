@@ -9,7 +9,7 @@
  "recipe": "image-to-3d meshy-t2.5 smart-topology 2K PBR GLB",
  "rebuild": "node tools/asset-pipeline/props/build-military-base-kit.mjs",
  "rawStorage": "reference/tasks/surface-military-base-20261128-204709/gen/raw/ (immutable native GLBs + maps, read-only) + gen/ACCEPTED-RAW-MANIFEST.json; Codex originals reference/tasks/surface-military-base-20261128-204709/gen/out/ (read-only); the job ledger in reference/tasks/surface-military-base-20261128-204709/finance/; outside Git",
- "frame": "prop frame (gen/surface/kinds.ts): metres, +Y up, front +Z, origin bottom centre (watchtower / guard booth: their footprint centre; boom gate: its base plate centre; windsock head: its spindle axis); uniform scale, rotation about Y only",
+ "frame": "prop frame (gen/surface/kinds.ts): metres, +Y up, front +Z, origin bottom centre (watchtower / guard booth: their footprint centre; boom gate: its base plate centre; windsock head: its spindle axis); uniform scale, rotation about Y only (the bunk bed alone: + a recorded vertical-only stretch, its ops.verticalStretch)",
  "texturePolicy": "Meshy maps kept channel for channel (base colour / metallicRoughness / normal re-encoded JPEG at the sizes listed; no retexture / reprojection / repaint)",
  "models": [
   {
@@ -528,13 +528,13 @@
    "kind": "srBunkBed",
    "file": "assets/models/surface-base-bunk-bed.glb",
    "bytes": 521088,
-   "sha256": "e67be797cf665535db2aebd3c7944c6bbefbc3347c1fd8ce4369efbcd8332d4f",
+   "sha256": "1596df6dd80176c39c4ea593edec87e1acaa65978955fac5b75837b920ec8525",
    "tris": {
     "surface-base-bunk-bed": 7622
    },
    "dims": [
     2,
-    1.147,
+    1.6,
     0.8838
    ],
    "nodes": [
@@ -565,7 +565,17 @@
     },
     "referenceNative": 0.9536,
     "uniformScale": 2.0973,
-    "origin": "bounds centre"
+    "origin": "bounds centre",
+    "verticalStretch": {
+     "axis": "y",
+     "factor": 1.395,
+     "heightBefore": 1.147,
+     "heightAfter": 1.6,
+     "about": "the ground plane (y 0)",
+     "normals": "inverse transpose (ny / factor), renormalised",
+     "uvsAndMaps": "unchanged",
+     "reason": "the accepted model came out squat: at its real 2.0 m length (uniform scale) it stood 1.15 m with the mattress tops at 0.30 / 0.99 m, too low for a steel double bunk (~1.6-1.75 m tall, lower mattress ~0.4 m, upper ~1.3-1.4 m); a vertical-only stretch (deterministic processing, lead follow-up, prop rule 5) brings it to 1.60 m with the length kept 2.0 m"
+    }
    },
    "textures": [
     {
@@ -597,9 +607,9 @@
     }
    ],
    "measured": {
-    "lowerTop": 0.295,
-    "upperTop": 0.99,
-    "gap": 0.563
+    "lowerTop": 0.411,
+    "upperTop": 1.381,
+    "gap": 0.786
    }
   },
   {

@@ -15,7 +15,8 @@
 //
 // Derivative (the prop frame, gen/surface/kinds.ts: metres, +Y up, front +Z, origin bottom centre): Meshy's native frame turned about Y
 // where the kind's convention needs it (the wrecks' nose +X, the tower's ladder / the bunk's ladder side, the boom arm swinging toward +X),
-// a UNIFORM scale so the model's reference axis matches its real size (rule 5: checked beside the runtime zombie), grounded (min y 0),
+// a UNIFORM scale so the model's reference axis matches its real size (rule 5: checked beside the runtime zombie; the bunk bed alone then
+// gets a recorded vertical-only stretch, its generated proportions being squat at its real length), grounded (min y 0),
 // centred on x / z (the tower / booth on their footprint, the boom gate on its base plate, the windsock head on its spindle axis), baked
 // into the vertices. NO geometry
 // simplification; the native PBR material KEPT channel for channel (base colour / metallic-roughness / normal re-encoded / downsized to JPEG
@@ -60,7 +61,9 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
  * The kit. `res` = the manifest's reservation id; `rotY` (degrees, three.js sense: x' = x cos + z sin, z' = -x sin + z cos) turns the
  * native frame into the kind's; `ref` = the reference measurement (a bounds axis 0 x / 1 y / 2 z, or a named island measure) and its real
  * size (m); `tex` = [base colour, metallic-roughness, normal] px (base 2048 only for the >= 8 m landmarks); `foot` = the height below which
- * the geometry is the kind's FOOTPRINT (its collider box; parts above it may overhang: the tower's platform / roof, the booth's roof slab).
+ * the geometry is the kind's FOOTPRINT (its collider box; parts above it may overhang: the tower's platform / roof, the booth's roof slab);
+ * `stretchY` = a recorded vertical-only stretch AFTER the uniform scale + grounding (y *= height / H; normals by the inverse transpose,
+ * renormalised; UVs and maps untouched), for a model whose generated proportions are wrong at its real size (the bunk only).
  */
 const KIT = [
   {id: 'hesco', res: 'R004', kind: 'srHesco', rotY: 0, ref: {axis: 0, size: 1.05}, tex: [1024, 512, 1024],
@@ -74,6 +77,7 @@ const KIT = [
   {id: 'weapon-rack', res: 'R010', kind: 'srWeaponRack', rotY: 0, ref: {axis: 0, size: 1.6}, tex: [1024, 512, 1024],
     what: 'an empty olive steel armory rack: four posts, three open shelves under a top shelf, a back X brace (the guns are separate pickups)'},
   {id: 'bunk-bed', res: 'R011', kind: 'srBunkBed', rotY: 180, ref: {axis: 0, size: 2.0}, tex: [1024, 512, 1024],
+    stretchY: {height: 1.6, reason: 'the accepted model came out squat: at its real 2.0 m length (uniform scale) it stood 1.15 m with the mattress tops at 0.30 / 0.99 m, too low for a steel double bunk (~1.6-1.75 m tall, lower mattress ~0.4 m, upper ~1.3-1.4 m); a vertical-only stretch (deterministic processing, lead follow-up, prop rule 5) brings it to 1.60 m with the length kept 2.0 m'},
     what: 'an olive steel double bunk: two bare canvas mattresses, the side ladder and the upper guard rail (no loose bedding)'},
   {id: 'windsock-head', res: 'R012', kind: 'srWindsock', rotY: 0, ref: {axis: 0, size: 3.0}, tex: [1024, 512, 1024], origin: 'spindle',
     what: 'a helipad windsock head: the swivel spindle, the mouth hoop and the orange / white sock streaming toward +X (on a simple pole mast)'},
@@ -301,6 +305,18 @@ for (const k of KIT) {
     cx = (f.min[0] + f.max[0]) / 2; cz = (f.min[2] + f.max[2]) / 2;
   }
   affine(P, 1, [-cx, -b.min[1], -cz]);
+  let stretch = null;
+  if (k.stretchY) {
+    // vertical-only stretch about the ground (min y is 0 here): positions y *= f; normals by the inverse transpose (ny / f), renormalised
+    const H0 = boundsOf(P).ext[1], f = k.stretchY.height / H0;
+    for (let i = 0; i < P.length; i += 3) P[i + 1] *= f;
+    for (let i = 0; i < N.length; i += 3) {
+      const nx = N[i], ny = N[i + 1] / f, nz = N[i + 2], l = Math.hypot(nx, ny, nz) || 1;
+      N[i] = nx / l; N[i + 1] = ny / l; N[i + 2] = nz / l;
+    }
+    stretch = {axis: 'y', factor: r4(f), heightBefore: r4(H0), heightAfter: r4(boundsOf(P).ext[1]), about: 'the ground plane (y 0)',
+      normals: 'inverse transpose (ny / factor), renormalised', uvsAndMaps: 'unchanged', reason: k.stretchY.reason};
+  }
   const shape = shapeOf(k, P, I);
   // the primitives to write: the model (+ the broken boom)
   const name = `surface-base-${k.id}`;
@@ -354,12 +370,13 @@ for (const k of KIT) {
     return {slot, size: t.getSize(), mime: t.getMimeType(), bytes: t.getImage().byteLength};
   });
   if (r2.listTextures().length !== 3) fail(`${k.id}: ${r2.listTextures().length} textures`);
+  if (stretch && Math.abs(dims[1] - k.stretchY.height) > 1e-3) fail(`${k.id}: stretched height ${dims[1]} != ${k.stretchY.height}`);
   results.push({k, m, url: `assets/models/${name}.glb`, key: name, glb, dims, tris, textures, shape, scale: r4(s), rawExtent: raw.ext.map(r4), refNative: r4(refNative),
-    origin: k.origin ?? 'bounds centre', nodes: variants.map(v => v.node)});
+    origin: k.origin ?? 'bounds centre', nodes: variants.map(v => v.node), stretch});
 }
 
 // ---------- outputs ----------
-console.log(JSON.stringify(results.map(r => ({id: r.k.id, bytes: r.glb.length, tris: r.tris, dims: r.dims, scale: r.scale, shape: r.shape, textures: r.textures.map(t => `${t.slot} ${t.size.join('x')} ${t.bytes}`)})), null, 1));
+console.log(JSON.stringify(results.map(r => ({id: r.k.id, bytes: r.glb.length, sha256: sha(r.glb), tris: r.tris, dims: r.dims, scale: r.scale, stretch: r.stretch?.factor, shape: r.shape, textures: r.textures.map(t => `${t.slot} ${t.size.join('x')} ${t.bytes}`)})), null, 1));
 console.log('total MiB', (results.reduce((t, r) => t + r.glb.length, 0) / 1048576).toFixed(2));
 if (DRY) process.exit(0);
 
@@ -367,12 +384,12 @@ const prov = {schema: 'last-line-derivative/1', asset: 'surface-base-kit-2026112
   status: 'runtime derivatives of NEW Military Base prop models generated for this project (Codex initial design image -> Meshy T2.5 image-to-3D, smart topology, 2K PBR) by the task lead under the user\'s grant; provider terms apply; unapproved prototypes, no licence or commercial clearance implied',
   grant: GRANT, recipe: man.recipe, rebuild: `node ${SELF}`,
   rawStorage: `${TASK_DIR}/gen/raw/ (immutable native GLBs + maps, read-only) + gen/ACCEPTED-RAW-MANIFEST.json; Codex originals ${TASK_DIR}/gen/out/ (read-only); the job ledger in ${TASK_DIR}/finance/; outside Git`,
-  frame: 'prop frame (gen/surface/kinds.ts): metres, +Y up, front +Z, origin bottom centre (watchtower / guard booth: their footprint centre; boom gate: its base plate centre; windsock head: its spindle axis); uniform scale, rotation about Y only',
+  frame: 'prop frame (gen/surface/kinds.ts): metres, +Y up, front +Z, origin bottom centre (watchtower / guard booth: their footprint centre; boom gate: its base plate centre; windsock head: its spindle axis); uniform scale, rotation about Y only (the bunk bed alone: + a recorded vertical-only stretch, its ops.verticalStretch)',
   texturePolicy: 'Meshy maps kept channel for channel (base colour / metallicRoughness / normal re-encoded JPEG at the sizes listed; no retexture / reprojection / repaint)',
   models: results.map(r => ({id: r.k.id, kind: r.k.kind, file: r.url, bytes: r.glb.length, sha256: sha(r.glb), tris: r.tris, dims: r.dims, nodes: r.nodes, what: r.k.what,
     reservation: r.k.res, meshyTaskId: r.m.meshyTaskId, raw: {file: path.basename(r.m.raw), sha256: r.m.rawSha256, bytes: r.m.rawBytes, extent: r.rawExtent},
     codexInput: {file: path.basename(r.m.input), sha256: r.m.inputSha256},
-    ops: {rotateYDeg: r.k.rotY, reference: r.k.ref, referenceNative: r.refNative, uniformScale: r.scale, origin: r.origin, ...(r.k.id === 'boom-gate' ? {brokenVariant: `the two arm-bar islands clipped exactly at y ${BOOM_BREAK.join(' / ')} m (Sutherland-Hodgman; open ends kept)`} : {})},
+    ops: {rotateYDeg: r.k.rotY, reference: r.k.ref, referenceNative: r.refNative, uniformScale: r.scale, origin: r.origin, ...(r.stretch ? {verticalStretch: r.stretch} : {}), ...(r.k.id === 'boom-gate' ? {brokenVariant: `the two arm-bar islands clipped exactly at y ${BOOM_BREAK.join(' / ')} m (Sutherland-Hodgman; open ends kept)`} : {})},
     textures: r.textures, measured: r.shape}))};
 const provBuf = Buffer.from(JSON.stringify(prov, null, 1) + '\n');
 { const hit = provBuf.toString().match(/.{0,60}(https?:|Signature=|X-Amz|Key-Pair-Id|token=).{0,20}/i); if (hit) fail(`URL/token-like string in public provenance: ...${hit[0]}...`); }

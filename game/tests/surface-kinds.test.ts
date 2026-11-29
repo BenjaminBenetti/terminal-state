@@ -322,7 +322,12 @@ describe('the Military Base kinds (task studio-surface-military-base-20261128-20
     for (const v of [PROP_DEFS.srGuardBooth.w, PROP_DEFS.srGuardBooth.d]) { expect(v).toBeGreaterThan(2.1); expect(v).toBeLessThan(2.7); }
     expect(box('srWeaponRack')).toEqual([1.6, cm(K.weaponRack.dims[1]), cm(K.weaponRack.dims[2])]);
     expect(box('srBunkBed')).toEqual([2, cm(K.bunkBed.dims[1]), cm(K.bunkBed.dims[2])]);
-    expect(SR_BUNK_BED.lowerTop).toBeGreaterThan(0.2); expect(SR_BUNK_BED.upperTop).toBeGreaterThan(SR_BUNK_BED.lowerTop + 0.5);
+    // a steel double bunk (the cook's recorded vertical-only stretch: the generated model came out squat): ~1.6 m tall, mattress tops
+    // ~0.4 / ~1.3-1.4 m, the length kept 2.0 m
+    expect(PROP_DEFS.srBunkBed.h).toBeGreaterThanOrEqual(1.6); expect(PROP_DEFS.srBunkBed.h).toBeLessThanOrEqual(1.66);
+    expect(SR_BUNK_BED.lowerTop).toBeGreaterThan(0.35); expect(SR_BUNK_BED.lowerTop).toBeLessThan(0.5);
+    expect(SR_BUNK_BED.upperTop).toBeGreaterThan(1.28); expect(SR_BUNK_BED.upperTop).toBeLessThan(1.45);
+    expect(SR_BUNK_BED.upperTop - SR_BUNK_BED.lowerTop).toBeGreaterThan(0.7); // sitting room on the lower bunk
     expect(PROP_DEFS.srWindsock.h).toBeCloseTo(SR_WINDSOCK.mount + K.windsockHead.dims[1], 1);
     expect(box('srHeliWreck')).toEqual([16, cm(K.heliWreck.dims[1]), cm(K.heliWreck.dims[2])]);
     expect(box('srWreckHumvee')).toEqual([4.9, cm(K.utilityTruckWreck.dims[1]), cm(K.utilityTruckWreck.dims[2])]);
@@ -364,6 +369,13 @@ describe('the Military Base kinds (task studio-surface-military-base-20261128-20
       expect(p.reservation, m.url).toMatch(/^R\d{3}$/);
       expect(credits, m.url).toContain(m.url);
     }
+    // only the bunk carries a (recorded) non-uniform op: the vertical-only stretch, factor x the uniform-scale height = its cooked height
+    const stretched = prov.models.filter((q: {ops: {verticalStretch?: unknown}}) => q.ops.verticalStretch);
+    expect(stretched.map((q: {kind: string}) => q.kind)).toEqual(['srBunkBed']);
+    const vs = stretched[0].ops.verticalStretch;
+    expect(vs.axis).toBe('y'); expect(vs.factor).toBeGreaterThan(1); expect(vs.reason).toMatch(/squat/);
+    expect(vs.heightBefore * vs.factor).toBeCloseTo(SURFACE_BASE_KIT.bunkBed.dims[1], 3);
+    expect(vs.heightAfter).toBeCloseTo(SURFACE_BASE_KIT.bunkBed.dims[1], 4);
     expect(prov.grant).toBe('c7a87fae-7aca-461b-bf0b-21e29b956df7');
     expect(JSON.stringify(prov)).not.toMatch(/https?:|Signature=|X-Amz|token=/i);
     expect(credits).toContain('<!-- BEGIN surface-base-kit-20261129');

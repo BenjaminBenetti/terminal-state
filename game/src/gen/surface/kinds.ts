@@ -153,7 +153,8 @@ export const SR_WEAPON_RACK = {
 } as const;
 /**
  * Steel double bunk (the model): two bare canvas mattresses (tops `lowerTop` / `upperTop`), the side ladder and the upper guard rail; no
- * loose bedding. A LOW-profile bunk (the accepted model's proportions at its real 2 m length: SURFACE_SCALE).
+ * loose bedding. The model came out squat at its real 2 m length, so the cook gives it a recorded vertical-only stretch to 1.60 m
+ * (provenance `ops.verticalStretch`; SURFACE_SCALE).
  */
 export const SR_BUNK_BED = {w: cm(KM.bunkBed.dims[0]), d: cm(KM.bunkBed.dims[2]), h: cm(KM.bunkBed.dims[1]), lowerTop: KS.bunkBed.lowerTop, upperTop: KS.bunkBed.upperTop} as const;
 /**
@@ -456,7 +457,7 @@ export const SURFACE_SCALE: Readonly<Record<SurfaceKind, string>> = {
   srGuardBooth: '2.60 x 2.80 x 2.62 m with the roof overhang (plinth / walls = the box 2.41 x 2.51); grounded (5 contacts, span 2.40 x 2.46); door ~2.1 m beside the zombie, roof 2.79 m',
   srFlagpole: '2.31 x 10.00 x 0.50 m with the flag (the box = the 0.50 x 0.50 footing, procedural); grounded (4 contacts, footing top 0.35 m); flag 8.25-9.55 m reaching 2.06 m toward +X',
   srWeaponRack: '1.60 x 1.63 x 0.79 m; grounded (4 post feet, span 1.60 x 0.79); open shelves 0.24 / 0.68 / 1.24 m (clear 0.40 / 0.52 / 0.35 m), top 1.63 m',
-  srBunkBed: '2.00 x 1.15 x 0.88 m; grounded (4 post feet, span 2.00 x 0.87); mattress tops 0.30 / 0.99 m, 0.56 m between: a LOW-profile bunk (the model\'s proportions at its real 2 m length; a typical bunk stands ~1.6-1.8 m)',
+  srBunkBed: '2.00 x 1.60 x 0.88 m (the model with the cook\'s recorded vertical-only stretch x 1.395: generated squat, 1.15 m at its real 2 m length); grounded (4 post feet, span 2.00 x 0.87); mattress tops 0.41 / 1.38 m, 0.79 m between; the upper mattress at the zombie\'s chest (re-checked 2026-11-29, kit-b2)',
   srWindsock: '3.14 x 6.00 x 0.87 m (the head streams +X above 5 m; the box = the mast footing 0.50 x 0.50); grounded (4 contacts); spindle on the 4.9 m mast, the sock 5.2-6.0 m streaming 2.5 m',
   srHeliWreck: '16.00 x 4.08 x 7.05 m; grounded (27 contacts: collapsed wheels / belly, span 6.19 x 3.11, base 0); cabin door ~1.9 m, rotor head ~3.6-4.1 m, blades drooping',
   srWreckHumvee: '4.90 x 1.87 x 2.18 m; grounded (12 contacts on the four tyres incl. the flat front one, span 3.39 x 1.74); roof 1.87 m, bed floor ~0.77 m, wheels ~0.9 m',

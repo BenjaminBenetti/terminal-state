@@ -728,14 +728,16 @@ every kind is static with its reason.
 | `srGuardBooth` | `exception` (decor; a closed booth, door jammed, bare inside) | static `structure` | 2.60 × 2.80 × 2.62 with the roof, box 2.41 × 2.51; grounded (5 contacts over 2.40 × 2.46); door ~2.1 m |
 | `srFlagpole` | `none` (decor) | static `anchored` | 2.31 × 10.00 × 0.50 with the flag (procedural, box = the 0.50 m footing); grounded (4 contacts); flag 8.25–9.55 m |
 | `srWeaponRack` | `none` (**surface**: open shelves, `PropDef.shelves`) | static `anchored` (arms racks are fastened to the structure) | 1.60 × 1.63 × 0.79; grounded (4 feet over 1.60 × 0.79); shelves 0.24 / 0.68 / 1.24 m |
-| `srBunkBed` | `none` (decor; fixed mattresses, no drawers) | static `too heavy` (~65 kg welded double bunk) | 2.00 × 1.15 × 0.88; grounded (4 feet over 2.00 × 0.87); mattresses 0.30 / 0.99 m: **low profile** |
+| `srBunkBed` | `none` (decor; fixed mattresses, no drawers) | static `too heavy` (~65 kg welded double bunk) | 2.00 × 1.60 × 0.88 (the model with a recorded vertical-only stretch × 1.395); grounded (4 feet over 2.00 × 0.87); mattresses 0.41 / 1.38 m |
 | `srWindsock` | `none` (decor) | static `anchored` | 3.14 × 6.00 × 0.87 (the head streams +X above 5 m); grounded on the 0.5 m footing (4 contacts) |
 | `srHeliWreck` | `exception` (decor; the open cabin door is a fixed gap, bays sealed) | static `too heavy` (~5 t wreck) | 16.00 × 4.08 × 7.05; grounded (27 contacts over 6.19 × 3.11) |
 | `srWreckHumvee` | `exception` (decor; doors / bed rusted shut) | static `too heavy` (~2.5 t wreck) | 4.90 × 1.87 × 2.18; grounded on four tyres (12 contacts over 3.39 × 1.74) |
 
 Renders (rule 5, beside zombie lastshift × 1.0, front + side viewed; 2026-11-29): the private
-`qa-artifacts/surface-military-base/kit/kit-{a-hesco-boom-booth,b-rack-bunk-windsock,c-watchtower,d-heli-humvee,e-concertina-flagpole}.png`. The bunk is
-a LOW-profile double bunk: the accepted model's proportions at its real 2 m length (uniform scale only). The lead should review it.
+`qa-artifacts/surface-military-base/kit/kit-{a-hesco-boom-booth,b-rack-bunk-windsock,c-watchtower,d-heli-humvee,e-concertina-flagpole}.png`,
+and the stretched bunk in `kit-b2-bunk-stretched.png`. The generated bunk came out squat: at its real 2 m length it stood 1.15 m with
+the mattresses at 0.30 / 0.99 m. The cook gives it a recorded vertical-only stretch (× 1.395; the provenance's `ops.verticalStretch`).
+It now stands 1.60 m with the mattresses at 0.41 / 1.38 m, which is right for a steel double bunk.
 
 - The weapon rack's shelves are MEASURED on the model (`SR_WEAPON_RACK.shelves` → `PropDef.shelves`: each board's top, x between the
   posts, z clear of the back brace): the base-only guns lie on them as layout pickups (lanes ARMS / GEN), never baked into the rack. No
