@@ -59,7 +59,7 @@ describe('Surface Run: Game seams of the outdoor replenisher', () => {
     const layout = LEVELS.subway.generate('surface', {levelSeed: 7}) as StationLayout;
     const s = layout.surface as SurfaceInfo, L = levelsOf(layout);
     const key = surfaceKeyOf({level: 'subway', section: 'main'});
-    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 5, skyways: 6, reactor: 7}, start: key, levels: LEVELS});
+    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 5, terminal: 8, skyways: 6, reactor: 7}, start: key, levels: LEVELS});
     run.current = key;
     // the interior enemies of the layout (lane ROOMS places them; the skeleton has none: three stand-ins with layout indices 0..2)
     const interior = [actor(), actor(), actor()];

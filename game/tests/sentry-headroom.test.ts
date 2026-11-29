@@ -88,7 +88,7 @@ const fmt = (v: number) => (Number.isFinite(v) ? v.toFixed(2) : String(v));
  * turret can deploy at every placed train of every level archetype, every seed — the least clearance over the raised turret is
  * 0.65 m (the 1.22 m ceilings over the mount: Subway seed 1, Office seed 2).
  */
-const DEPLOYS: Record<LevelId, boolean> = {subway: true, office: true, mall: true, market: true, bunker: true, skyways: true, reactor: true};
+const DEPLOYS: Record<LevelId, boolean> = {subway: true, office: true, mall: true, market: true, bunker: true, terminal: true, skyways: true, reactor: true};
 
 describe('sentry: headroom over the roof mount, every level archetype', () => {
   it('needs more than the placement guarantees: the turret stands taller than the roof-to-ceiling clearance of the car', () => {

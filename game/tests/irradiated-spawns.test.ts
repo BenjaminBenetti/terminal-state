@@ -162,7 +162,7 @@ describe('irradiated zombies: the Reactor through the registry (roster version 4
 
 describe('irradiated zombies: saves (the roster version pin)', () => {
   it('an old save keeps its visited Reactor exactly (no additions, kills unchanged); a Reactor first entered now gets them, the same on every revisit', () => {
-    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
+    const run = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 7, terminal: 8, skyways: 5, reactor: 6}, start: {level: 'subway', section: 'main'}, levels: LEVELS});
     const oldKey = {level: 'reactor' as const, section: 'main', station: 'st-old'}, newKey = {level: 'reactor' as const, section: 'main', station: 'st-new'};
     // an old campaign: this Reactor was built at version 3 and two enemies were killed
     run.setLaneStore(ROSTER_LANE, {v: 3}, oldKey);

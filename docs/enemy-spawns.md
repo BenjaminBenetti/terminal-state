@@ -23,7 +23,7 @@ are marked **pre-roster**; they still describe that roll, which still runs first
 
 | Export | What it is |
 |---|---|
-| `SPAWN_PROFILES` / `spawnProfile(level)` | One `SpawnProfile` per `LevelId` (`subway`, `office`, `mall`, `market`, `bunker`, `skyways`, `reactor`). `Record<LevelId, …>`: a new level does not typecheck until it has one. |
+| `SPAWN_PROFILES` / `spawnProfile(level)` | One `SpawnProfile` per `LevelId` (`subway`, `office`, `mall`, `market`, `bunker`, `terminal`, `skyways`, `reactor`). `Record<LevelId, …>`: a new level does not typecheck until it has one. |
 | `ENEMY_FAMILY_IDS` | The seven enemy families in registry and roll order: `zombie`, `blightbelly`, `siren`, `ratdog`, `strainer`, `screacher`, `bb` (= the archetype registry `ENEMY_ARCHETYPES`, `game/src/ai/creatureArchetypes.ts`, same key order; the Strainer, then the Screacher and then BB were appended last). |
 | `familyPool(shares)`, `DEFAULT_FAMILY_SHARES`, `ENEMY_POOL` | A level's pool: blightbelly 0.05 (default ON), siren 0 (default OFF, `OPT_IN_FAMILIES`), ratdog 0.05, strainer 0 (context-locked, below), screacher 0 and bb 0 (roster-only, below), zombie the remainder. `ENEMY_POOL` = `familyPool()` = the Subway's. |
 | `STRAINER_CONTEXTS`, `CONTEXT_LOCKED_FAMILIES` | The contexts whose OWN pool may give the Strainer weight: `['service', 'damp']` (the service annexes, the Bunker's damp zone). `validateSpawnProfile` rejects a positive Strainer weight in a level pool, in any other context's pool or in a horde pool (`HORDE_FORBIDDEN_FAMILIES`). |
@@ -457,6 +457,29 @@ ambient runs, each tagged with its context by `placeOfficeEnemies` on its own fo
 
   The Siren's share is about the Mall's (1.96) and the Office's (1.97).
 
+## The Grand Terminal (`terminal`)
+
+<!-- Task studio-station-city-level-20261128-205735-01 (lane REG): a glass-roofed rail terminal of the invented Sorakado chain. -->
+
+`TERMINAL_SPAWN_PROFILE` (`SPAWN_PROFILES.terminal`, `LEVELS.terminal.tier = 2`) is ONE logical level, `LevelId` `terminal`
+(`game/src/gen/terminal/index.ts` `generateTerminalLevel`; overview `docs/terminal.md`). It is a rail terminal under a glass shed,
+with bridge plazas over the tracks, gate buildings and a roof garden / farm. There is no terminal-specific family. Each storey run is
+tagged with its context by `placeOfficeEnemies`, on its own fork; `terminalSpawnContext(level)` maps the storeys:
+
+- **`station`**: storey 0 (platforms, concourses, food alley), U{4..6}. A Siren drawn there is ineligible and stays a zombie, and the
+  train arrival keeps its keep-off.
+- **`floor`**: each of storeys 1-3 (the bridge / retail storeys), U{6..8} per storey.
+- **`roof`**: each of storeys 4-5 (the roof garden and farm, open sky), U{2..3} per storey.
+- Every storey run reads the LEVEL pool `TERMINAL_ENEMY_POOL` = `familyPool({siren: TERMINAL_SIREN_WEIGHT})` (Blightbelly and rat/dog
+  at the default 0.05). `TERMINAL_SIREN_WEIGHT` is the Bunker's 0.16. Placement is `MALL_PLACEMENT`, and every count is a maximum.
+- **`service`**: declared (`SERVICE_CONTEXT`) but never run, because `LEVELS.terminal.trackExtensions` is `'none'`.
+- **The Siren is opt-in** via `TERMINAL_SIREN_ELIGIBILITY`: context `floor` only, enclosed ROOMS only (never a washroom, stair core,
+  office stair / lift or closet), rooms of at least 8 cells on a side and 100 cells, at most **3** per level, at least 24 m apart
+  (`TERMINAL_SIREN_SPACING`). An ineligible draw falls back to a zombie.
+- **No horde pool.** Ambient budget 6 + 3 × 8 + 2 × 3 = 36 per level, at most 8 per storey.
+- **Census:** none yet. The first generator slice builds only the platform storey, so take the census and set the Siren's draw weight
+  when the upper storeys land.
+
 ## Units: what the numbers are
 
 - **Count range**: spawns one run of a context tries to place; E[count] = (lo + hi) / 2. There is no per-area spawn density at
@@ -678,7 +701,7 @@ roster alone; it was added in roster version 3.
 - **No RNG stream.** Every decision is `rosterRoll(levelSeed, key)`, a hash of the level seed and a key. The layout, the loot and
   every per-spawn family draw are bit-identical with or without the pass. The same seed gives the same roster on every revisit,
   reload, Retry and import.
-- **One map, one roll.** Every storey of an Office, Mall, Bunker, Reactor or Skyways level shares the level's rolls. Nothing is
+- **One map, one roll.** Every storey of an Office, Mall, Bunker, Grand Terminal, Reactor or Skyways level shares the level's rolls. Nothing is
   rolled per floor, per spawn or per campaign.
 
 ### The rolls
@@ -695,7 +718,7 @@ The rolls of different families are independent.
 |---|---|---|---|
 | `zombie` | always: the baseline, never rolled | every level that has enemies | whatever the other families leave |
 | `blightbelly` | 60 % (Reactor 100 %) | every level whose pools give it weight | `share-topup` (option B, at least one) |
-| `siren` | 85 % | the levels whose profile gives her weight and an eligibility rule: Office, Mall, Skyways, Bunker, Reactor. Never the Subway | `eligible-min-one` |
+| `siren` | 85 % | the levels whose profile gives her weight and an eligibility rule: Office, Mall, Skyways, Bunker, Grand Terminal, Reactor. Never the Subway | `eligible-min-one` |
 | `ratdog` | 60 % (Reactor 100 %) | every level whose pools give it weight | `share-topup` (option B, at least one) |
 | `strainer` | 35 % | only a level map that has an ambient spawn in `STRAINER_CONTEXTS` (a service annex, the Bunker's damp zone) | `context-one` |
 | `screacher` | 40 % | every level that has enemies | `count` |

@@ -135,6 +135,8 @@ import {installSkywaysExterior} from './world/skywaysExterior'; // task studio-s
 import {skywalkText} from './gen/skyways/skywalkText'; // task studio-skywalk-variety-20261107-231448-01: player-facing Skyways wording
 import {installOfficeAtmosphere} from './world/officeAtmosphere'; // Task office-overhaul-20261030 (lane ARCH): office textures, roof outdoor fog
 import {installMallAtmosphere} from './world/mallAtmosphere'; // Task track3-eaton-centre-20261031 (lane ARCH): the mall's light haze / far plane
+import {installTerminalAtmosphere} from './world/terminalAtmosphere'; // task studio-station-city-level-20261128-205735-01 (lane ARCH): the Grand Terminal's daylight haze (never green) / far plane / skyline models
+import {installTerminalArchTextures} from './world/terminalArchTextures'; // (lane ARCH) the terminal's Codex floor / canopy-soffit sets
 import {installReactorArch} from './world/reactor/archInstall'; // task reactor-build-20261101 (lane ARCH): Reactor surface sets, deep haze / far plane, kit visuals tick
 import {installReactorCoreLights} from './world/reactor/coreLights'; // task reactor-expansion-20261101 (lane CORE)
 import {REACTOR_MODEL_FILES} from './world/reactor/archAssets'; // task reactor-build-20261101 (lane ARCH): the lead's Reactor GLB kit (level-only)
@@ -212,6 +214,7 @@ import {skywaysGardenModelKeysFor} from './world/skywaysGardens'; // (lane ARCH)
 import {SKYWAYS_LAYOUT_LANE, skywaysLayoutVersionFor} from './gen/skyways/layoutVersion'; // task studio-skyways-destinations-20261106-170011-01
 import {MARKET_LAYOUT_LANE, marketLayoutVersionFor} from './gen/market/layoutVersion'; // task studio-market-rework-20261108-074144-01 (lane LAYOUT)
 import {BUNKER_LAYOUT_LANE, bunkerLayoutVersionFor} from './gen/bunker/layoutVersion'; // task studio-bunker-level-20261109-072224-01 (lane LEVEL)
+import {TERMINAL_LAYOUT_LANE, terminalLayoutVersionFor} from './gen/terminal/layoutVersion'; // task studio-station-city-level-20261128-205735-01 (lane REG)
 import {MALL_LAYOUT_LANE, mallLayoutVersionFor} from './gen/mall/layoutVersion'; // task studio-mall-layout-variety-20261117-005520-01
 import {SUBWAY_LAYOUT_LANE, SUBWAY_LAYOUT_VERSION, subwayLayoutVersionFor} from './gen/subwayLayoutVersion'; // task studio-subway-station-variety-20261117-043926-01
 import {ROSTER_LANE, rosterVersionFor} from './ai/enemyRoster'; // task studio-screacher-production-20261110-221858-01: the seeded family roster's version pin
@@ -221,6 +224,9 @@ import {installSkywaysDestAudio} from './world/skywaysDestAudio'; // task skyway
 import {installSubwayMapRead} from './world/subwayMapRead'; // task studio-ui-subway-maps-20261108-074144-01: the station map kiosks' close-up read
 import {installSkywaysMapRead} from './world/skywaysMapRead'; // task studio-skyways-rework-20261107-054512-01 (lane MAPS): the directory boards' close-up read
 import {installSkywaysNotes} from './world/skywaysNotes'; // task studio-skywalk-events-20261115-193624-01 (lane EVAC): the evacuation centre's notes, read up close
+import {installTerminalPropTextures} from './world/terminal/terminalTextures'; // task studio-station-city-level-20261128-205735-01 (lane FEAT): the Grand Terminal's prop finishes
+import {installTerminalFeatures} from './world/terminal/terminalFeatures'; // (lane FEAT) the water clock / crest door, the bell lure, the locker cache
+import {TERMINAL_PROP_MODEL_FILES, terminalPropModelKeysFor} from './world/terminal/terminalModels'; // task studio-station-city-meshy-auth-recovery-20261128-235333-01: the terminal hero props' Meshy models (lazy, level-only terminal-*)
 import {installMarketTrade, type TradeSystem} from './market/trade/tradeSystem';
 import {MARKET_HUMAN_MODEL_FILES} from './market/humanLooks'; // task studio-survivor-market-20261108-005807-01 (lane HUMANS): the friendly cast file
 import {MARKET_BRIDGE_MODEL_FILES, marketBridgeModelKeys} from './world/marketCrevice'; // task studio-survivor-market-crevice-20261116-074419 (lane VIEW): the crevice's bridge kit (lazy, level-only market-*)
@@ -440,7 +446,7 @@ export class Game {
   state: GameState = 'loading';
   assets!: AssetBundle;
   /** Iteration 07 (Lane P2): lazy per-station prop models (gen/props07.ts); only the kinds a station placed are fetched. */
-  readonly propModels = new PropModelLibrary({...P7_FILES, ...OFFICE_MODEL_FILES, ...COMPANY_MODEL_FILES, ...COMPANY_PART_MODEL_FILES, ...ENEMY_MODEL_FILES, ...MALL_MODEL_FILES, [ANNEX_GENSET.key]: {url: ANNEX_GENSET.url, bytes: ANNEX_GENSET.bytes}, ...PLAYER_TRAIN_MODEL_FILES, ...REACTOR_MODEL_FILES, ...WASTE_MODEL_FILES, ...LINGERIE_MODEL_FILES, ...COSPLAY_MODEL_FILES, ...SKYWAYS_KITCHEN_MODEL_FILES, ...SKYWAYS_ADDON_MODEL_FILES, ...SKYWAYS_DEST_MODEL_FILES, ...MARKET_HUMAN_MODEL_FILES, ...MARKET_BRIDGE_MODEL_FILES, ...SHELF_JUNK_MODEL_FILES, ...BUNKER_KIT_MODEL_FILES, ...CORPSE_DEN_MODEL_FILES, ...CORPSE_BUYER_MODEL_FILES, ...SURFACE_KIT_MODEL_FILES}); // (task studio-food-shelf-production-20261109-002816-01: + the shelf-junk atlas, lazy) // (survivor market, lane HUMANS: + the friendly cast, level-only market-*) (skyways destinations, lane LANDMARKS: + the destination kit's built models, level-only skyways-d-*) (skyways lane ADDON: + the convention / prize-car models, level-only skyways-*) (skyways lane FOOD: + the ramen restaurant's range / cookware / mascot, level-only skyways-*) (task mall-lingerie, lane CONTEXT: + the lingerie garments, lazy) Iteration 16 (RUN): + the office GLBs (lane ASSETS); office-overhaul (TENANTS): + company models; track1 (lane BLIGHT): + the lazy enemy models; track3 (ASSETS): + mall models; player-train (lane TRAIN): + the train's shell / door leaf / desk; reactor-build (lane ARCH): + the Reactor kit
+  readonly propModels = new PropModelLibrary({...P7_FILES, ...OFFICE_MODEL_FILES, ...COMPANY_MODEL_FILES, ...COMPANY_PART_MODEL_FILES, ...ENEMY_MODEL_FILES, ...MALL_MODEL_FILES, [ANNEX_GENSET.key]: {url: ANNEX_GENSET.url, bytes: ANNEX_GENSET.bytes}, ...PLAYER_TRAIN_MODEL_FILES, ...REACTOR_MODEL_FILES, ...WASTE_MODEL_FILES, ...LINGERIE_MODEL_FILES, ...COSPLAY_MODEL_FILES, ...SKYWAYS_KITCHEN_MODEL_FILES, ...SKYWAYS_ADDON_MODEL_FILES, ...SKYWAYS_DEST_MODEL_FILES, ...TERMINAL_PROP_MODEL_FILES, ...MARKET_HUMAN_MODEL_FILES, ...MARKET_BRIDGE_MODEL_FILES, ...SHELF_JUNK_MODEL_FILES, ...BUNKER_KIT_MODEL_FILES, ...CORPSE_DEN_MODEL_FILES, ...CORPSE_BUYER_MODEL_FILES, ...SURFACE_KIT_MODEL_FILES}); // (task studio-food-shelf-production-20261109-002816-01: + the shelf-junk atlas, lazy) // (survivor market, lane HUMANS: + the friendly cast, level-only market-*) (skyways destinations, lane LANDMARKS: + the destination kit's built models, level-only skyways-d-*) (skyways lane ADDON: + the convention / prize-car models, level-only skyways-*) (skyways lane FOOD: + the ramen restaurant's range / cookware / mascot, level-only skyways-*) (task mall-lingerie, lane CONTEXT: + the lingerie garments, lazy) Iteration 16 (RUN): + the office GLBs (lane ASSETS); office-overhaul (TENANTS): + company models; track1 (lane BLIGHT): + the lazy enemy models; track3 (ASSETS): + mall models; player-train (lane TRAIN): + the train's shell / door leaf / desk; reactor-build (lane ARCH): + the Reactor kit
   /** Task track3-eaton-centre-20261031 (lane PACKAGE): textures / GPU resources owned by ONE level, released when the level changes (assets/levelResources.ts). */
   readonly levelResources = new LevelResources();
   /** Pistol lane: legacy `?devpistol=1` flag (pre-art staging); no longer needed now that PISTOL_ART_READY. */
@@ -674,7 +680,7 @@ export class Game {
   readonly sirens: SirenSystem;
   // ==== Iteration 16 (lane RUN): the run — logical levels, sections, travel, carryover (lanes/run.notes) ====
   /** The current run (run/runState.ts): level seeds, gear roll, section memories, the Retry-level snapshot. Replaced by NewGame. */
-  run: RunState = createRun({seeds: {subway: freshSeed(), office: freshSeed(), mall: freshSeed(), market: freshSeed(), bunker: freshSeed(), skyways: freshSeed(), reactor: freshSeed()}, start: {level: 'subway', section: 'main'}, levels: LEVELS}); // (+ mall: task track3-eaton-centre-20261031, lane GEN; + reactor: task reactor-build-20261101)
+  run: RunState = createRun({seeds: {subway: freshSeed(), office: freshSeed(), mall: freshSeed(), market: freshSeed(), bunker: freshSeed(), terminal: freshSeed(), skyways: freshSeed(), reactor: freshSeed()}, start: {level: 'subway', section: 'main'}, levels: LEVELS}); // (+ mall: task track3-eaton-centre-20261031, lane GEN; + reactor: task reactor-build-20261101; + terminal: task studio-station-city-level-20261128-205735-01)
   /** How the player arrived in the current section (lane TOWER: kind 'elevator' starts inside the cab, doors closed). */
   arrival: Arrival = {kind: 'start'};
   /** Run-scoped lane state (INJURY / GEAR): saved at level entry (Retry), restored by Retry level, reset by NewGame — never by travel. */
@@ -703,7 +709,7 @@ export class Game {
   // (round 2, R3) + the generated annex genset model on a layout with a genset record (a shared file: every annex-bearing level)
   // (task mall-lingerie-20261102, lane STORE) + the lingerie store's display sets: lane FIT's outfit files they are cut from (lazy, same keys)
   // (task mall-lingerie-20261102-221554, lane CONTEXT) + the lingerie garments on a layout with lingerie-tagged spawns (the mall's lingerie store only)
-  readonly sectionModelKeys: ((layout: StationLayout) => readonly string[])[] = [officeModelKeysFor, gensetModelKeysFor, lingerieDisplayModelKeys, lingerieModelKeysFor, cosplayModelKeysFor, shelfJunkModelKeysFor, bunkerModelKindKeysFor, corpseDenModelKeysFor, surfaceKitModelKeysFor, mallVehicleModelKeysFor]; // (+ lane KIT, Surface Run: the wreck models a district placed) (+ task studio-mall-parking-glass-followup-20261117-043548-01: the Mall exterior views' cooked wrecks) // (+ task studio-food-shelf-production-20261109-002816-01: the shelf-junk atlas only on layouts with stockable holders)
+  readonly sectionModelKeys: ((layout: StationLayout) => readonly string[])[] = [officeModelKeysFor, gensetModelKeysFor, lingerieDisplayModelKeys, lingerieModelKeysFor, cosplayModelKeysFor, shelfJunkModelKeysFor, bunkerModelKindKeysFor, corpseDenModelKeysFor, surfaceKitModelKeysFor, mallVehicleModelKeysFor, terminalPropModelKeysFor]; // (+ lane KIT, Surface Run: the wreck models a district placed) (+ task studio-mall-parking-glass-followup-20261117-043548-01: the Mall exterior views' cooked wrecks) // (+ task studio-food-shelf-production-20261109-002816-01: the shelf-junk atlas only on layouts with stockable holders)
   /** One lifecycle operation at a time: travel, new game, retry level. */
   private readonly lifecycle = new SingleFlight();
   /** Live pickups that are (what is left of) a generated layout pickup -> its layout.pickups index. */
@@ -982,6 +988,7 @@ export class Game {
     installMarketVisuals(this); hookName('marketVisuals'); // (lane LEVEL) the market's slow ceiling fans (frame hook) and stall awnings; inert elsewhere
     installSkywaysMapRead(this); hookName('skywaysMapRead'); // task studio-skyways-rework-20261107-054512-01 (lane MAPS): E at a directory board reads its face (inert without boards)
     installSkywaysNotes(this); hookName('skywaysNotes'); // task studio-skywalk-events-20261115-193624-01 (lane EVAC): E at an evacuation-centre note reads it (inert without notes)
+    installTerminalPropTextures(this); installTerminalFeatures(this, {containerTarget: () => this.containerTarget}); hookName('terminalFeatures'); // task studio-station-city-level-20261128-205735-01 (lane FEAT): the Grand Terminal's prop finishes preload; the valve -> water clock -> crest door, the bell lever lure, the clerk's log -> locker cache (inert without layout.terminal)
     installSubwayMapRead(this); hookName('subwayMapRead'); // task studio-ui-subway-maps-20261108-074144-01: E at a Subway station map kiosk reads its face (inert without kiosks)
     installSkywaysDestAudio(this); // task skyways-destinations-20261106 (lane AUDIO): clock tick / chime, arcade attract, cinema projector emitters per section (inert elsewhere)
     installOfficeAtmosphere(this); // Task office-overhaul-20261030 (lane ARCH): office wall / carpet / ceiling textures before the build; roof = outdoor green fog
@@ -1147,6 +1154,8 @@ export class Game {
     this.sectionModelKeys.push(skywaysDestModelKeysFor); // task studio-skyways-destinations-20261106-170011-01 (lane LANDMARKS): the destinations' skyways-d-* models
     this.sectionModelKeys.push(skywaysGardenModelKeysFor); // (task studio-skyways-rework-20261107-054512-01, lane ARCH) the planters' foliage (the office potted plant)
     this.sectionModelKeys.push(marketBridgeModelKeys); // task studio-survivor-market-crevice-20261116-074419 (lane VIEW): the bridge kit, only for a version-5 market with bridges
+    installTerminalAtmosphere(this); // task studio-station-city-level-20261128-205735-01 (lane ARCH): terminal = neutral daylight haze, raised far plane, culler fog distance, skyline model keys (inert elsewhere; after the other atmospheres: its build runs last)
+    installTerminalArchTextures(this); // (lane ARCH) the terminal's Codex floor / canopy-soffit sets behind its loading screen (inert elsewhere)
     this.sectionPreloads.push(layout => preloadOfficeAssets(layout, {models: false})); // Iteration 16 (WORLD-GEN): office textures before the build (models come via propModels)
     // Task studio-baked-lighting-reflections-20261114-050258-01: the station's cached enhanced bake, read before the build (nothing when
     // Enhanced lighting is off or the station is the Reactor: the cache is not even opened)
@@ -1375,11 +1384,12 @@ export class Game {
     // (task studio-market-rework-20261108-074144-01, lane LAYOUT) so does a Survivor Market: a market entered under the first market's
     // build keeps version 1 forever, an unvisited / new one builds the container settlement (gen/market/layoutVersion.ts)
     // (task studio-bunker-level-20261109-072224-01, lane LEVEL) and a Bunker: version 1 from its first release (gen/bunker/layoutVersion.ts)
+    // (task studio-station-city-level-20261128-205735-01, lane REG) and a Grand Terminal: version 1 from its first release (gen/terminal/layoutVersion.ts)
     // (task studio-mall-layout-variety-20261117-005520-01) and a Mall: a mall entered before the plan families keeps version 1 (the atrium
     // family, exactly), an unvisited / new one builds the current version (gen/mall/layoutVersion.ts)
     // (task studio-subway-station-variety-20261117-043926-01) and a Subway station: one entered before the plan families keeps version 1
     // (the six classic archetypes, exactly), an unvisited / new one builds the current version (gen/subwayLayoutVersion.ts)
-    const versionLane = key.level === 'skyways' ? SKYWAYS_LAYOUT_LANE : key.level === 'market' ? MARKET_LAYOUT_LANE : key.level === 'bunker' ? BUNKER_LAYOUT_LANE : key.level === 'mall' && key.section === 'main' ? MALL_LAYOUT_LANE
+    const versionLane = key.level === 'skyways' ? SKYWAYS_LAYOUT_LANE : key.level === 'market' ? MARKET_LAYOUT_LANE : key.level === 'bunker' ? BUNKER_LAYOUT_LANE : key.level === 'terminal' ? TERMINAL_LAYOUT_LANE : key.level === 'mall' && key.section === 'main' ? MALL_LAYOUT_LANE
       : key.level === 'subway' && key.section === 'main' ? SUBWAY_LAYOUT_LANE : null;
     const {layoutVersion, ctx} = this.sectionGenInputs(key, run);
     // (campaign: the node's own seed; lane BUILD: a journey's destination comes pre-generated from the same inputs — takePregenerated)
@@ -1407,7 +1417,7 @@ export class Game {
   /** generateSection's generator inputs for `key` of `run` (the layout version of a versioned level, see above; lane BUILD: + the journey's pre-generation). */
   private sectionGenInputs(key: SectionKey, run: RunState): {layoutVersion: number | undefined; ctx: SectionGenContext} {
     const qaSubway = key.level === 'subway' && key.section === 'main' ? this.qaSubwayVersion() : null;
-    const layoutVersion = qaSubway ?? (key.level === 'skyways' ? skywaysLayoutVersionFor(run.peekMemory(key)) : key.level === 'market' ? marketLayoutVersionFor(run.peekMemory(key)) : key.level === 'bunker' ? bunkerLayoutVersionFor(run.peekMemory(key))
+    const layoutVersion = qaSubway ?? (key.level === 'skyways' ? skywaysLayoutVersionFor(run.peekMemory(key)) : key.level === 'market' ? marketLayoutVersionFor(run.peekMemory(key)) : key.level === 'bunker' ? bunkerLayoutVersionFor(run.peekMemory(key)) : key.level === 'terminal' ? terminalLayoutVersionFor(run.peekMemory(key))
       : key.level === 'mall' && key.section === 'main' ? mallLayoutVersionFor(run.peekMemory(key)) : key.level === 'subway' && key.section === 'main' ? subwayLayoutVersionFor(run.peekMemory(key)) : undefined);
     return {layoutVersion, ctx: {levelSeed: run.seedFor(key), startWeapon: this.startWeapon, gear: run.gearFor(key), ...(layoutVersion !== undefined ? {layoutVersion} : {}),
       rosterVersion: rosterVersionFor(run.peekMemory(key)), // (the seeded enemy roster: always explicit — levels/types.ts SectionGenContext.rosterVersion)
@@ -1718,7 +1728,7 @@ export class Game {
     this.levelResources.retainOnly(assetLevel, fn => this.retire(fn)); // lane PACKAGE (track3): the previous level's textures now, its owned GPU resources after the warm-up
     // Task track3-eaton-centre-20261031 (lane PERF): the mall's InstancedMeshes share one program per material (render/instancing.ts:
     // three gives every small InstancedMesh its own program; the atrium shows ~740 at once); Subway / Office build as before.
-    setAttributeInstancing(!!this.layout.mall || !!this.layout.reactor); // task reactor-build-20261101 (lane ARCH): + the Reactor's open pit (every tier in view)
+    setAttributeInstancing(!!this.layout.mall || !!this.layout.reactor || !!this.layout.terminal); // task reactor-build-20261101 (lane ARCH): + the Reactor's open pit (every tier in view); + the Grand Terminal's hall (lane ARCH, station-city)
     // (lane PERF) in the mall the level's lazy models AND the boot models drop their decoded images once uploaded (GPU textures and
     // what is drawn unchanged; the colour samplers read exact thumbnails: assets/textureRelease.ts)
     if (this.layout.mall) {
@@ -2984,7 +2994,7 @@ export class Game {
       const startNode = o.campaign?.network.nodes.find(n => n.id === o.campaign!.current);
       if (startNode) level = startNode.archetype;
       const def = LEVELS[level];
-      const seeds: Record<LevelId, number> = {subway: o.seeds?.subway ?? freshSeed(), office: o.seeds?.office ?? freshSeed(), mall: o.seeds?.mall ?? freshSeed(), market: o.seeds?.market ?? freshSeed(), bunker: o.seeds?.bunker ?? freshSeed(), skyways: o.seeds?.skyways ?? freshSeed(), reactor: o.seeds?.reactor ?? freshSeed()}; // (+ mall: lane GEN; + reactor: task reactor-build-20261101)
+      const seeds: Record<LevelId, number> = {subway: o.seeds?.subway ?? freshSeed(), office: o.seeds?.office ?? freshSeed(), mall: o.seeds?.mall ?? freshSeed(), market: o.seeds?.market ?? freshSeed(), bunker: o.seeds?.bunker ?? freshSeed(), terminal: o.seeds?.terminal ?? freshSeed(), skyways: o.seeds?.skyways ?? freshSeed(), reactor: o.seeds?.reactor ?? freshSeed()}; // (+ mall: lane GEN; + reactor: task reactor-build-20261101; + terminal: task studio-station-city-level-20261128-205735-01)
       const key: SectionKey = startNode ? {level, section: def.entry, station: startNode.id} : {level, section: def.entry};
       const run = createRun({seeds, start: key, levels: LEVELS, rollGear: rollLevelGear, campaign: o.campaign ?? null});
       const shown = startNode ? startNode.name : levelDisplayName(level, seeds[level]); // (task mall-playtest-revision, lane GEN: the seeded mall name)
@@ -5161,9 +5171,10 @@ export class Game {
     const area = multi ? this.levels.areaAt(p.x, p.z, p.y) : this.layout.grid.areaAt(p.x, p.z);
     // Iteration 17: the office tower's storey ("Open-plan office · Floor 5 · Bramley House"); task mall-playtest-revision-20261031
     // (lane GEN): the mall's retail floor too ("Paper Lantern Books · Sales floor · Level 2 · Harbourline Center")
-    const storey = (this.layout.office || this.layout.mall || this.layout.skyways || this.layout.bunker) && area >= 0 ? storeyLabel(this.layout, this.layout.areas[area].level ?? 0) : '';
-    // (+ Skyways: 'Concourse' / 'Street level' / '+15 Skyway' as printed; + the Bunker's storey labels as printed: task studio-bunker-level-20261109-072224-01)
-    const storeyName = !storey ? '' : this.layout.mall ? (storey === 'Subway' ? '' : storey) : this.layout.skyways || this.layout.bunker ? storey : storey === 'L' ? 'Lobby' : `Floor ${storey}`;
+    const storey = (this.layout.office || this.layout.mall || this.layout.terminal || this.layout.skyways || this.layout.bunker) && area >= 0 ? storeyLabel(this.layout, this.layout.areas[area].level ?? 0) : '';
+    // (+ Skyways: 'Concourse' / 'Street level' / '+15 Skyway' as printed; + the Bunker's storey labels as printed: task studio-bunker-level-20261109-072224-01;
+    // + the Grand Terminal's ('Platforms', 'Level 2 · Clock Plaza', 'Roof garden' …) as printed: task studio-station-city-level-20261128-205735-01)
+    const storeyName = !storey ? '' : this.layout.mall ? (storey === 'Subway' ? '' : storey) : this.layout.skyways || this.layout.bunker || this.layout.terminal ? storey : storey === 'L' ? 'Lobby' : `Floor ${storey}`;
     const storeyText = storeyName && !(area >= 0 && (this.layout.skyways ? skywalkText(this.layout.areas[area].label) : this.layout.areas[area].label).includes(storeyName)) ? ` · ${storeyName}` : ''; // (a stairwell label already names its floor)
     this.hud.update({
       hp: p.hp, maxHp: p.maxHp, stamina: p.stamina,

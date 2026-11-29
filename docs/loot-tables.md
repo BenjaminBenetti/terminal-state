@@ -23,7 +23,7 @@ unchanged; a tuning change will move it.
 | Stack sizes | `BOX_COUNT`, `BIG_BOX_HOLDERS`, `HANDFUL`, `HANDFUL_FALLBACK` |
 | Loose floor finds | `FLOOR_ECONOMY`, `SUBWAY_FLOOR`, `OFFICE_FLOOR` (with `OFFICE_FLOOR_TILT`), `PUBLIC_FLOOR_WEIGHTS` (where finds land) |
 | Rare gear | `GEAR_LOOT` (mean / cap / weights) |
-| Curated rewards (the Office roof cache) | `REWARD_TABLES`, `ROOF_CACHE`, `ROOF_CACHE_KEY`, `rewardTable()`; `LootTables.rewards` |
+| Curated rewards (the Office roof cache, the Grand Terminal's locker cache) | `REWARD_TABLES`, `ROOF_CACHE`, `ROOF_CACHE_KEY`, `TERMINAL_LOCKER_CACHE`, `TERMINAL_LOCKER_CACHE_KEY`, `rewardTable()`; `LootTables.rewards` |
 | Curated find rewards (the Office roof find: a gun + its own ammo, or gear) | `REWARD_FINDS`, `ROOF_FIND`, `ROOF_FIND_KEY`, `rewardFind()`; `LootTables.rewardFinds` |
 | Service annexes (Track 2): stash, picked-over storage, per-annex floor program | `ANNEX_STASH_KEY` / `ANNEX_STASH` (`ANNEX_STASH_ROWS`), `ANNEX_PICKED_KEY` / `ANNEX_PICKED` (`ANNEX_PICKED_ROWS`), `ANNEX_FLOOR` (`LootTables.floor.annex`) |
 | Service annexes: survivor caches deeper in (round 2) | `ANNEX_CACHE_KEY`; per container `ANNEX_CACHE_PANTRY` / `ANNEX_CACHE_KIT` / `ANNEX_CACHE_CRATE` (`ANNEX_CACHE_*_ROWS`); `LootSpec.salvage: false` |
@@ -399,6 +399,27 @@ User feedback (2026-10-30): "I got just a med kit in this run ... It should have
 - **Tuning.** Item weight overrides reach its rows. To drop it, replace `tables.rewardFinds` with `{}`. It appears in the
   loot reference as `reward-find:roof-find`.
 - **Tests.** `tests/office-roof-reward.test.ts` (roof find blocks) and `tests/loot-reference.test.ts`.
+
+### Grand Terminal locker cache
+
+<!-- Task studio-station-city-level-20261128-205735-01 (lane FEAT). -->
+
+One door of the Grand Terminal's Coin Lockers holds the unclaimed-luggage cache.
+
+- **Where it is.** `world/terminal/terminalPlaces.ts` `cacheLocker` picks one door of the Coin Lockers' staff-locker banks by the
+  layout seed. Every door carries a number plate; the clerk's log in the Lost & Found names the cache's number and code, and a luggage
+  tag on the floor names the number.
+- **How it is keyed.** Its table is `TERMINAL_LOCKER_CACHE` in `REWARD_TABLES` (key `TERMINAL_LOCKER_CACHE_KEY`,
+  `'terminal-locker-cache'`), holder `staffLockers`. `rollLockerCache` in `world/terminal/terminalFeatures.ts` (the section's
+  `holders` hook, before the shelf filler and the section memory) replaces that ONE compartment's lots with the reward, rolled with
+  `rollHolderLots` on its own stream (index 90000 + the holder index) and re-numbered from lot id offset 800. The bank's other two
+  doors and every other locker keep their ordinary roll.
+- **Value.** Three picks, every one guaranteed: a first-aid kit (2 in 3) or a trauma kit, one box of generic ammo, and a flare, a
+  battery or a leg splint. All of it packs into one locker compartment.
+- **The exception.** Like the roof cache: no scarcity cut, no re-theming, no limb conversion; every rolled lot is placed.
+- **Finite and remembered.** The same lots every build of the station (seeded once); run memory keeps what was taken. The locker
+  stays locked until the log has been read (the lane record `terminal.feat`), then opens like any locker.
+- **Tests.** `tests/terminal-feat-places.test.ts` (fit, seeding) and `tests/terminal-feat-runtime.test.ts` (lock, contents, record).
 
 ## Service annexes (Track 2)
 
@@ -888,6 +909,26 @@ Census (16 generated levels, level seeds 4401 + k × 7919): about 30 loose picku
 dressings, salvage parts and the odd weapon find, spread over six storeys) and about 280 holders (footlockers, staff and gun lockers,
 cabinets, crates, shelving), most of them stocked by their room's purpose through the base tables and many left empty by those tables'
 own empty chances. The finite food / drink and fuel plans apply as on every base-table level.
+
+## The Grand Terminal (`terminal`)
+
+<!-- Task studio-station-city-level-20261128-205735-01 (lane REG). Overview: docs/terminal.md. -->
+
+`PROFILES.terminal` (`TERMINAL_PROFILE`) = today's shared `BASE_TABLES` with **no overrides**, like Skyways and the Bunker. Every
+holder stocks by its room's purpose / theme through the base tables: the finite food / drink plan, the additive `BASE_SALVAGE` lot in
+service / tech / medical places and the station fuel plan (`world/fuelStations.ts`, unchanged). There is no merchant stock and no
+currency loot.
+
+- **Floor program:** the Mall's `placeMallSupplies` per storey (storey 0 `pit`, the rest `ring`; `LEVEL_ADAPTER.terminal.floor =
+  'mall'`).
+- **Weapon finds:** the station rule (`placeWeaponFinds`).
+- **Rewards:** none. The terminal places no reward table or find reward of its own.
+- **Gas masks / filters:** the Subway's roll (`MASK_LOOT.levels.terminal`: 0-1 masks, 0-2 filters). The terminal has no gas of its
+  own.
+- **Pantry:** `items/pantryVariety.ts` `LEVEL_PANTRY.terminal` is travel and food-alley stock. That is rice crackers, pickles, pudding
+  cups, fruit purée, butter cookies, jerky, trail mix, corned beef, sardines, smoked sausage, wax cheese, iced tea, iced coffee, ginger soda, juice
+  boxes, UHT milk and sports drinks. Rice crackers are weighted ×1.8, as on Skyways and the Market.
+- **Census:** none yet. The first generator slice builds only the platform storey.
 
 ## Verify
 

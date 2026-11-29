@@ -28,7 +28,7 @@ const district = () => {
 function mapGame(layout: StationLayout, car: unknown) {
   const s = layout.surface!, r = s.checkpoint.mapTable.read;
   const key = surfaceKeyOf({level: 'subway', section: 'main', station: 'st-1'});
-  const runState = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 5, skyways: 6, reactor: 7}, start: key, levels: LEVELS});
+  const runState = createRun({seeds: {subway: 1, office: 2, mall: 3, market: 4, bunker: 5, terminal: 8, skyways: 6, reactor: 7}, start: key, levels: LEVELS});
   runState.current = key;
   const player = {x: r.x, z: r.z, y: r.y, eye: r.y + 1.6, yaw: r.yaw, pitch: -0.5, alive: true};
   const game = {

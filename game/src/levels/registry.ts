@@ -19,6 +19,7 @@ import {generateReactorLevel} from '../gen/reactor/index'; // task reactor-build
 import {generateSkywaysLevel} from '../gen/skyways/index'; // task studio-skyways-level-20261106-054448-01 (primary): SKYWAYS
 import {MARKET_GENERIC_NAME, generateMarketLevel, marketNameOf, marketStoreyLabel} from '../gen/market/index'; // task studio-survivor-market-20261108-005807-01 (lane LEVEL)
 import {BUNKER_GENERIC_NAME, bunkerNameOf, bunkerStoreyLabel, generateBunkerLevel} from '../gen/bunker/index'; // task studio-bunker-level-20261109-072224-01 (lane LEVEL)
+import {TERMINAL_GENERIC_NAME, generateTerminalLevel, terminalNameOf, terminalStoreyLabel} from '../gen/terminal/index'; // task studio-station-city-level-20261128-205735-01 (lane REG)
 import {lootProfile} from '../items/lootTables'; // task mall-round3-20261031 (lane SHOPS, R6): the gear placement bias
 import {skywalkText} from '../gen/skyways/skywalkText'; // task studio-skywalk-variety-20261107-231448-01
 import {placeSubwayMapKiosks} from '../gen/subwayMapKiosks'; // task studio-ui-subway-maps-20261108-074144-01
@@ -31,7 +32,7 @@ import {applySurfaceAccess} from '../gen/surface/access';
 import type {Arrival, LevelDef, LevelId, LevelTier, SectionGenContext, SectionKey} from './types';
 
 /** Logical levels in tier order (subway 0, office 1, mall 2 — task track3-eaton-centre-20261031, lane GEN). */
-export const LEVEL_IDS: readonly LevelId[] = ['subway', 'office', 'mall', 'market', 'bunker', 'skyways', 'reactor']; // (+ reactor, tier 3: task reactor-build-20261101; + skyways: task studio-skyways-level-20261106-054448-01, before the Reactor; + market: task studio-survivor-market-20261108-005807-01, before Skyways; + bunker: task studio-bunker-level-20261109-072224-01, after the market — Skyways stays second-to-last, the Reactor last)
+export const LEVEL_IDS: readonly LevelId[] = ['subway', 'office', 'mall', 'market', 'bunker', 'terminal', 'skyways', 'reactor']; // (+ reactor, tier 3: task reactor-build-20261101; + skyways: task studio-skyways-level-20261106-054448-01, before the Reactor; + market: task studio-survivor-market-20261108-005807-01, before Skyways; + bunker: task studio-bunker-level-20261109-072224-01, after the market; + terminal: task studio-station-city-level-20261128-205735-01, after the Bunker — Skyways stays second-to-last, the Reactor last)
 
 /**
  * Gear of the level-wide roll (lane GEAR), placed once, after generation. Task gasmask-breach-20261030 (mask lane): the roll's
@@ -136,6 +137,27 @@ export const LEVELS: Record<LevelId, LevelDef> = {
       return withGear(generateBunkerLevel(ctx), ctx, 'bunker');
     },
   },
+  // Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — a fictional "terminal city" of the Sorakado chain
+  // (gen/terminal/index.ts): an immense steel-and-glass train hall over open platforms, bridge plazas spanning it above the visible tracks,
+  // the gate buildings along it and, on their roofs, a garden and a farm under the open sky. ONE continuous world, section 'main'; an
+  // ordinary network node (10 % of the ordinary stations, taken from the Subway's share: campaign/types.ts ORDINARY_WEIGHTS). The DISPLAY
+  // name is the terminal's seeded name (gen/terminal/names.ts terminalNameOf; a campaign node's printed name replaces it).
+  terminal: {
+    id: 'terminal',
+    tier: 2, // an ordinary node of the Office / Mall difficulty band; metadata only
+    name: TERMINAL_GENERIC_NAME,
+    blurb: 'A vast glass-roofed rail terminal — cross the bridge plazas above the tracks, climb its gate buildings to the roof garden and farm, and find your way back to the train.',
+    entry: 'main',
+    sections: () => ['main'],
+    // no Beyond-the-Station tunnels / annexes (no 'service' spawns): the hall's bed ends stay closed (the glazed gables; ride gates); the
+    // car still parks on the bed (gen/playerTrain.ts) and leaves the way it came. Explicitly 'none' (gen/trackExt/config.ts
+    // TRACK_EXT_TERMINAL: 0 annexes)
+    trackExtensions: 'none',
+    generate: (section, ctx) => {
+      if (section !== 'main') throw new Error(`${TERMINAL_GENERIC_NAME} has no section '${section}'`);
+      return withGear(generateTerminalLevel(ctx), ctx, 'terminal');
+    },
+  },
   // Task studio-skyways-level-20261106-054448-01 (primary): SKYWAYS — a connected multi-building public pedway network loosely inspired
   // by Alberta's pedway / "+15" systems (gen/skyways/index.ts): the station under one building, the underground pedway concourse up into
   // its street-level lobby, stair cores up to the skyway level and glazed bridges over the streets to the other buildings, plus exactly
@@ -229,24 +251,24 @@ export function travelTargets(level: LevelId): LevelId[] {
  */
 export function levelDisplayName(level: LevelId, levelSeed?: number): string {
   if (levelSeed === undefined || !Number.isFinite(levelSeed)) return LEVELS[level].name;
-  return level === 'mall' ? mallNameOf(levelSeed) : level === 'market' ? marketNameOf(levelSeed) : level === 'bunker' ? bunkerNameOf(levelSeed) : LEVELS[level].name; // (+ the market's seeded name: task studio-survivor-market-20261108-005807-01; + the shelter's: task studio-bunker-level-20261109-072224-01)
+  return level === 'mall' ? mallNameOf(levelSeed) : level === 'market' ? marketNameOf(levelSeed) : level === 'bunker' ? bunkerNameOf(levelSeed) : level === 'terminal' ? terminalNameOf(levelSeed) : LEVELS[level].name; // (+ the market's seeded name: task studio-survivor-market-20261108-005807-01; + the shelter's: task studio-bunker-level-20261109-072224-01; + the terminal's: task studio-station-city-level-20261128-205735-01)
 }
 
 /** Short human label of a level's world ("Station", "Station and tower", "Station and mall"). */
 export function sectionLabel(key: SectionKey): string {
   if (key.section === SURFACE_SECTION) return 'Surface district'; // (task studio-surface-run-opus-rebuild-20261116-020827-01)
-  return key.level === 'office' ? 'Station and tower' : key.level === 'mall' ? 'Station and mall' : key.level === 'reactor' ? 'Station and pit' : key.level === 'skyways' ? 'Station and skyways' : key.level === 'market' ? 'Station and settlement' : key.level === 'bunker' ? 'Station and shelter' : 'Station';
+  return key.level === 'office' ? 'Station and tower' : key.level === 'mall' ? 'Station and mall' : key.level === 'reactor' ? 'Station and pit' : key.level === 'skyways' ? 'Station and skyways' : key.level === 'market' ? 'Station and settlement' : key.level === 'bunker' ? 'Station and shelter' : key.level === 'terminal' ? 'Station and terminal' : 'Station';
 }
 
 /** What the HUD calls clearing the level. */
 export function clearLabel(key: SectionKey): string {
   if (key.section === SURFACE_SECTION) return 'District clear'; // (task studio-surface-run-opus-rebuild-20261116-020827-01)
-  return key.level === 'office' ? 'Tower clear' : key.level === 'mall' ? 'Mall clear' : key.level === 'reactor' ? 'Pit clear' : key.level === 'skyways' ? 'Skyways clear' : key.level === 'market' ? 'Market clear' : key.level === 'bunker' ? 'Shelter clear' : 'Station clear';
+  return key.level === 'office' ? 'Tower clear' : key.level === 'mall' ? 'Mall clear' : key.level === 'reactor' ? 'Pit clear' : key.level === 'skyways' ? 'Skyways clear' : key.level === 'market' ? 'Market clear' : key.level === 'bunker' ? 'Shelter clear' : key.level === 'terminal' ? 'Terminal clear' : 'Station clear';
 }
 
 /**
  * Storey label of a layout level id: the office's ('L' = lobby, '2'..'8'); the mall's ('Subway', 'Level 1' … 'Level 3'; lane GEN);
- * the Bunker's (layout.bunker.storeys labels); '' for the Subway.
+ * the Bunker's (layout.bunker.storeys labels); the Grand Terminal's (layout.terminal.storeys labels); '' for the Subway.
  */
 export function storeyLabel(layout: StationLayout, level: number): string {
   const s = layout.office?.storeys.find(t => t.levelId === level);
@@ -260,6 +282,7 @@ export function storeyLabel(layout: StationLayout, level: number): string {
   const sf = layout.surface?.storeys.find(t => t.level === level); // task studio-surface-run-opus-rebuild-20261116-020827-01: 'Street', 'Upper floor'
   if (sf) return sf.label;
   if (layout.bunker) return bunkerStoreyLabel(layout, level); // task studio-bunker-level-20261109-072224-01: 'Station', the shelter storeys' labels
+  if (layout.terminal) return terminalStoreyLabel(layout, level); // task studio-station-city-level-20261128-205735-01: 'Platforms', the bridge storeys, the roofs
   return layout.market ? marketStoreyLabel(level, layout.market.v) : ''; // (+ version 2's storeys: task studio-market-rework-20261108-074144-01) // (task studio-survivor-market-20261108-005807-01: 'Market floor', 'Housing deck')
 }
 

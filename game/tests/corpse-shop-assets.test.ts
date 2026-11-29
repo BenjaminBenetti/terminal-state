@@ -74,7 +74,7 @@ describe('corpse shop kit: the chute and the booth', () => {
       expect(m.key).toMatch(/^market-corpse-/);
       expect(levelOfAsset(m.url)).toBe('market');
       expect(assetAllowedIn('market', m.url)).toBe(true);
-      for (const lv of ['subway', 'office', 'mall', 'reactor', 'skyways', 'bunker']) expect(assetAllowedIn(lv, m.url), `${m.url} @ ${lv}`).toBe(false);
+      for (const lv of ['subway', 'office', 'mall', 'reactor', 'skyways', 'bunker', 'terminal']) expect(assetAllowedIn(lv, m.url), `${m.url} @ ${lv}`).toBe(false);
       expect(Object.values(MODEL_FILES).some(f => f.url === m.url)).toBe(false);
       expect(CORPSE_DEN_MODEL_FILES[m.key]).toEqual({url: m.url, bytes: m.bytes});
     }
@@ -188,7 +188,7 @@ describe('the corpse buyer actor (market-human-cast layout, one body)', () => {
     expect(levelOfAsset(CORPSE_BUYER_MODEL.url)).toBe('market');
     const files = {[CORPSE_BUYER_MODEL.key]: {url: CORPSE_BUYER_MODEL.url, bytes: CORPSE_BUYER_MODEL.bytes}};
     expect(selectLevelKeys('market', [CORPSE_BUYER_MODEL.key], files).foreign).toEqual([]);
-    for (const lv of ['subway', 'office', 'mall', 'reactor', 'skyways', 'bunker']) {
+    for (const lv of ['subway', 'office', 'mall', 'reactor', 'skyways', 'bunker', 'terminal']) {
       expect(assetAllowedIn(lv, CORPSE_BUYER_MODEL.url)).toBe(false);
       expect(selectLevelKeys(lv, [CORPSE_BUYER_MODEL.key], files).foreign).toEqual([CORPSE_BUYER_MODEL.key]);
     }

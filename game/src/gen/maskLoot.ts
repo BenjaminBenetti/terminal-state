@@ -51,6 +51,9 @@ export const MASK_LOOT = {
     // Task studio-bunker-level-20261109-072224-01 (lane LEVEL): THE BUNKER has local gas leaks (layout.bunker.gasZones — every one
     // avoidable on a clean route to the generators / the core): the Office's / mall's roll, masks and filters available like the gas levels.
     bunker: {masks: [1, 2], filters: [2, 5]},
+    // Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL is a clean-air level (no gas hazard registered):
+    // the Subway's roll — a mask on about half of the terminals, a few filters to carry on.
+    terminal: {masks: [0, 1], filters: [0, 2]},
   } as Readonly<Record<LevelId, MaskLootSpec>>,
   /** A found mask's fitted filter: this fraction range of FILTER_LIFE_S (uniform, seeded per mask). */
   foundFilter: [0.35, 0.75] as const,

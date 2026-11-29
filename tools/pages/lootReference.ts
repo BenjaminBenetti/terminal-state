@@ -120,7 +120,14 @@ const F = {
   registry: 'game/src/levels/registry.ts', pistol: 'game/src/weapons/pistol.ts', containers: 'game/src/world/containers.ts',
   dynamicItems: 'game/src/physics/dynamicItems.ts', fillerStock: 'game/src/physics/fillerStock.ts', layout: 'game/src/items/lootLayout.ts',
   reactorIndex: 'game/src/gen/reactor/index.ts', // task reactor-build-20261101: the Reactor's restart parts (placeComponents)
+  terminalFeat: 'game/src/world/terminal/terminalFeatures.ts', // task studio-station-city-level-20261128-205735-01 (lane FEAT): the locker cache
 } as const;
+
+/** Task studio-station-city-level-20261128-205735-01 (lane FEAT): each curated reward key's table export and the code that places it. */
+const REWARD_PLACEMENT: Readonly<Record<string, {table: string; file: string; fn: string}>> = {
+  [LT.ROOF_CACHE_KEY]: {table: 'ROOF_CACHE', file: F.roof, fn: 'placeRoofReward'},
+  [LT.TERMINAL_LOCKER_CACHE_KEY]: {table: 'TERMINAL_LOCKER_CACHE', file: F.terminalFeat, fn: 'rollLockerCache'},
+};
 
 /** The game modules whose exported values the reference reads (this file's imports). Other files appear only as source links. */
 export const GENERATED_FROM: readonly string[] = [
@@ -177,6 +184,10 @@ export const LEVEL_ADAPTER: Readonly<Record<LevelId, {
   // (gen/mall/supplies.ts placeMallSupplies over the station + shelter storeys) and the station weapon finds (gen/weaponFinds.ts); no
   // annex (trackExtensions 'none'), no rewards
   bunker: {floor: 'mall', weapons: 'station', pistolBoxes: false, rewards: [], rewardFinds: [], storeys: false, floorMoved: false, annex: false},
+  // Task studio-station-city-level-20261128-205735-01 (lane REG): THE GRAND TERMINAL — the Bunker's paths: the per-storey mall floor
+  // program (gen/mall/supplies.ts placeMallSupplies over every storey) and the station weapon finds (gen/weaponFinds.ts); no annex
+  // (trackExtensions 'none'); its one curated reward is the Coin Lockers' cache (world/terminal/terminalFeatures.ts, lane FEAT)
+  terminal: {floor: 'mall', weapons: 'station', pistolBoxes: false, rewards: [LT.TERMINAL_LOCKER_CACHE_KEY], rewardFinds: [], storeys: false, floorMoved: false, annex: false},
 };
 
 /**
@@ -202,6 +213,8 @@ export const LOOT_TABLES_EXPORT_ROLES: Readonly<Record<string, string>> = {
   ROOF_CACHE_KEY: 'special: roof cache (reward key)', ROOF_CACHE: 'special: roof cache + reward-pick tables', REWARD_TABLES: 'rewards (special + contexts)',
   // task gas-mask-roof-feedback-20261030 (item 10): the roof find (ROOF_FIND itself is a row table: auto-detected)
   ROOF_FIND_KEY: 'special: roof find (find reward key)', REWARD_FINDS: 'find rewards (special: reward-find:<key>)',
+  // task studio-station-city-level-20261128-205735-01 (lane FEAT): the Grand Terminal's one locker cache (a curated reward like the roof cache)
+  TERMINAL_LOCKER_CACHE_KEY: 'special: terminal locker cache (reward key)', TERMINAL_LOCKER_CACHE: 'special: terminal locker cache + reward-pick tables',
   BASE_TABLES: 'profile tables', BASELINE_PROFILE: 'level-agnostic default profile (not a level)', PROFILES: 'levels (profiles)', lootProfile: 'levels (profiles)',
   // resolution API (the reference resolves every value through it)
   resolveRows: 'API', catWeight: 'API', keepChance: 'API', slotEmpty: 'API', slotLots: 'API', floorChance: 'API', floorCount: 'API', gearParams: 'API',
@@ -211,6 +224,7 @@ export const LOOT_TABLES_EXPORT_ROLES: Readonly<Record<string, string>> = {
   MALL_OVERRIDES: 'levels (profiles: mall overrides)', MALL_PROFILE: 'levels (profiles: mall)',
   REACTOR_OVERRIDES: 'levels (profiles: reactor overrides)', REACTOR_PROFILE: 'levels (profiles: reactor)', // task reactor-build-20261101
   MARKET_PROFILE: 'levels (profiles: market — no free loot)', // task studio-survivor-market-20261108-005807-01
+  TERMINAL_PROFILE: 'levels (profiles: terminal — the base tables, no overrides)', // task studio-station-city-level-20261128-205735-01
   // task studio-base-salvage-20261108-073314-01: the shared ADDITIVE base salvage (the BASE_*_SALVAGE row lists are tables: auto-detected)
   // and the market's one salvage place (its workshop storage)
   BASE_SALVAGE: 'economy.salvage (base levels, additive) + holder base-salvage lots',
@@ -1501,13 +1515,14 @@ function specialSources(B: Builder, profiles: ReadonlyMap<LevelId, LootProfile>)
     const base = (ls.length ? profiles.get(ls[0])!.tables.rewards?.[key] : undefined) ?? REWARD_TABLES[key];
     for (const pid of base.picks.map(p => B.idOf(p)).filter((x): x is string => !!x)) B.use(pid, `reward:${key}`);
     const guaranteed = rw.picks.every(p => p.empty === 0 && p.lots[0] >= 1 && p.items.some(r => r[1] > 0));
+    const place = REWARD_PLACEMENT[key] ?? {table: `REWARD_TABLES.${key}`, file: F.tables, fn: 'REWARD_TABLES'};
     add({
       id: `reward:${key}`, family: 'reward', label: `${rw.label} (curated reward)`, class: guaranteed ? 'guaranteed' : 'conditional', levels: ls,
       summary: `Holder '${rw.holder}' with loot key '${key}'. Picks roll in order on the holder's own stream: ${rw.picks.map((p, i) => `pick ${i + 1}: ${p.lots[0]}–${p.lots[1]} lot(s), empty ${p.empty}`).join('; ')}. Exempt from the scarcity cut; every rolled lot is placed; finite and remembered; no gear roll.${ls.length ? '' : ' NOT placed by any registered level generator.'}`,
       items: rw.picks.flatMap((p, i) => { const pr = pickProbs(p.items.map(r => r[1])); return p.items.map(([itemId, weight], j) => ({itemId, weight, share: rd(pr[j]), note: `pick ${i + 1}`})); }),
       probability: 'Each pick: guaranteed when empty 0 and lots >= 1; `share` = the conditional share within its pick. Stack sizes follow BOX_COUNT (big boxes: the crate).',
-      knobs: [{what: 'reward table', value: key, at: T('ROOF_CACHE'), overrides: ['itemWeight', 'categoryWeight', 'rewards']}, {what: 'placement', value: 'placeRoofReward', at: B.src.at(F.roof, 'placeRoofReward'), overrides: ['none']}],
-      at: [T('ROOF_CACHE'), T('REWARD_TABLES'), B.src.at(F.roof, 'placeRoofReward'), B.src.at(F.loot, 'REWARD_REPACKS')],
+      knobs: [{what: 'reward table', value: key, at: T(place.table), overrides: ['itemWeight', 'categoryWeight', 'rewards']}, {what: 'placement', value: place.fn, at: B.src.at(place.file, place.fn), overrides: ['none']}],
+      at: [T(place.table), T('REWARD_TABLES'), B.src.at(place.file, place.fn), B.src.at(F.loot, 'REWARD_REPACKS')],
     });
   }
 

@@ -930,3 +930,73 @@ PropDef box, which is each model's own real size, so the scale is 1). Nothing lo
   - the maintenance storey's water plant: in the pump hall the pipe bank, two pumps, p7 water pump skids and valve manifolds; in water
     treatment, treatment tanks (`waterHeaterTank`), an air filtration unit, a pump skid and a manifold.
 - `REACTOR_X_KIT.storageCask` is not reused: a 4.6 m nuclear dry-storage cask has no plausible place in a shelter's water plant.
+
+### Grand Terminal hero props (task studio-station-city-level-20261128-205735-01)
+`gen/terminal/dress.ts` furnishes the terminal's signature spaces (the station dresser is held out of them). It reuses EXISTING
+kinds first, and those keep their own classification: `staffLockers` (the Coin Lockers, openable with their finite contents),
+`officeShelf`, `storageTote`, `cardboardBoxFlaps`, `bin`, `mallBench`, `cafeBistroTable` / `cafeChair`, `planterTree`,
+`skyDPottedPalm`, `skyDFigTree`, `skyArchBenchPlanter`, `skyDPlantBench`, `skyDWheelbarrow`, `roofHvac`, `waterTower` and
+`satelliteDish`.
+
+The NEW kinds are classified in `gen/terminal/kinds.ts` `TERMINAL_KIND_SPECS`, which is spread into both audits and `PROP_DAMAGE`
+through the destination registry and drawn by `world/skywaysDestinations.ts` → `world/terminal/terminalProps.ts`. None of them reads
+as storage.
+
+Since task studio-station-city-meshy-auth-recovery-20261128-235333-01 (the user asked for the hand-made items to be reworked), every
+kind except two is drawn by a **Meshy T2.5 model** made from the level's own Codex conditioning image. The models keep their Meshy
+PBR maps. They are listed in `assets/terminalProps.generated.ts` and cooked by `tools/asset-pipeline/props/build-terminal-props.mjs`:
+weld, fit inside the kind's collider box, grounded and centred, with the bell frame split into its frame, bells and lever. Loading is
+lazy and level-only (`terminal-*`), through `world/terminal/terminalModels.ts`.
+
+Two kinds keep their code parts:
+- the brass Meeting Clock (`tmMeetingClock` variant 0), because its Meshy request is held uncertain and is never re-sent;
+- the rill channel.
+
+The code parts also remain the stand-in while a model file is missing.
+
+The dynamic pieces stay code, placed on anchors the cook measures on the shipped mesh:
+- the pewter clock's stopped hands;
+- the departure boards' LED rows (front and back screens);
+- the message board's chalk notes;
+- the water clock's glass vessels, water, streams, hands and crest;
+- the bell frame's bells and lever, which are the model's own meshes, driven about the measured beam axis and lever hub.
+
+The colliders follow the models (rule 5): the bell frame is 4.30 wide and 1.30 deep, the basin 0.62 high, the shrine 2.45 and the
+departure board 2.20 high, and the message board 1.35 deep. `TERMINAL_CODE_PART_H` records where the code stand-in stands taller.
+
+Scale-check sheets of the cooked files, beside `lastshift` and viewed (2026-11-29), are in the task's QA artifacts
+(`qa-artifacts/terminal-meshy/scale/`). The 2026-11-28 code-part sheets are in `qa-artifacts/terminal-scale/`. The records are
+`TERMINAL_KIND_SCALE`.
+
+| Kind | Openables audit | Physics audit | Scale check W×H×D (contact) |
+|---|---|---|---|
+| `tmMeetingClock` | `exception` (`equipment`): the movement is sealed behind its four dials | static `anchored` (~2 t column on a granite plinth) | collider 1.60 × 5.40 × 1.60 m. Pewter model 1.29 × 5.40 × 1.28 m, grounded on its plinth, dials 0.61 m at 4.27 m. Brass (code): 4 corners, dials 0.86 m at 4.48 m |
+| `tmBellFrame` | `none` (`equipment`) | static `anchored` (timber frame on footings, bronze bells) | model 4.29 × 4.20 × 0.73 m in a 4.30 × 4.20 × 1.30 m collider; two footings; bell lips ≥ 2.38 m; lever grip 2.1 m |
+| `tmWaterClock` | `none` (`equipment`): works plumbed behind the stone, the valve in the pump cupboard | static `built-in` (stone basin and back wall) | model 3.09 × 4.60 × 1.20 m (depth squashed into the box); basin grounded against the court wall, rim 0.58 m; dial 1.13 m at 3.42 m |
+| `tmStoneLantern` | `none` | static `too heavy` (~350 kg granite) | model 0.79 × 1.85 × 0.69 m; grounded (4 contacts) |
+| `tmGardenRock` | `none` | static `too heavy` (half a tonne and more) | model 1.40 × 0.80 × 1.00 m (per axis; v1 turned, v2 turned at 0.9 / 0.85); bedded |
+| `tmBambooScreen` | `none` | static `anchored` (lashed to set posts) | model 2.00 × 1.71 × 0.10 m; two posts |
+| `tmTsukubai` | `none` | static `too heavy` (~250 kg stone basin) | model 0.90 × 0.60 × 0.77 m; grounded; rim 0.37 m, spout 0.60 m |
+| `tmRaisedBed` | `none` (an open soil bed) | static `built-in` (~800 kg of soil) | model 2.40 × 0.55 × 1.00 m (per axis; odd variants turned); grounded |
+| `tmTrellis` | `none` | static `anchored` | model 1.84 × 2.20 × 0.26 m; posts on its footing |
+| `tmWindTurbine` | `none` (`equipment`) | static `anchored` (mast bolted to a footing) | model 1.60 × 5.60 × 0.81 m; footing 0.82 m square in the 1.0 m collider; rotor 1.6 m at 4.4 m, tips ≥ 3.6 m |
+| `tmRillChannel` | `none` | static `built-in` (part of the terrace paving) | 3.00 × 0.16 × 0.60 m (code); flush, stepped across; gaps every few metres |
+| `tmRoofShrine` | `none`: a sealed shrine house, and an open gate | static `built-in` | model 2.28 × 2.42 × 2.40 m; paved base grounded; gate 2.42 m |
+| `tmDepartureBoard` | `none` (`equipment`, a sealed display) | static `anchored` (~250 kg, two legs bolted) | model 2.60 × 2.19 × 0.23 m; two legs; cabinet 1.17–2.19 m |
+| `tmMessageBoard` | `none` (notes pinned flat) | static `anchored` (two set posts) | model 2.20 × 1.92 × 1.31 m; two posts; board centre 1.0 m; eaves 1.6–1.9 m inside the 1.35 m collider |
+| `tmPaperLantern` | `none` | static `mounted` (hung on the alley's wire) | model 0.36 × 0.72 × 0.36 m (red, both variants); hung, underside ≥ 2.3 m |
+
+- Placement goes through the placement kit: door zones, stair approaches, run landings, aperture setbacks and connectivity are kept,
+  each storey stays fully reachable, and walking rings are kept round the islands. The lanterns are never hung within 0.9 m of a
+  fixture or 1.2 m of a hung sign.
+- No baked loose clutter: the crops and climbers are the beds' and trellis's planting, and the notes are printed on the board.
+- Tests: `tests/terminal-gen.test.ts`. It covers the classification in every table, grounded parts inside their footprints, the
+  placements per seed, the hold, and keeping off doorways and run landings.
+- Model tests: `tests/terminal-models.test.ts`. It covers:
+  - every model inside its collider, grounded and centred, with its recorded file;
+  - every placed kind covered, except the two recorded ones;
+  - the level fetching exactly those files;
+  - the drawn model and its overlays inside the box;
+  - the water clock's vessels, streams, basin and hands on the measured anchors;
+  - the bell frame's driven bells and lever, and the lure aiming at the lever grip;
+  - the code stand-in when a file is missing.

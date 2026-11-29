@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "assets/CREDITS.md",
-      "bytes": 102747,
-      "sha256": "d31e2a4f98fac5e549f589bbc148856eb4b07f08b93ec2b47887d58f3588bfae"
+      "bytes": 109849,
+      "sha256": "b052deece48a8f070bec3f88a03bfdd2c76c139cb734d28e82790a546a8f0b79"
     },
     {
       "path": "assets/audio/NOTICE.md",
@@ -3194,6 +3194,16 @@
       "sha256": "7a368e16e106fc732340aa5ed0804105ffdb9ed4386d49430435eae4a61fcbcd"
     },
     {
+      "path": "assets/derivatives/terminal-props-20261129.json",
+      "bytes": 79421,
+      "sha256": "130adaa3f1cc6c65c90447e47d72e6d9d469261ece5d08732d53aee54037a284"
+    },
+    {
+      "path": "assets/derivatives/terminal-textures-20261128.json",
+      "bytes": 80142,
+      "sha256": "97d3b5ef5e7d506b40e61d1d2d80a7463e2cb42e79d1785fe03f3cc1e1dd519b"
+    },
+    {
       "path": "assets/derivatives/train-armor-makeover-20261113.json",
       "bytes": 20568,
       "sha256": "74d5f8084f2f8361ff04275ec2d7241d0dceab5f6710070beca431ae141261d2"
@@ -5679,6 +5689,76 @@
       "sha256": "014bc3ef3c6cbc59661b6d51f85f556afd608e33678a058a01ce8261b8e3208e"
     },
     {
+      "path": "assets/models/terminal-bamboo-screen.glb",
+      "bytes": 593724,
+      "sha256": "204afcf4674bc2a5644bff2e123c3c41a0fc448020fd7d3a729f8699cb67bfbf"
+    },
+    {
+      "path": "assets/models/terminal-bell-frame.glb",
+      "bytes": 2111388,
+      "sha256": "b4ded5663ea6a989e235f5daf04df4f4028ff1285acfadb9e2831abd002e563d"
+    },
+    {
+      "path": "assets/models/terminal-clock-pewter.glb",
+      "bytes": 1877476,
+      "sha256": "bfa3d2e7a7bb913a157efd1f7a62bc39d9268dc580132bf23880f068a2ea713d"
+    },
+    {
+      "path": "assets/models/terminal-departure-board.glb",
+      "bytes": 335316,
+      "sha256": "d9504fae6ed18680c5abd4cb0d2ee2a1a1d54dc7f2dcf3146e13bda6318e237d"
+    },
+    {
+      "path": "assets/models/terminal-garden-rock.glb",
+      "bytes": 553668,
+      "sha256": "52f57c6ae114e50d97e252e6a35d7b1f069f8598cd2f26621a87a48acbd238b0"
+    },
+    {
+      "path": "assets/models/terminal-message-board.glb",
+      "bytes": 524376,
+      "sha256": "ea0598ad4a4424f720e448db1594cd89d5dd58ad58c20d183f3ea839f7c7a0df"
+    },
+    {
+      "path": "assets/models/terminal-paper-lantern.glb",
+      "bytes": 163796,
+      "sha256": "1de77e0db8c00fb2538230975e9288a06f97fb1a78afbe3f2a8f6f633e7855ae"
+    },
+    {
+      "path": "assets/models/terminal-raised-bed.glb",
+      "bytes": 425432,
+      "sha256": "8a5a14a016096be2a0a6fa69b9ba8e1380bfefc53ac787d8c329589f11d75e0b"
+    },
+    {
+      "path": "assets/models/terminal-roof-shrine.glb",
+      "bytes": 1750892,
+      "sha256": "5ceffebb8255a04fb0db99349cacc54f2f4075560caad87fd921fdce58f5f4c6"
+    },
+    {
+      "path": "assets/models/terminal-stone-basin.glb",
+      "bytes": 549512,
+      "sha256": "e3a7c136996dc8324163d8b3bce1069c1741005157c813e948222d2c4eaf0a54"
+    },
+    {
+      "path": "assets/models/terminal-stone-lantern.glb",
+      "bytes": 637276,
+      "sha256": "b3f6da105c768d74cf25e56273f83a49b185517d7741e742de293db5596ab51c"
+    },
+    {
+      "path": "assets/models/terminal-trellis.glb",
+      "bytes": 716916,
+      "sha256": "21bdc46ff1c4ee9b1b34d625eed61c3488cff36ccb6f7c58ee8dfa817d98f1b0"
+    },
+    {
+      "path": "assets/models/terminal-water-clock.glb",
+      "bytes": 2080496,
+      "sha256": "39983fff1844eca235aa5c7fdced58b8b7b20daa3e59dba4b3e9bcff46d1bc3a"
+    },
+    {
+      "path": "assets/models/terminal-wind-turbine.glb",
+      "bytes": 521948,
+      "sha256": "4c8f0033a027856118864a3f1308603b04fe5648590831648e6ee1710fa59bf1"
+    },
+    {
       "path": "assets/models/train-armor-end.glb",
       "bytes": 1202688,
       "sha256": "62eb58770b3ab59de86f044a0c685c6cec04a206c887acf2bbe3f657410a7cbb"
@@ -6617,6 +6697,236 @@
       "path": "assets/textures/subway/arch/subway-arch-tile-white-large-orm.jpg",
       "bytes": 81049,
       "sha256": "40c998a128f367fa896a741b771f5b56b13a94ea4c70c0799ebd53476fc33b29"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-art.jpg",
+      "bytes": 716981,
+      "sha256": "e5bca3399691d7746fe555a9f6f54f675b3a9312232c66878c4247559dedc0c9"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-bamboo-color.jpg",
+      "bytes": 223037,
+      "sha256": "43ba325c2b20b01de4ac3c568d1fcc5e776070f9d90742fe5f7a41e047c5fbdb"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-bamboo-normal.jpg",
+      "bytes": 252978,
+      "sha256": "9e7f9250e180080d779439471eb12af9c13967d74e0ae8f5de928b3ce30979aa"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-bamboo-orm.jpg",
+      "bytes": 237147,
+      "sha256": "1f1c0015259ec29fd993b98d845f4d6a9a55cb19b326dc1204e5484f9927525e"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-brass-color.jpg",
+      "bytes": 123879,
+      "sha256": "7b10e25a9efb04dd0b33a23e33a3d52811865921501895fcebfa0bdca3216d69"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-brass-normal.jpg",
+      "bytes": 167396,
+      "sha256": "9267a7e130fba1185db80c5977bd1cd6482a78703c575d53479ed2a5401326f4"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-brass-orm.jpg",
+      "bytes": 131351,
+      "sha256": "b9261da3c090b3d362a2e4acd1da75cc8f7881a712297214f1fc1d510a2cdcda"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-bronze-color.jpg",
+      "bytes": 268063,
+      "sha256": "20a578e312299847def5634a8ebe11a7ed33fb16fd4b422015db02ce97fd231a"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-bronze-normal.jpg",
+      "bytes": 247043,
+      "sha256": "f577a6dec820d53478fa9bbcc698ffdcea4fe4d8ea64cdffeb55abe698d052f9"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-bronze-orm.jpg",
+      "bytes": 479181,
+      "sha256": "438231c7949ddf3a393a7045cd6d0f78582c962f830c017272ce96111eddc3f8"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-crest.png",
+      "bytes": 67814,
+      "sha256": "7134f2d487ea2024941573286fa1631e753111674019697d3886dc6eb38c530b"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-deck-steel-color.jpg",
+      "bytes": 59033,
+      "sha256": "efa4becb749e919cd658fd88596c1d7a262d67638b1dc11bfda5b83874979087"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-deck-steel-normal.jpg",
+      "bytes": 185094,
+      "sha256": "4dcbb37a68c4f2ae975ec05891e06fd6fbc7c3a85bc08b67198396c40403d7b2"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-deck-steel-orm.jpg",
+      "bytes": 122166,
+      "sha256": "7424cc91105e29a4842ea20744751650b141de4dab0f13c1b6b34334d4890144"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-decking-color.jpg",
+      "bytes": 241240,
+      "sha256": "247c308b230f77aa10bcba8a95e9d34454c1c78f5e778f28c5d221a0a928d5f0"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-decking-normal.jpg",
+      "bytes": 248613,
+      "sha256": "8fe4e9b7bca58a0476e8f96d3318a242d94df2515efa38ff818485de93fc637f"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-decking-orm.jpg",
+      "bytes": 148401,
+      "sha256": "dcac7867cdf665b4ab0476f4896f4fbc7bff92e4edb9276d7a05359318100b49"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-dials.jpg",
+      "bytes": 240525,
+      "sha256": "664356242de8c6f241fb883df33868f18c4a289399f8ad848721514974237356"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-granite-color.jpg",
+      "bytes": 351333,
+      "sha256": "12085c7e4ae876d07b37e6dbdf19cba03de02f2ad7961914a6bb48654d59b6a5"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-granite-normal.jpg",
+      "bytes": 462257,
+      "sha256": "af10c1af9ac6af97acbabd5301e00ba5bbb3acd470add801c769b1958ef526f1"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-granite-orm.jpg",
+      "bytes": 285594,
+      "sha256": "be99204d4a824d6ed28be5ed24efadc9895e06a447ce741707b2240d0ef64d23"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-gravel-color.jpg",
+      "bytes": 335951,
+      "sha256": "aa7705d7eb6ea90ccf67df52d942804147b21cd3b197c6c570703e4635b6b490"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-gravel-normal.jpg",
+      "bytes": 537842,
+      "sha256": "c93807dea11c30752834293975768b5b188e1117ced2fa066570f93379bd261b"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-gravel-orm.jpg",
+      "bytes": 358669,
+      "sha256": "0750789b95d7642ea686a58bf1abc53486c0fad1b7a486b60fdedbd2d434b8f1"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-moss-color.jpg",
+      "bytes": 372125,
+      "sha256": "b1b29354bfe705ce5d6aff9cdecb3243e44319432d8d88723f2f4bbcd697856a"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-moss-normal.jpg",
+      "bytes": 575321,
+      "sha256": "e8543f77110e9bba9aa9073cdef76a50d9a13c5250378fe1d0f6bf0f7f5bc930"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-moss-orm.jpg",
+      "bytes": 355964,
+      "sha256": "7884795614974c8247efc82e9901beeb67c804cf96af6b70fadb2c2a4b214904"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-paver-color.jpg",
+      "bytes": 335558,
+      "sha256": "449327c39a576c5c3e6596803e46aa0fcb665ce3ea4662738503770bb4ce3d47"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-paver-normal.jpg",
+      "bytes": 389122,
+      "sha256": "5af1cf0cb7b74fe35a919f14f24a0d2df7a7e57d57f8b2a6b03350aa37049e19"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-paver-orm.jpg",
+      "bytes": 241269,
+      "sha256": "6a2cf075799ca06e32ce4cb8d38b0de392f841767643b7f874c5a10076f99666"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-pewter-color.jpg",
+      "bytes": 126813,
+      "sha256": "5216701ec68ab5b46959d14c302bea4536b59b77d68288710fb11699ef5c6ea9"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-pewter-normal.jpg",
+      "bytes": 253785,
+      "sha256": "182e1a2d1226b52acce36fa2daac5d8c8cc1862bb4f26f70de09c29511980dd1"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-pewter-orm.jpg",
+      "bytes": 149867,
+      "sha256": "ecfe3479d068e1ab9a606643194a37293c0d35cd373bffa4aff540df3f969240"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-soil-color.jpg",
+      "bytes": 321840,
+      "sha256": "fb1682882f58c02cc5b57e19b7fdc1be4434cdf4b19e794d017c620043b4437e"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-soil-normal.jpg",
+      "bytes": 535183,
+      "sha256": "5505323330bf1577a3cf88d5de2c639b6ade9a182510595a13246b1cc5cd0e0a"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-soil-orm.jpg",
+      "bytes": 343032,
+      "sha256": "0e73606b96105d924709de3f84aea45eec4a4cb86a4582740e64810c78606352"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-tactile-dot-color.jpg",
+      "bytes": 136205,
+      "sha256": "f97b6a643063a2d119695581c1d4311580cc7d43fa8a6e527ac156247e38aebf"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-tactile-dot-normal.jpg",
+      "bytes": 219672,
+      "sha256": "59f21cd1263f65e226bab34655d7125b44bf7be12c868c9da4f231e87105d9d6"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-tactile-dot-orm.jpg",
+      "bytes": 112179,
+      "sha256": "bd0b3f3e1c8d69a7e81e37c8ce113c0fd563f11543072749ba126510952cc0ac"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-tactile-line-color.jpg",
+      "bytes": 106707,
+      "sha256": "9caddd433dcdabceb817e143d35043a46393dc32d46b6b5c43a669e8e5f25dac"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-tactile-line-normal.jpg",
+      "bytes": 222874,
+      "sha256": "f7694d5ce876643332149dc81e1e227d45e244b5eddf1928cd5821c6ba965753"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-tactile-line-orm.jpg",
+      "bytes": 114791,
+      "sha256": "6270fb2db7366876696f99fea2806e33530f9a34163317c2d57c6a3ed96e0d44"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-terrazzo-color.jpg",
+      "bytes": 246566,
+      "sha256": "2b07766a04fa696242c5193bed98ce4903d8ab6db706d608ed8eb0bd1871cbc4"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-terrazzo-normal.jpg",
+      "bytes": 123477,
+      "sha256": "5e2989f4e2af131c081ba44e8621f377a19e13311e1065bb741d6dd36e304e27"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-terrazzo-orm.jpg",
+      "bytes": 162925,
+      "sha256": "59b01e6cb197c5b4e3bca4ec9d312fdb1c7773136490173f837905eb544bd24b"
+    },
+    {
+      "path": "assets/textures/terminal/terminal-washi-color.jpg",
+      "bytes": 25257,
+      "sha256": "0b6f40de99f7a391e9f28c0af09c84db09ec686b577a748e3c3d346877e32cb7"
     },
     {
       "path": "assets/textures/train/train-int-bulkhead.jpg",
