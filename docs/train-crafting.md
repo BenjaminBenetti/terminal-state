@@ -316,8 +316,9 @@ Meshy T2.5 derivatives of Codex design images, `world/grenadeModels.ts`).
   in `craft/equipment.ts EQUIPMENT`, 85 kg). It has no recipe and no plug. It is found only, as a version-3 Surface district's
   Military Base crates (`SurfaceInfo.base.crates`: two at the armory, one at the motor pool).
 - **Moving it.** It moves like a device: hold **E** to grab it, walk to drag, **R** turns it, **E** lets go. Walking into it
-  pushes it, and it stops bullets. It can be secured on a truck's bed point and taken off again, ride the cargo lift, and pass
-  the connector tubes like any other dolly unit. Wheeled into the parked car, it is the train's.
+  pushes it, and it stops bullets. It can be secured on a truck's bed point and taken off again, ride the cargo lift, and be
+  wheeled through the Office / Mall connector tubes like any other dolly unit (see "Through a connector tube" below). Wheeled into
+  the parked car, it is the train's.
 - **What it holds.** Twelve slots of ammunition only. Every `kind: 'ammo'` item is accepted by category, including later calibers
   (`slotKind: 'ammo'`). Tap **E** to open its store view ("Ammo crate · Ammunition only · finite, never restocked"). Ammunition
   can be taken out and put back in. Anything else is refused with "Only ammunition goes in the ammo crate." The bench never draws
@@ -329,6 +330,23 @@ Meshy T2.5 derivatives of Codex design images, `world/grenadeModels.ts`).
   (`ammo-crate-lid`, opens 78°), two straps and latches. It uses the existing tiling `paintedPanel`, `paintedSteel` and `plastic`
   sets, tinted (olive 0x666b4c, steel 0x8a8f94, strap 0x1d1e1b). No new image or model. The lid opens with the store view, like
   the chest's.
+
+### Through a connector tube (any grabbed device)
+
+The walked connector's doorway and tube are no walkable cell of either world's grid: each grid ends at the walk-in mouth line (the
+host doorway's inner plane, the tent mouth). A grabbed device pushed there used to stop at that line, with the player stopped behind
+it short of the tube. Now the tube carries it (`world/trainEquipment.ts EquipmentCarrier`, set by `world/surface/connectorRuntime.ts`):
+
+- From the moment its centre is within its radius + 0.2 m of the walk-in mouth line inside the opening's width, or while the player
+  is held in the tube, it follows the hand point on the tube's floor at up to 4 m/s. It stays inside the doorway's and the tube's
+  side walls, and on its own side of a flap that is not rolled up. It is never let go as stuck for want of a grid; walking 2.4 m
+  away from it still lets go.
+- The walk-in flap rolls up for the device as for the player. A device pinned at a shut flap holds the player behind it.
+- At the seam it departs with the player, as on the lift: one unit, no copy left, not drawn while the tube is sealed. It arrives on
+  the first played frame after the crossing, at the hands, grabbed again. While that spot would be inside the player (a shut flap
+  right in front) it waits in transit until there is room.
+- Walked out of the far mouth, it is an ordinary grab again on the world's floor. A carry that ends off any floor is put on free
+  floor round the player. Let go inside the tube, it stays standing there until it is grabbed again.
 
 ## Travel and saves
 
@@ -383,6 +401,9 @@ belongs to the station it was left in. One mechanism covers every kind; the code
 - Enemies walk through equipment standing on the floor, as they do through fuel carts.
 - A train door closes through a unit left in the doorway (the departure itself is refused).
 - A carried chest can poke into a wall you stand against.
+- In a connector tube a carried device is kinematic: it is kept inside the walls and shut flaps but does not collide with zombies
+  or other units there, and it is not drawn while the tube is sealed during a crossing. A unit let go inside the tube is not
+  pushed by the player walking through it (the tube holds the player).
 - The turret has no hatch-opening animation: it rises through the hatch.
 - A stray sentry round can break glass or wake a dormant enemy, like any bullet.
 - A dense level can hint at its outline on the scanner through the spread of its item blips (`SCANNER.cell` is the knob).
@@ -396,6 +417,7 @@ belongs to the station it was left in. One mechanism covers every kind; the code
 | Atomic craft | `craft/crafting.ts` |
 | Bench and recipe list | `world/craftBench.ts`, `ui/craftView.ts`, `world/craftPreview.ts` |
 | Units, plugs, cargo, saves | `world/trainEquipment.ts`, `world/trainEquipmentModel.ts` |
+| A grabbed device through a connector tube | `world/trainEquipment.ts EquipmentCarrier`, `world/surface/connectorRuntime.ts` (`carrying`, `carryClamp`) |
 | Store view of a chest, a sentry or an ammo crate | `world/equipmentChestStore.ts`, `ui/lockboxView.ts` |
 | Ammo crate (look, tables, seeding) | `world/ammoCrateLook.ts`, `items/lootTables.ts AMMO_CRATE_LOOT`, `world/surface/cargoSeed.ts seedBaseCrates`, `world/surface/cargo.ts` |
 | Sentry | `craft/sentry.ts`, `world/sentryTurret.ts`, `world/sentryTurretView.ts` |

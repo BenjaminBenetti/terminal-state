@@ -878,8 +878,9 @@ they sit outside the two audits; their classification is recorded here.
     (`world/surface/cargoSeed.ts seedBaseCrates`). Finite, remembered with the unit, never refilled. The bench never draws from it.
   - Physics (rule 2): movable, exactly like the devices. Hold [E] to grab and drag it ([R] turns it), walk into it to push it, and a
     bullet stops on it with a shove by its 85 kg. It rides lifts, can be secured on the truck's bed points, and crosses with the
-    player while grabbed. One sleeping kinematic body on the fuel cart's controller. The drag footprint is the dolly's (radius
-    0.36 m, height 1.25 m); every crate box corner lies inside that radius.
+    player while grabbed: through an Office / Mall connector tube the tube carries it (`docs/train-crafting.md` "Through a
+    connector tube"), as it does any grabbed device. One sleeping kinematic body on the fuel cart's controller. The drag footprint
+    is the dolly's (radius 0.36 m, height 1.25 m); every crate box corner lies inside that radius.
   - No baked clutter (rule 4): the ribs, corner brackets, hinge knuckles, straps and latches are the crate's permanent parts. The
     rounds are stacks in its slots, never meshes.
   - Scale (rule 5): `CRATE_PICTURES=<dir> vitest run tests/ammo-crate-look.preview.test.ts` renders it through
@@ -890,7 +891,7 @@ they sit outside the two audits; their classification is recorded here.
     x ±0.213 m, span 0.486 m). `tests/ammo-crate-look.test.ts` checks that it clears the truck's wheels and uprights, shut, half
     open and open.
   - Tests: `tests/ammo-crate-look.test.ts`, `tests/ammo-crate-seed.test.ts`, `tests/ammo-crate-truck.test.ts`,
-    `tests/ammo-crate-journey-{subway,office,mall}.test.ts`.
+    `tests/ammo-crate-journey-{subway,office,mall}.test.ts`, `tests/equipment-off-grid-carry.test.ts` (the tube's carry).
 - **Limits:** at most 24 crafted units in the car and 48 left in one station (`craft/equipment.ts EQUIPMENT_LIMITS`); a craft or a
   departure beyond them is refused. Enemies walk through units on the floor, as they do through fuel carts.
 - **Tests:** `tests/train-equipment-*.test.ts`, `tests/equipment-chest-store.test.ts`, `tests/sentry-ammo.test.ts`,
