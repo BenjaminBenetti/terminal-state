@@ -722,11 +722,11 @@ every kind is static with its reason.
 | Kind | Openables audit | Physics audit | Scale check W×H×D (contact) |
 |---|---|---|---|
 | `srHesco` | `none` (decor; filled earthwork) | static `too heavy` (~2.5 t of fill) | 2.10 × 1.26 × 1.05 (two model cells); grounded, 8 contacts over 2.10 × 1.05 |
-| `srConcertina` | `none` (decor) | static `anchored` (picketed coil) | see `SURFACE_SCALE` (procedural, unchanged) |
+| `srConcertina` | `none` (decor) | static `anchored` (picketed coil) | 2.93 × 0.88 × 0.86 (procedural, box 3.00 × 0.90 × 0.90); grounded on 2 pickets |
 | `srWatchtower` | `none` (decor; open tower) | static `structure` (the box = the legs; ladder not climbable) | 3.61 × 8.00 × 3.43 with the roof, leg footprint 3.21 × 3.00; grounded on four pads (40 contacts); deck 5.22 m |
 | `srBoomGate` | `exception` (equipment; sealed housing) | static `anchored`; the arm is visual only (raised / broken variants) | post 0.63 × 1.39 × 0.49; raised 1.10 × 3.87, broken 0.78 × 2.20 tall; grounded on the 0.49 m plate (4 contacts) |
 | `srGuardBooth` | `exception` (decor; a closed booth, door jammed, bare inside) | static `structure` | 2.60 × 2.80 × 2.62 with the roof, box 2.41 × 2.51; grounded (5 contacts over 2.40 × 2.46); door ~2.1 m |
-| `srFlagpole` | `none` (decor) | static `anchored` | see `SURFACE_SCALE` (procedural, unchanged) |
+| `srFlagpole` | `none` (decor) | static `anchored` | 2.31 × 10.00 × 0.50 with the flag (procedural, box = the 0.50 m footing); grounded (4 contacts); flag 8.25–9.55 m |
 | `srWeaponRack` | `none` (**surface**: open shelves, `PropDef.shelves`) | static `anchored` (arms racks are fastened to the structure) | 1.60 × 1.63 × 0.79; grounded (4 feet over 1.60 × 0.79); shelves 0.24 / 0.68 / 1.24 m |
 | `srBunkBed` | `none` (decor; fixed mattresses, no drawers) | static `too heavy` (~65 kg welded double bunk) | 2.00 × 1.15 × 0.88; grounded (4 feet over 2.00 × 0.87); mattresses 0.30 / 0.99 m: **low profile** |
 | `srWindsock` | `none` (decor) | static `anchored` | 3.14 × 6.00 × 0.87 (the head streams +X above 5 m); grounded on the 0.5 m footing (4 contacts) |
@@ -734,7 +734,7 @@ every kind is static with its reason.
 | `srWreckHumvee` | `exception` (decor; doors / bed rusted shut) | static `too heavy` (~2.5 t wreck) | 4.90 × 1.87 × 2.18; grounded on four tyres (12 contacts over 3.39 × 1.74) |
 
 Renders (rule 5, beside zombie lastshift × 1.0, front + side viewed; 2026-11-29): the private
-`qa-artifacts/surface-military-base/kit/kit-{a-hesco-boom-booth,b-rack-bunk-windsock,c-watchtower,d-heli-humvee}.png`. The bunk is
+`qa-artifacts/surface-military-base/kit/kit-{a-hesco-boom-booth,b-rack-bunk-windsock,c-watchtower,d-heli-humvee,e-concertina-flagpole}.png`. The bunk is
 a LOW-profile double bunk: the accepted model's proportions at its real 2 m length (uniform scale only). The lead should review it.
 
 - The weapon rack's shelves are MEASURED on the model (`SR_WEAPON_RACK.shelves` → `PropDef.shelves`: each board's top, x between the

@@ -450,11 +450,11 @@ export const SURFACE_SCALE: Readonly<Record<SurfaceKind, string>> = {
   // (task studio-surface-military-base-20261128-204709-01, lane KIT; auth-recovery continuation: the Meshy models, scale check 2026-11-29
   // beside zombie lastshift x 1.0, front + side viewed)
   srHesco: '2.10 x 1.26 x 1.05 m (two 1.05 x 1.26 x 1.046 model cells); grounded (8 contacts, span 2.10 x 1.05, base 0); sand top 1.25 m: chest-high cover on the zombie',
-  srConcertina: '3.00 x 0.90 x 0.90 m (design; scale check pending); 0.86 m coil on two pickets',
+  srConcertina: '2.93 x 0.88 x 0.86 m inside the 3.00 x 0.90 x 0.90 m box (procedural); grounded (2 picket contacts, span 2.55 m, base 0); 0.86 m coil, knee-to-hip on the zombie',
   srWatchtower: '3.61 x 8.00 x 3.43 m with the roof (the leg footprint = the box 3.21 x 3.00); grounded (40 contacts on the four footing pads, span 3.21 x 3.00); platform deck 5.22 m, sandbag rail to ~6.1 m, roof 7.9-8.0 m; ladder on the back face',
   srBoomGate: 'post box 0.63 x 1.39 x 0.49 m; raised 1.10 x 3.87 x 0.49 m, broken 0.78 x 2.20 x 0.49 m (the arm visual only: out of the post footprint above 1.37 m); grounded (4 contacts, base plate 0.49 x 0.49); housing top 1.10 m, hub 1.27-1.37 m',
   srGuardBooth: '2.60 x 2.80 x 2.62 m with the roof overhang (plinth / walls = the box 2.41 x 2.51); grounded (5 contacts, span 2.40 x 2.46); door ~2.1 m beside the zombie, roof 2.79 m',
-  srFlagpole: '0.50 x 10.0 x 0.50 m (design; scale check pending); flag 8.25-9.55 m flying 2.1 m toward +X',
+  srFlagpole: '2.31 x 10.00 x 0.50 m with the flag (the box = the 0.50 x 0.50 footing, procedural); grounded (4 contacts, footing top 0.35 m); flag 8.25-9.55 m reaching 2.06 m toward +X',
   srWeaponRack: '1.60 x 1.63 x 0.79 m; grounded (4 post feet, span 1.60 x 0.79); open shelves 0.24 / 0.68 / 1.24 m (clear 0.40 / 0.52 / 0.35 m), top 1.63 m',
   srBunkBed: '2.00 x 1.15 x 0.88 m; grounded (4 post feet, span 2.00 x 0.87); mattress tops 0.30 / 0.99 m, 0.56 m between: a LOW-profile bunk (the model\'s proportions at its real 2 m length; a typical bunk stands ~1.6-1.8 m)',
   srWindsock: '3.14 x 6.00 x 0.87 m (the head streams +X above 5 m; the box = the mast footing 0.50 x 0.50); grounded (4 contacts); spindle on the 4.9 m mast, the sock 5.2-6.0 m streaming 2.5 m',
