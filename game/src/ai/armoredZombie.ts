@@ -163,15 +163,21 @@ export function resolveArmorHit(state: ArmorState, part: ArmorPart, amount: numb
 
 /**
  * The soldier look (ai/wardrobe.ts pickZombieLook pool; game.ts buildEnemyActor passes it for an armored spawn): olive cargo pants, no hat
- * (the helmet goes on), a gas mask or respirator on about half of them, a plain dark top (the coated type: the trench coat, never the
- * hi-vis parka). The body is the ordinary seeded pick. Hash-seeded like every look (no RNG stream).
+ * (the helmet goes on), a gas mask or respirator on about half of them, and a DRAB top whenever one fits the body. Only the existing tops
+ * whose own base colour map is already drab qualify (measured: the charcoal blazer, mean OKLab chroma 0.007, and the khaki trench coat,
+ * 0.043 — the coated type wears the trench where it fits); never the red hoodie, the mustard sweater, the red plaid flannel, the hi-vis
+ * vest or the hi-vis parka ('coat'). Only a body a drab top fits is a soldier: never the pale bodies (they need a top none of the drab
+ * ones fits) or the station agent (no top fits it: its own light-blue shirt would show). The body is otherwise the ordinary seeded pick.
+ * Hash-seeded like every look (no RNG stream: nothing else moves). game/tests/armored-zombie-actor.test.ts measures every top on its
+ * shipped map (exactly the drab ones allowed) and checks each allowed body has a drab top variant.
  */
 export const ARMORED_LOOK_POOL: ZombiePool = {
+  bodies: {paleGaze: 0, paleRevenant: 0, paleApparition: 0, agent: 0},
   wearables: {
     cargo: 1, jeans: 0, slacks: 0,
     hardhat: 0, cap: 0, beanie: 0,
     gasmask: 1, respirator: 0.6,
-    hoodie: 1, sweater: 1, flannel: 0.4, hivis: 0, blazer: 0, coat: 0, trench: 1,
+    blazer: 1, trench: 1, hoodie: 0, sweater: 0, flannel: 0, hivis: 0, coat: 0, puffer: 0,
   },
-  none: {lower: 0, head: 1, face: 1.2, upper: 0.5},
+  none: {lower: 0, head: 1, face: 1.2, upper: 0},
 };

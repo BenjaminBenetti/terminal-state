@@ -88,7 +88,7 @@ describe.runIf(!!process.env.ARMOR_PICTURES)('armored zombie pictures (ARMOR_PIC
   it('renders armored looks (rest + animated) beside an unarmored zombie, and logs the fit', async () => {
     installCanvasShim(true);
     const sharp = (await import('sharp')).default;
-    const outDir = path.resolve(GAME, '..', 'qa-artifacts', 'surface-military-base');
+    const outDir = process.env.ARMOR_OUT ?? path.resolve(GAME, '..', 'qa-artifacts', 'surface-military-base'); // (ARMOR_OUT: another review folder)
     fs.mkdirSync(outDir, {recursive: true});
     const models: Record<string, GLTF> = {};
     for (const [k, f] of Object.entries(MODEL_FILES) as [string, {url: string}][]) {
@@ -108,9 +108,13 @@ describe.runIf(!!process.env.ARMOR_PICTURES)('armored zombie pictures (ARMOR_PIC
       await sharp(px, {raw: {width: W, height: H, channels: 3}}).png().toFile(path.join(outDir, `${name}.png`));
       log.push(`wrote ${name}.png`);
     };
-    const ids = (process.env.ARMOR_LOOKS ?? '0,3,5,8').split(',').map(Number);
     const types = (process.env.ARMOR_TYPES ?? 'shambler').split(',') as ('shambler' | 'coated')[];
-    for (const type of types) for (const i of ids) {
+    // ARMOR_BODIES=courier,agent: per type, the first pool look (index order) on each named body; else the looks of ARMOR_LOOKS indices
+    const byBody = process.env.ARMOR_BODIES?.split(',');
+    const idsFor = (type: 'shambler' | 'coated') => byBody
+      ? byBody.map(b => { for (let i = 0; i < 400; i++) if (pickZombieLook(1234, i, type, lib.available, ARMORED_LOOK_POOL).body === b) return i; return -1; }).filter(i => i >= 0)
+      : (process.env.ARMOR_LOOKS ?? '0,3,5,8').split(',').map(Number);
+    for (const type of types) for (const i of idsFor(type)) {
       const look = pickZombieLook(1234, i, type, lib.available, ARMORED_LOOK_POOL);
       const spawn: ZombieSpawn = {x: 0, z: 0, yaw: 0, type, area: 0, armored: true};
       const a = new ZombieActor(lib.build(look), spawn, mulberry32(7));

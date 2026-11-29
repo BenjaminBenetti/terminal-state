@@ -21,12 +21,12 @@ import {loadStripped} from './helpers/openablesFixture';
 import {loadZombieModels, recorder, sentryWorld, teardownSentryWorlds, type SentryWorld} from './helpers/sentryFixture';
 import {MODEL_FILES} from '../src/assets/manifest';
 import {OFFICE_ASSETS} from '../src/assets/officeAssets';
-import {ZombieLookLibrary} from '../src/ai/outfits';
+import {ZOMBIE_BODIES, ZOMBIE_WEARABLES, ZombieLookLibrary} from '../src/ai/outfits';
 import {ZombieActor} from '../src/ai/zombieActor';
 import type {EnemyActor} from '../src/ai/creatureArchetypes';
-import {ARMORED, CALIBER_ARMOR_PEN, newArmorState, resolveArmorHit, type ArmorPart, type ArmorState} from '../src/ai/armoredZombie';
+import {ARMORED, ARMORED_LOOK_POOL, CALIBER_ARMOR_PEN, newArmorState, resolveArmorHit, type ArmorPart, type ArmorState} from '../src/ai/armoredZombie';
 import {applyArmorWorn, armorWorn, breakArmorPiece, installArmor, resetArmorFits, wornStandin} from '../src/ai/armoredGear';
-import {ARMOR_DRAB, gradeRgba, mapStats} from '../src/ai/armorGrade';
+import {ARMOR_DRAB, gradeRgba, mapStats, toOklab} from '../src/ai/armorGrade';
 import {nearestEnemyHit} from '../src/combat/enemyRay';
 import {aimPoint, type V3} from '../src/craft/sentry';
 import {turretMount} from '../src/craft/trainFixtures';
@@ -44,8 +44,8 @@ const {Game} = await import('../src/game');
 
 const models: Record<string, GLTF> = {};
 let looks: ZombieLookLibrary;
-const KEYS = ['zombieBody_lastshift', 'zombieBody_scavenger', 'outfit_cargo', 'outfit_jeans', 'outfit_gasmask', 'outfit_respirator', 'outfit_hoodie',
-  'outfit_sweater', 'outfit_beanie', 'outfit_cap', 'outfit_hardhat', 'outfit_hivis'] as const;
+const KEYS = ['zombieBody_lastshift', 'zombieBody_scavenger', 'zombieBody_courier', 'outfit_cargo', 'outfit_jeans', 'outfit_gasmask', 'outfit_respirator',
+  'outfit_hoodie', 'outfit_sweater', 'outfit_beanie', 'outfit_cap', 'outfit_hardhat', 'outfit_hivis', 'outfit_blazer', 'outfit_trench', 'outfit_coat'] as const;
 
 beforeAll(async () => {
   for (const k of KEYS) models[k] = await loadStripped(MODEL_FILES[k].url);
@@ -67,7 +67,8 @@ describe('armored zombie: the worn pieces (Game.buildEnemyActor)', () => {
   it('a tagged spawn wears a helmet on Head and a plate carrier on Chest, full armour, armored stats, no hat; untagged: none of it', () => {
     resetArmorFits();
     const g = builder();
-    let hats = 0;
+    let hats = 0, brightTops = 0;
+    const tops = new Map<string, number>();
     for (let i = 0; i < 12; i++) {
       for (const type of ['shambler', 'coated'] as const) {
         const a = g.buildEnemyActor({...SPAWN, type, armored: true}, i, 4242, mulberry32(i)).actor as ZombieActor;
@@ -83,16 +84,26 @@ describe('armored zombie: the worn pieces (Game.buildEnemyActor)', () => {
         expect(a.brain.hp).toBeCloseTo(type === 'shambler' ? 140 : 231, 9);
         expect(a.brain.stats.staggerMin).toBe(ARMORED.staggerMin);
         expect(a.meshes.some(m => m.userData.slot === 'head')).toBe(false); // the soldier pool: no hat (the helmet goes on)
+        // a drab top on every body one fits (these three bodies all fit the blazer; the courier the trench too: coated wears it)
+        const top = a.meshes.filter(m => m.userData.slot === 'upper').map(m => m.userData.wearable as string);
+        expect(top, `armored #${i} ${type}`).toHaveLength(1);
+        expect(['blazer', 'trench']).toContain(top[0]);
+        tops.set(`${type}:${top[0]}`, (tops.get(`${type}:${top[0]}`) ?? 0) + 1);
         a.dispose();
         const b = g.buildEnemyActor({...SPAWN, type}, i, 4242, mulberry32(i)).actor as ZombieActor;
         expect(b.armor).toBeNull();
         expect(wrapsOf(b.root)).toEqual([]);
         expect(b.brain.hp).toBeCloseTo(type === 'shambler' ? 100 : 165, 9);
         if (b.meshes.some(m => m.userData.slot === 'head')) hats++;
+        if (b.meshes.some(m => m.userData.slot === 'upper' && ['hoodie', 'sweater', 'hivis', 'coat'].includes(m.userData.wearable as string))) brightTops++;
         b.dispose();
       }
     }
-    expect(hats).toBeGreaterThan(0); // (the ordinary wardrobe still wears hats: the pool is the armored spawn's only)
+    expect(hats).toBeGreaterThan(0); // (the ordinary wardrobe still wears hats and bright tops: the pool is the armored spawn's only)
+    expect(brightTops).toBeGreaterThan(0);
+    expect(tops.get('coated:trench')).toBeGreaterThan(0); // the coated soldiers' khaki trench where it fits
+    expect(tops.get('shambler:blazer')).toBeGreaterThan(0);
+    expect(tops.has('shambler:trench')).toBe(false); // (a heavy coat is the coated type's)
   });
 
   it('deterministic: the same spawn / index / seed builds the same look, fit and pieces; the build draws only from the stream handed in', () => {
@@ -497,6 +508,45 @@ describe('armored zombie: the drab grade (ai/armorGrade.ts)', () => {
       expect(Math.abs(after.medL - ARMOR_DRAB[piece].L), id).toBeLessThan(0.03);
       expect(chroma(after), id).toBeLessThan(0.08); // a drab, not a saturated paint
       expect(Math.hypot(before.medL - after.medL, before.a - after.a, before.b - after.b), id).toBeGreaterThan(0.1); // it really moved
+    }
+  });
+
+  it('the soldier tops: every upper garment the pool allows is drab on its SHIPPED map, and every drab one is allowed (no bright top)', async () => {
+    const sharp = (await import('sharp')).default;
+    const {NodeIO} = await import('@gltf-transform/core');
+    const {KHRMeshQuantization, KHRTextureTransform} = await import('@gltf-transform/extensions');
+    const io = new NodeIO().registerExtensions([KHRMeshQuantization, KHRTextureTransform]);
+    const lab = new Float64Array(3);
+    const verdict: Record<string, {chroma: number; vivid: number; drab: boolean; allowed: boolean}> = {};
+    const fitted = new Set<string>(); // bodies an ALLOWED top has a shipped variant for (ai/wardrobe.ts outfitNodeName)
+    for (const w of ZOMBIE_WEARABLES.filter(x => x.slot === 'upper')) {
+      const file = (MODEL_FILES as Record<string, {url: string} | undefined>)[w.model];
+      if (!file || !fs.existsSync(path.join(GAME, 'public', file.url))) continue; // (the puffer never shipped)
+      const doc = await io.read(path.join(GAME, 'public', file.url));
+      if ((ARMORED_LOOK_POOL.wearables?.[w.id] ?? 0) > 0) {
+        for (const nd of doc.getRoot().listNodes()) { const m = /^Outfit_[^_]+__(.+)$/.exec(nd.getName()); if (m && nd.getMesh()) fitted.add(m[1]); }
+      }
+      let n = 0, sa = 0, sb = 0, vivid = 0;
+      for (const m of doc.getRoot().listMaterials()) {
+        const img = m.getBaseColorTexture()?.getImage();
+        if (!img) continue;
+        const {data} = await sharp(Buffer.from(img)).resize(128, 128, {fit: 'fill'}).ensureAlpha().raw().toBuffer({resolveWithObject: true});
+        for (let i = 0; i < data.length; i += 4) {
+          toOklab(data[i], data[i + 1], data[i + 2], lab);
+          sa += lab[1]; sb += lab[2]; n++;
+          if (Math.hypot(lab[1], lab[2]) > 0.08) vivid++;
+        }
+      }
+      const chroma = Math.hypot(sa / n, sb / n), share = vivid / n;
+      // drab: a low mean chroma AND (almost) no vivid texels (a hi-vis stripe / a red plaid is not drab, whatever its mean)
+      verdict[w.id] = {chroma: +chroma.toFixed(3), vivid: +share.toFixed(3), drab: chroma <= 0.05 && share <= 0.02, allowed: (ARMORED_LOOK_POOL.wearables?.[w.id] ?? 0) > 0};
+    }
+    for (const [id, v] of Object.entries(verdict)) expect(v.allowed, `${id} ${JSON.stringify(v)}`).toBe(v.drab);
+    expect(Object.entries(verdict).filter(([, v]) => v.allowed).map(([id]) => id).sort()).toEqual(['blazer', 'trench']);
+    // every body the soldier pool can pick has a drab top variant (none shows its own clothing bare); every body without one is excluded
+    for (const b of ZOMBIE_BODIES) {
+      const weight = ARMORED_LOOK_POOL.bodies?.[b.id] ?? b.weight;
+      expect(weight > 0, `${b.id}: drab top variant ${fitted.has(b.id)}`).toBe(fitted.has(b.id));
     }
   });
 

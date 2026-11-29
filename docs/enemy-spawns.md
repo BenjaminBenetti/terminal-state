@@ -952,8 +952,12 @@ exclusive to the base. Give their body armor a real, readable gameplay effect, n
     the cranium; the carrier sits just outside the torso and its worn top.
   - Their base colour maps get a deterministic OKLab drab grade on a cloned material (`ARMOR_DRAB`: olive-drab helmet, olive / khaki
     carrier). This is processing of the generated maps: the gear items and the shipped files keep their own look.
-  - The wardrobe is the soldier pool (`ARMORED_LOOK_POOL`): cargo pants, no hat, a gas mask or respirator on about half, and a plain
-    top or a trench coat.
+  - The wardrobe is the soldier pool (`ARMORED_LOOK_POOL`): cargo pants, no hat, a gas mask or respirator on about half, and a DRAB
+    top whenever one fits. Only the existing tops whose shipped map is already drab qualify: the charcoal blazer and, for the coated
+    type, the khaki trench coat. The red hoodie, the mustard sweater, the red plaid flannel and both hi-vis garments are never worn.
+    Only a body a drab top fits is a soldier: never the pale bodies or the station agent (no top fits it, and its light-blue shirt
+    would show). `armored-zombie-actor.test.ts` measures every top on its shipped map, pins that exactly the drab ones are allowed,
+    and checks every allowed body has a drab top variant.
   - Without the gear files (Node, a failed load) the pieces are a labelled olive stand-in of primitives.
 - **Streams.** An armored spawn's actor draws from its own stream (`mulberry32(hashString('armored-actor:<index>', seed))`, like the
   irradiated). The level stream never moves for it, and the look is hash-seeded like every look.

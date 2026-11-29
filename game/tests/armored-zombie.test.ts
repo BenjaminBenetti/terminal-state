@@ -8,6 +8,7 @@ import {
 import {ARMORED_STATS, IRRADIATED_STATS, SPRINTER_STATS, ZOMBIE_STATS, ZombieBrain, spawnStats} from '../src/ai/brain';
 import {applySprinters, isSprinter, sprinterEligible} from '../src/ai/sprinter';
 import {WEAPONS} from '../src/weapons/weapons';
+import {ZOMBIE_BODIES, ZOMBIE_WEARABLES} from '../src/ai/outfits';
 import type {ZombieSpawn} from '../src/gen/stationTypes';
 
 const PISTOL: ArmorSource = {caliber: '9x19mm'};
@@ -230,10 +231,17 @@ describe('stats: armored wins over every variant, never sprints', () => {
 });
 
 describe('the soldier look pool', () => {
-  it('cargo pants always, no hat, masks or a plain top, never the hi-vis / blazer / parka', () => {
+  it('cargo pants always, no hat, masks; a drab top whenever one fits (blazer / trench only), never a bright one; no pale body', () => {
     const w = ARMORED_LOOK_POOL.wearables!;
     expect(w.cargo).toBeGreaterThan(0);
-    for (const k of ['jeans', 'slacks', 'hardhat', 'cap', 'beanie', 'hivis', 'blazer', 'coat']) expect(w[k], k).toBe(0);
+    for (const k of ['jeans', 'slacks', 'hardhat', 'cap', 'beanie']) expect(w[k], k).toBe(0);
     expect(ARMORED_LOOK_POOL.none?.lower).toBe(0);
+    expect(ARMORED_LOOK_POOL.none?.upper).toBe(0);
+    // every upper garment of the registry is decided: only the drab ones (their shipped maps: armored-zombie-actor.test.ts) may be worn
+    const tops = ZOMBIE_WEARABLES.filter(x => x.slot === 'upper').map(x => x.id);
+    for (const t of tops) expect(w[t], t).toBeTypeOf('number');
+    expect(tops.filter(t => w[t]! > 0).sort()).toEqual(['blazer', 'trench']);
+    for (const b of ZOMBIE_BODIES.filter(b => b.nude)) expect(ARMORED_LOOK_POOL.bodies?.[b.id], b.id).toBe(0);
+    expect(ARMORED_LOOK_POOL.bodies?.agent).toBe(0); // (no top fits the station agent: its light-blue shirt would show)
   });
 });

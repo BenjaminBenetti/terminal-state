@@ -4118,7 +4118,7 @@ export class Game {
       // wears its fitted set (ai/lingerie.ts lingerieLook(seed, i), when buildable top + bottom); every other spawn the ordinary pick
       // (lane COSPLAY: + a spawn tagged look 'cosplay' — the Skyways convention's costumed zombies — wears its costume the same way)
       const special = s.look === 'lingerie' ? this.lingerieLookLibrary(models) : s.look === 'cosplay' ? this.cosplayLookLibrary(models) : null;
-      // (lane ARMOR: an armored spawn wears the soldier pool — cargo pants, a mask or a plain top, no hat — and its helmet + plate carrier,
+      // (lane ARMOR: an armored spawn wears the soldier pool — cargo pants, a mask, a drab top, no hat — and its helmet + plate carrier,
       // fitted at the rest pose right after the actor is made; a carried armored body is rebuilt here the same way)
       const armored = isArmored(s);
       const pick = looks.bodies.length ? chooseSpawnLook(seed, i, s, looks, special, armored ? ARMORED_LOOK_POOL : undefined) : null;
