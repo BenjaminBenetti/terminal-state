@@ -294,7 +294,7 @@ export function layoutPlanningLabels(m: PlanningMap): MapLabelLayout {
     const a = notes[i], b = notes[j], ga = glyphs.get(a.id)!, gb = glyphs.get(b.id)!;
     if (!a.base !== !b.base) continue;
     const sameBuilding = a.ref.type === 'building' && b.ref.type === 'building' && a.ref.id === b.ref.id;
-    if (sameBuilding || Math.hypot(ga.x - gb.x, ga.z - gb.z) <= MAP_NOTE_GROUP) group[root(j)] = root(i);
+    if (sameBuilding || (!a.base && Math.hypot(ga.x - gb.x, ga.z - gb.z) <= MAP_NOTE_GROUP)) group[root(j)] = root(i);
   }
   const NOTE_DIRS: LabelDir[] = ['E', 'W', 'SE', 'NE', 'S', 'N', 'SW', 'NW'];
   const noteGroups = (base: boolean, extra: Partial<LabelReq>) => {
@@ -371,8 +371,12 @@ export function layoutPlanningLabels(m: PlanningMap): MapLabelLayout {
       if (mk.kind !== 'zone' || !mk.label) continue;
       const zr = Bs.zones.find(q => `z-${q.id}` === mk.id)?.rect;
       const f = MAP_FONT.zone, w = textWidth(mk.label, f), h = f.size * (LINE.ascent + LINE.descent);
-      const run: StreetRun = {x: mk.x, z: mk.z, vertical: false, lo: zr ? zr.x0 + w / 2 + 1 : mk.x, hi: zr ? zr.x1 - w / 2 - 1 : mk.x};
-      reqs.push({req: {id: mk.id, ax: mk.x, az: mk.z, anchor: boxAt(mk.x, mk.z, 0.5, 0.5), w, h, dirs: [], street: {name: `zone:${mk.id}`, runs: [run]}},
+      // (the name slides along rows across its own plot: the centre row first, then out towards its edges, nearest first)
+      const row = (z: number): StreetRun => ({x: mk.x, z, vertical: false, lo: zr ? zr.x0 + w / 2 + 1 : mk.x, hi: zr ? zr.x1 - w / 2 - 1 : mk.x});
+      const runs = [row(mk.z)], dz = h * 1.8;
+      for (let k = 1; zr && mk.z - k * dz >= zr.z0 + h / 2; k++) runs.push(row(mk.z - k * dz), row(mk.z + k * dz));
+      // (no room across it: beside the plot, as any label)
+      reqs.push({req: {id: mk.id, ax: mk.x, az: mk.z, anchor: zr ? {...zr} : boxAt(mk.x, mk.z, 0.5, 0.5), w, h, dirs: AROUND_S, street: {name: `zone:${mk.id}`, runs}},
         label: {id: mk.id, kind: 'zone', markers: [mk.id], lines: [{text: mk.label, font: f, fill: MAP_BASE_STYLE.zone, w}], align: 'middle', vertical: false, colour: MAP_BASE_STYLE.zone}});
     }
     for (const mk of m.markers) {

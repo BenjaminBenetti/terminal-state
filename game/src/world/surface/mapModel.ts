@@ -25,7 +25,7 @@
 // grid line):
 //  - the sheet's OUTLINE is the district's real clear ground — the city's extent plus the fog-pressure boundary's clear lobes (the
 //    access road's corridor, the compound + its walking band: SurfaceBoundary.lobes) — and its FRAME the outline's bounding box (+ room
-//    behind the fence for the base's name: MAP_BASE.back). The grid squares continue over the frame at the city's block pitch, lettered
+//    behind the fence for the base's name: MAP_BASE.back). The grid continues over the frame in equal squares nearest the city's block pitch, lettered
 //    from the frame's own corner; the exploration record covers the frame (mapExplore.ts: the same cells, the same reveal rule) and the
 //    unexplored fog is shaded on the outline only; a live marker beyond the outline is pinned to its nearest edge "(in the fog)";
 //  - the base's own markers: its name (kind 'base', a district-level label), its open zones (kind 'zone': the hardstand, the parade
@@ -126,7 +126,7 @@ export interface MapBase {
 }
 
 /** (v3, lane MAP) The sheet round the base: room behind the fence for the base's name (m) and the walking band when no lobe is recorded. */
-export const MAP_BASE = {back: 16, band: 12, squareMax: 1.35} as const;
+export const MAP_BASE = {back: 16, band: 12} as const;
 
 export interface MapStreet { id: number; name: string; ax: number; az: number; bx: number; bz: number; width: number; sidewalk: number; rank: string; label: {x: number; z: number; vertical: boolean} | null }
 export interface MapBuilding { id: number; rect: SRect; kind: SurfaceBuildingKind; name: string; destination: boolean; enterable: boolean; condition: string; explored: boolean; entered: boolean }
@@ -191,11 +191,11 @@ export function mapFrame(s: SurfaceInfo): SRect {
   return bbox([...mapOutline(s), room]);
 }
 
-/** Grid lines continued past the city's to cover [lo, hi] at the city's mean pitch (an edge square up to MAP_BASE.squareMax pitches wide). */
+/** Grid lines continued past the city's to cover [lo, hi]: the added span cut into equal squares nearest the city's mean pitch. */
 function extendLines(lines: readonly number[], lo: number, hi: number): number[] {
   const out = [...lines], pitch = (lines[lines.length - 1] - lines[0]) / (lines.length - 1);
-  while (lo < out[0] - 1e-6) out.unshift(out[0] - lo <= pitch * MAP_BASE.squareMax ? lo : out[0] - pitch);
-  while (hi > out[out.length - 1] + 1e-6) out.push(hi - out[out.length - 1] <= pitch * MAP_BASE.squareMax ? hi : out[out.length - 1] + pitch);
+  if (lo < out[0] - 1e-6) { const d = out[0] - lo, k = Math.max(1, Math.round(d / pitch)), a = out[0]; for (let i = 1; i <= k; i++) out.unshift(i === k ? lo : a - d * i / k); }
+  if (hi > out[out.length - 1] + 1e-6) { const d = hi - out[out.length - 1], k = Math.max(1, Math.round(d / pitch)), a = out[out.length - 1]; for (let i = 1; i <= k; i++) out.push(i === k ? hi : a + d * i / k); }
   return out;
 }
 
@@ -243,7 +243,7 @@ export function outlineShape(frame: SRect, rects: readonly SRect[]): {outside: S
 
 /**
  * Grid lines: the street centre lines between block columns / rows (uniform over the extent when the blocks do not say). (v3, lane MAP)
- * continued past the city over the sheet's frame at the city's block pitch (the base side's squares; lettered from the frame's corner).
+ * continued past the city over the sheet's frame in equal squares nearest the city's block pitch (the base side's; lettered from the frame's corner).
  */
 export function gridLines(s: SurfaceInfo): {xs: number[]; zs: number[]} {
   const city = cityGridLines(s);
