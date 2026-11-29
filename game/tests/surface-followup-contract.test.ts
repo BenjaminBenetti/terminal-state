@@ -10,7 +10,12 @@ describe('Surface Run follow-up: the version gate', () => {
   it('version 2 is current; every structural change is a v2 feature, none at v1 / v0', () => {
     expect(SURFACE_VERSION).toBe(2);
     for (const v of [undefined, 0, 1]) expect(Object.values(surfaceFeatures(v)).some(Boolean), `v${v}`).toBe(false);
-    expect(Object.values(surfaceFeatures(2)).every(Boolean)).toBe(true);
+    // (task surface-military-base, re-pin: the Military Base is a DISTRICT version 3 feature — SURFACE_DISTRICT_VERSION — never set at
+    // the host's v2; every host feature stays a v2 feature and v3 carries them all)
+    const {militaryBase, ...host} = surfaceFeatures(2);
+    expect(Object.values(host).every(Boolean)).toBe(true);
+    expect(militaryBase).toBe(false);
+    expect(Object.values(surfaceFeatures(3)).every(Boolean)).toBe(true);
   });
 
   it('a district follows its host record: absent = 1, clamped to [1, current]', () => {

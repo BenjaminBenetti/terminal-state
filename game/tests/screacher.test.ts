@@ -190,7 +190,9 @@ describe('Screacher: the headless actor', () => {
 
   it('the game\'s head branches can never fire for it: they key on the struck volume\'s part (source: unchanged head rule)', () => {
     const g = src('game.ts');
-    expect(g).toMatch(/e\.head \|\|= bestPart === 'head';/);
+    // (task surface-military-base, re-pin: an armored zombie's helmet-stopped round is no head hit — the flag still keys only on the struck
+    // volume's part, so a body without a head volume never sets it)
+    expect(g).toMatch(/e\.head \|\|= bestPart === 'head' && !ar\?\.deflected;/);
     expect(g).toMatch(/const mult = bestPart === 'head' \? def\.headMult : bestPart === 'limb' \? def\.limbMult : 1;/);
   });
 
