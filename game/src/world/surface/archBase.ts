@@ -86,8 +86,9 @@ export const BASE_FENCE_DRESS = {
   outrigger: {arm: 0.6, armT: 0.035, wire: 0.012, strands: 3},
   /** A board: width, header / body band heights, bottom height, its face's offset off the panel's mesh plane; one per `every` panels. */
   board: {w: 1.0, header: 0.25, body: 0.25, y0: 1.2, off: 0.035, every: 6, breach: 4.5},
-  /** The gate boards on the front HESCO (srHesco 2.1 x 1.05 x 1.4: its outer face half its depth out): bottom height, face offset. */
-  hesco: {y0: 0.78, off: 0.04, depth: 1.05},
+  /** The gate boards on the front HESCO (srHesco 2.1 x 1.05 x 1.26, the Meshy cells' measured box: its outer face half its depth out):
+   *  bottom height (the 0.5 m board then tops out at 1.20 m, below the 1.26 m sand rim), face offset. */
+  hesco: {y0: 0.7, off: 0.04, depth: 1.05},
 } as const;
 
 /** The board texts (runtime text): the red header, the white body. */
