@@ -10,7 +10,10 @@
 //  - the march's near term mirrored from ITS OWN uniforms == surfaceOutdoorGasAt x fogThicken(fogPressureAt) at every sampled point,
 //    the road corridor and the compound included (clear there: the base look exactly), the exposure the same field;
 //  - the far term is 0 in the lobes, rising in the SOLID pockets beside them; the pass OFF: the scene fog at the eye follows the union;
-//  - the surface program reads the four rects with no new uniform buffer or texture, WGSL and GLSL.
+//  - the surface program reads the four rects with no new uniform buffer or texture, WGSL and GLSL;
+//  - on GEN's REAL v3 districts (three hosts): the uniforms are the record's clear + lobes; the shader's pressure from them equals the CPU
+//    field over a 2 m lattice of the whole walk bounding box and its ramp (exactly in double precision, within f32 rounding in single);
+//    the road corridor and the compound are clear in the march AND the fallback, the SOLID pockets beside them fogged in both.
 import {beforeAll, describe, expect, it} from 'vitest';
 import * as THREE from 'three';
 import {installCanvasShim} from './helpers/canvas2d';
@@ -26,7 +29,10 @@ import {VolumetricAtmosphere} from '../src/render/volumetric';
 import {VF_DEPTH_MARK, VF_FOG_MARK, createFogUniforms, createMarchMaterial, outdoorMapTexture} from '../src/render/volumetricShaders';
 import {SURFACE_AIR, SURFACE_GAS_LOOK, surfaceOutdoorGasAt, surfaceOutdoorMap, surfacePressureAt} from '../src/world/surface/airMask';
 import {clearRectsOf, fogPressureAt} from '../src/world/surface/fogPressure';
-import {fogConcentration, fogThicken} from '../src/world/surface/fogAir';
+import {fogConcentration, fogDensity, fogThicken} from '../src/world/surface/fogAir';
+import {generateSurfaceDistrict} from '../src/gen/surface/index';
+import type {SurfaceHost} from '../src/gen/surface/surfaceRun';
+import type {SRect} from '../src/gen/surface/surfaceTypes';
 
 installCanvasShim(false);
 let mats: WorldMaterials;
@@ -218,4 +224,82 @@ describe('surface fog union parity: the surface program reads four plain rect un
       }
     }
   });
+});
+
+/** The shader's pressure from the uniforms with every operation rounded to f32 (the GPU's arithmetic: positions, rects, 1 / ramp). */
+function shaderPressureF32(f: ReturnType<VolumetricAtmosphere['fogDebug']>, x: number, z: number): number {
+  const F = Math.fround, X = F(x), Z = F(z);
+  let out = Infinity;
+  for (const [x0, z0, x1, z1] of f.rects) out = Math.min(out, Math.max(F(F(x0) - X), F(X - F(x1)), F(F(z0) - Z), F(Z - F(z1)), 0));
+  return F(F(out) * F(f.p[0]));
+}
+
+describe('surface fog union parity: GEN\'s real v3 districts', () => {
+  const CASES: [SurfaceHost, number][] = [['subway', 3], ['office', 2], ['mall', 8]];
+  for (const [host, seed] of CASES) {
+    it(`${host} ${seed}: the march's pressure is the field's over the whole district; corridor / compound clear, pockets fogged, the fallback alike`, () => {
+      const L = generateSurfaceDistrict(host, {levelSeed: seed, surfaceVersion: 2, districtVersion: 3});
+      const S = L.surface!, B = S.boundary!, base = S.base!, tag = `${host} ${seed} (${base.side})`;
+      expect(B.lobes!.length, tag).toBeLessThanOrEqual(FOG_BOUNDARY_MAX_RECTS - 1);
+      const g = surfaceAirGame(L, mats), f = g.atmo.fogDebug(), m = surfaceOutdoorMap(L)!;
+      const r = (q: SRect) => [q.x0, q.z0, q.x1, q.z1];
+      const slots = [B.clear, ...B.lobes!];
+      while (slots.length < FOG_BOUNDARY_MAX_RECTS) slots.push(B.clear);
+      expect(f.rects, tag).toEqual(slots.map(r));
+      expect(f.p[0]).toBeCloseTo(1 / B.ramp, 9);
+      // the whole district on a 2 m lattice (+ a ramp beyond the walk's bounding box): the shader formula from the uniforms vs the field
+      const E = B.edge;
+      let err64 = 0, err32 = 0, errD = 0, n = 0;
+      for (let z = E.z0 - B.ramp + 0.31; z < E.z1 + B.ramp; z += 2) for (let x = E.x0 - B.ramp + 0.31; x < E.x1 + B.ramp; x += 2) {
+        const cpu = fogPressureAt(B, x, z), t = fogTerms(f, SURFACE_AIR.C, x, 1.6, z);
+        err64 = Math.max(err64, Math.abs(t.p - cpu));
+        err32 = Math.max(err32, Math.abs(shaderPressureF32(f, x, z) - cpu));
+        errD = Math.max(errD, Math.abs((t.c0 / SURFACE_AIR.C) * t.thick - fogDensity(SURFACE_AIR.C, cpu, 1.6)));
+        n++;
+      }
+      expect(n, tag).toBeGreaterThan(100_000);
+      expect(err64, `${tag}: pressure (f64)`).toBeLessThan(1e-12);
+      expect(err32, `${tag}: pressure (f32)`).toBeLessThan(2e-5);
+      expect(errD, `${tag}: visual density`).toBeLessThan(1e-9);
+      // named points: the road corridor (its centre line, the city's clear rect to the gate), the compound (the gate, the helipad, the
+      // parade ground, every building zone's centre)
+      const road = S.streets.find(st => st.id === base.road[0])!;
+      const onRoad: [number, number][] = [0.15, 0.5, 0.85].map(t => [road.ax + (road.bx - road.ax) * t, road.az + (road.bz - road.az) * t]);
+      const inBase: [number, number][] = [[base.gate.x + (base.fence.x0 + base.fence.x1 - 2 * base.gate.x) * 0.05, base.gate.z + (base.fence.z0 + base.fence.z1 - 2 * base.gate.z) * 0.05],
+        ...(base.helipad ? [[base.helipad.x, base.helipad.z] as [number, number]] : []),
+        ...base.zones.filter(z => z.role === 'parade' || z.role === 'motor-pool').map(z => [(z.rect.x0 + z.rect.x1) / 2, (z.rect.z0 + z.rect.z1) / 2] as [number, number])];
+      // pockets: 20 / 60 m off the compound's lobe sideways (along the side) — beyond it laterally, outside the city's clear rect
+      const lobe = B.lobes![B.lobes!.length - 1], ns = base.side === 'N' || base.side === 'S';
+      const pockets: [number, number][] = [20, 60].flatMap(d => ns
+        ? [[lobe.x0 - d, (lobe.z0 + lobe.z1) / 2], [lobe.x1 + d, (lobe.z0 + lobe.z1) / 2]] as [number, number][]
+        : [[(lobe.x0 + lobe.x1) / 2, lobe.z0 - d], [(lobe.x0 + lobe.x1) / 2, lobe.z1 + d]] as [number, number][]);
+      const off = surfaceAirGame(L, mats, {active: false});
+      const fogAt = (x: number, z: number) => { off.eyeAt(x, z); const q = off.h.scene.fog as THREE.FogExp2; return {d: q.density, p: off.air.fog.p, c: q.color.clone()}; };
+      const cityEye = fogAt((B.clear.x0 + B.clear.x1) / 2, (B.clear.z0 + B.clear.z1) / 2);
+      expect(cityEye.p, tag).toBe(0);
+      for (const [x, z] of [...onRoad, ...inBase]) {
+        expect(fogPressureAt(B, x, z), `${tag}: clear at ${x},${z}`).toBe(0);
+        expect(marchFar(g.atmo, x, 1.6, z), `${tag}: far term at ${x},${z}`).toBe(0);
+        // (the near term where the outdoor column map holds open air there: the base look exactly)
+        const want = surfaceOutdoorGasAt(m, x, 1.6, z) * fogThicken(0, 1.6);
+        expect(marchNear(g.atmo, x, 1.6, z), `${tag}: near term at ${x},${z}`).toBeCloseTo(want, 6);
+        const e = fogAt(x, z);
+        expect(e.p, `${tag}: fallback at ${x},${z}`).toBe(0);
+        expect(e.d, `${tag}: fallback density at ${x},${z}`).toBeCloseTo(cityEye.d, 9);
+      }
+      for (const [x, z] of pockets) {
+        const p = fogPressureAt(B, x, z);
+        expect(p, `${tag}: pocket ${x},${z}`).toBeGreaterThan(0.3);
+        expect(fogTerms(f, SURFACE_AIR.C, x, 1.6, z).p).toBeCloseTo(p, 9);
+        expect(marchFar(g.atmo, x, 1.6, z), `${tag}: pocket far term ${x},${z}`).toBeGreaterThan(0);
+        expect(surfacePressureAt(m, x, 1.6, z), `${tag}: pocket exposure ${x},${z}`).toBeCloseTo(p, 9);
+        const e = fogAt(x, z);
+        expect(e.p, `${tag}: fallback pocket ${x},${z}`).toBeCloseTo(p, 9);
+        expect(e.d, `${tag}: fallback pocket density ${x},${z}`).toBeGreaterThan(cityEye.d);
+        // (green: the fallback's pressure blend toward the gas colour, greener than the city's murk)
+        expect(e.c.g, `${tag}: fallback pocket green ${x},${z}`).toBeGreaterThan(Math.max(e.c.r, e.c.b));
+        expect(e.c.g - Math.max(e.c.r, e.c.b)).toBeGreaterThan(cityEye.c.g - Math.max(cityEye.c.r, cityEye.c.b));
+      }
+    }, 120_000);
+  }
 });

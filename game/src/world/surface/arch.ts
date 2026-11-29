@@ -32,8 +32,8 @@ import type {Area, Side, StationLayout} from '../../gen/stationTypes';
 import type {BuiltFace} from '../levelGeometry';
 import type {WorldMaterials} from '../materials';
 import {drainSync, type BuildSteps} from '../../core/pacedBuild';
-import {GROUND, GROUND_KEYS, LOOK_TUNE, OWNER, SIDE_NORMAL, deckSteps, entranceFloor, sideOfPlane, streetEndSpans, surfaceLookPlan, topAt, type BuildingLook, type SurfaceLookPlan, type TopSeg} from './archPlan';
-import {interiorKeys, surfaceArchMaterial, surfaceArchScale, surfaceOutdoorFacade, surfaceSignMaterial, surfaceTexture, surfaceTintFamily, surfaceTintOf, isSurfaceKey, type SurfaceTexSlot} from './archMaterials';
+import {BASE_DOORS, GROUND, GROUND_KEYS, LOOK_TUNE, OWNER, SIDE_NORMAL, baseDoorDress, deckSteps, entranceFloor, sideOfPlane, streetEndSpans, surfaceLookPlan, topAt, type BuildingLook, type SurfaceLookPlan, type TopSeg} from './archPlan';
+import {SURFACE_BASE_SIGN_KEY, interiorKeys, surfaceArchMaterial, surfaceArchScale, surfaceOutdoorFacade, surfaceSignMaterial, surfaceTexture, surfaceTintFamily, surfaceTintOf, isSurfaceKey, type SurfaceTexSlot} from './archMaterials';
 import {outdoorFacadeMaterial, outdoorFlatMaterial, type OutdoorFacadeKind} from './lookSky';
 import {buildRoofAccess} from './roofAccessView';
 
@@ -200,11 +200,13 @@ export interface SurfaceArchStats {
   bare: number; bareM2: number; steps: number;
   /** (lane FACADE) Facade detail drawn (facadeDetail.ts): closed windows, awnings, relief strips. */
   blinds: number; awnings: number; relief: number;
+  /** (Military Base, lane LOOK) Base doorways dressed (archPlan.ts baseDoorDress: blast frames, roller-door housings). */
+  baseDoors: number;
 }
 
 export class SurfaceArch {
   readonly plan: SurfaceLookPlan;
-  readonly stats: SurfaceArchStats = {faces: {}, holes: 0, airHoles: 0, signs: 0, escapes: 0, decks: 0, meshes: 0, triangles: 0, buildMs: 0, builderMeshesBefore: 0, builderMeshes: 0, builderTinted: 0, trimMeshesBefore: 0, trimMeshes: 0, bare: 0, bareM2: 0, steps: 0, blinds: 0, awnings: 0, relief: 0};
+  readonly stats: SurfaceArchStats = {faces: {}, holes: 0, airHoles: 0, signs: 0, escapes: 0, decks: 0, meshes: 0, triangles: 0, buildMs: 0, builderMeshesBefore: 0, builderMeshes: 0, builderTinted: 0, trimMeshesBefore: 0, trimMeshes: 0, bare: 0, bareM2: 0, steps: 0, blinds: 0, awnings: 0, relief: 0, baseDoors: 0};
   /** The meshes this arch built (QA / tests). */
   readonly meshes: THREE.Mesh[] = [];
   /** The tent's door flap (AIR's open / closed seam: setTentFlap) and its hinge pivot. */
@@ -457,11 +459,16 @@ export class SurfaceArch {
     // the sign atlas (runtime text; browser only)
     const atlas = signAtlas(P);
     if (atlas) this.owned.push(atlas.texture);
+    // (task studio-surface-military-base-20261128-204709-01, lane LOOK) v3: the Military Base's own atlas (its stencil plaques: past the
+    // city atlas's capacity they would have no slot of their own — GEN's base buildings come last; null below v3)
+    const baseAtlas = baseSignAtlas(P);
+    if (baseAtlas) this.owned.push(baseAtlas.texture);
+    const atlases: SignAtlases = {city: atlas, base: baseAtlas};
     // (lane FACADE) the facade detail's parts join a mesh of their key already standing near them (detailSink): no new draws per cell
     const has = (key: string, x: number, z: number) => acc.has(`${surfaceTintFamily(key) ?? key}@${Math.floor(x / FACADE_CHUNK)},${Math.floor(z / FACADE_CHUNK)}`);
     let k = 0;
     for (const bl of P.buildings) {
-      try { this.buildBuilding(bl, A, atlas, has); } catch (e) { console.warn('surface arch: building parts skipped', bl.id, e); }
+      try { this.buildBuilding(bl, A, atlases, has); } catch (e) { console.warn('surface arch: building parts skipped', bl.id, e); }
       if (++k % 4 === 0) yield 'world.surface.facades';
     }
     yield 'world.surface.tent';
@@ -478,7 +485,8 @@ export class SurfaceArch {
       if (++made % 32 === 0) yield 'world.surface.meshes';
       const geo = e.q.geometry();
       if (!geo) continue;
-      const mat = e.key === 'surface-sign' ? surfaceSignMaterial(this.mats, atlas?.texture ?? null) : this.material(e.key);
+      const mat = e.key === 'surface-sign' ? surfaceSignMaterial(this.mats, atlas?.texture ?? null)
+        : e.key === SURFACE_BASE_SIGN_KEY ? surfaceSignMaterial(this.mats, baseAtlas?.texture ?? null, SURFACE_BASE_SIGN_KEY) : this.material(e.key);
       if (!mat) { geo.dispose(); continue; }
       const mesh = new THREE.Mesh(geo, mat);
       mesh.name = `surface-arch-${name}`;
@@ -494,7 +502,7 @@ export class SurfaceArch {
     this.stats.buildMs = typeof performance !== 'undefined' ? performance.now() - t0 : 0;
   }
 
-  private buildBuilding(bl: BuildingLook, A0: (key: string, x: number, z: number, tint?: readonly number[]) => QuadSink, atlas: SignAtlas | null, has: (key: string, x: number, z: number) => boolean): void {
+  private buildBuilding(bl: BuildingLook, A0: (key: string, x: number, z: number, tint?: readonly number[]) => QuadSink, atlases: SignAtlases, has: (key: string, x: number, z: number) => boolean): void {
     const st = bl.style, trim = bl.trimKey, fac = bl.key;
     const sc = surfaceArchScale(fac) ?? {u: 1, v: 1};
     // (lane FACADE) the sink the side's helpers draw into: the plain accumulator, or the detail's (detailSink) while the detail draws
@@ -588,20 +596,32 @@ export class SurfaceArch {
         box(trim, c - hw - 0.12, c + hw + 0.12, -0.02, 0.08, base + e.height, base + e.height + 0.14);
         if ((st.ground === 'canopy' || st.ground === 'plinth' || st.ground === 'lobby') && e.level === 0 && base + e.height + 0.5 < topAt(sd, c, bl.top))
           box('surface-steel', c - hw - 0.8, c + hw + 0.8, 0, 1.3, base + e.height + 0.25, base + e.height + 0.4);
-        // (task studio-surface-military-base-20261128-204709-01, lane LOOK) the armory vault: a heavy blast-door frame round its doors —
-        // deep steel jambs (16 cm: within a hand's reach of the wall) and a thick lintel; relief only, the doorway's clear opening untouched
-        if (bl.b.kind === 'military' && /armou?ry/.test(bl.b.programme ?? '') && base + e.height + 0.6 < topAt(sd, c, bl.top)) {
-          box('surface-steel', c - hw - 0.42, c - hw - 0.02, -0.02, 0.16, base, base + e.height + 0.1);
-          box('surface-steel', c + hw + 0.02, c + hw + 0.42, -0.02, 0.16, base, base + e.height + 0.1);
-          box('surface-steel', c - hw - 0.5, c + hw + 0.5, -0.02, 0.3, base + e.height + 0.1, base + e.height + 0.5);
+        // (task studio-surface-military-base-20261128-204709-01, lane LOOK) a base building's door dressing (archPlan.ts baseDoorDress;
+        // relief only, the doorway's clear opening untouched). The armory vault: a heavy blast-door frame — deep steel jambs (16 cm:
+        // within a hand's reach of the wall) and a thick lintel. The motor pool's vehicle doorway: the roller door's guide rails and its
+        // coil housing over the head (the door rolled up: the live opening is the open bay)
+        const dress = baseDoorDress(bl.b, e);
+        if (dress === 'blast' && base + e.height + BASE_DOORS.blast.top + 0.1 < topAt(sd, c, bl.top)) {
+          const D = BASE_DOORS.blast;
+          box('surface-steel', c - hw - D.jamb - 0.02, c - hw - 0.02, -0.02, D.depth, base, base + e.height + 0.1);
+          box('surface-steel', c + hw + 0.02, c + hw + D.jamb + 0.02, -0.02, D.depth, base, base + e.height + 0.1);
+          box('surface-steel', c - hw - D.jamb - 0.1, c + hw + D.jamb + 0.1, -0.02, D.lintelDepth, base + e.height + 0.1, base + e.height + D.top);
+          this.stats.baseDoors++;
+        } else if (dress === 'roller' && base + e.height + BASE_DOORS.roller.top + 0.1 < topAt(sd, c, bl.top)) {
+          const D = BASE_DOORS.roller;
+          box('surface-steel', c - hw - D.rail - 0.12, c - hw - 0.12, 0.08, D.railDepth, base, base + e.height);
+          box('surface-steel', c + hw + 0.12, c + hw + D.rail + 0.12, 0.08, D.railDepth, base, base + e.height);
+          box(trim, c - hw - D.over, c + hw + D.over, -0.02, D.housingDepth, base + e.height + 0.14, base + e.height + D.top);
+          this.stats.baseDoors++;
         }
       }
       // signs (fascia band + text face)
       for (const sg of bl.signs) {
         if (sg.side !== sd.side) continue;
         box(trim, sg.s0 - 0.08, sg.s1 + 0.08, 0, 0.1, sg.y0 - 0.06, sg.y1 + 0.06);
-        const uv = atlas?.uv.get(sg) ?? [0, 0, 1, 1];
-        const q = Q('surface-sign', (sg.s0 + sg.s1) / 2);
+        // (a base building's stencil plaque: the base's own atlas)
+        const uv = (sg.stencil ? atlases.base : atlases.city)?.uv.get(sg) ?? [0, 0, 1, 1];
+        const q = Q(sg.stencil ? SURFACE_BASE_SIGN_KEY : 'surface-sign', (sg.s0 + sg.s1) / 2);
         const a = pt(sg.s0, 0.105, sg.y0), b = pt(sg.s1, 0.105, sg.y0), cc = pt(sg.s1, 0.105, sg.y1), d = pt(sg.s0, 0.105, sg.y1);
         // the text reads left to right seen from outside: s increases to the viewer's right on S / W faces
         const ltr = alongX ? n > 0 : n < 0;
@@ -1091,6 +1111,7 @@ function orientedBar(q: Quads, a: readonly number[], b: readonly number[], t: nu
 // The sign atlas (runtime text: shop / institution names drawn into one canvas; browser only)
 
 interface SignAtlas { texture: THREE.CanvasTexture; uv: Map<object, [number, number, number, number]> }
+interface SignAtlases { city: SignAtlas | null; base: SignAtlas | null }
 const SIGN_PX = {w: 512, h: 64, cols: 2, maxRows: 64} as const;
 const SIGN_BG = ['#1f3b2e', '#4a1e1e', '#1d2b45', '#d8cfb4', '#2b2b2b', '#6b4a1c', '#e2ddd0', '#5a1f3a'];
 
@@ -1123,9 +1144,42 @@ function stencilPlaque(ctx: CanvasRenderingContext2D, text: string, cx: number, 
   ctx.globalAlpha = 1;
 }
 
+/**
+ * (task studio-surface-military-base-20261128-204709-01, lane LOOK) The Military Base's sign atlas (runtime text): its buildings' stencil
+ * plaques, in their own texture and material (SURFACE_BASE_SIGN_KEY) so none falls past the city atlas's capacity (a slot-less sign
+ * would show the whole atlas). Null without a base (below v3) or outside a browser.
+ */
+function baseSignAtlas(P: SurfaceLookPlan): SignAtlas | null {
+  if (typeof document === 'undefined') return null;
+  const plaques = P.buildings.flatMap(b => b.signs).filter(s => s.stencil);
+  if (!plaques.length) return null;
+  const n = Math.min(plaques.length, SIGN_PX.cols * SIGN_PX.maxRows), rows = Math.ceil(n / SIGN_PX.cols);
+  let H = 1;
+  while (H < rows * SIGN_PX.h) H *= 2;
+  const c = document.createElement('canvas');
+  c.width = SIGN_PX.w * SIGN_PX.cols;
+  c.height = H;
+  const ctx = c.getContext('2d');
+  if (!ctx) return null;
+  const uv = new Map<object, [number, number, number, number]>();
+  let rnd = ((P.seed ^ 0x2b5e) % 2147483647) || 11;
+  const r = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+  plaques.slice(0, n).forEach((s, i) => {
+    const cx = (i % SIGN_PX.cols) * SIGN_PX.w, cy = Math.floor(i / SIGN_PX.cols) * SIGN_PX.h;
+    stencilPlaque(ctx, s.text, cx, cy, r);
+    uv.set(s, [cx / c.width, 1 - (cy + SIGN_PX.h) / c.height, (cx + SIGN_PX.w) / c.width, 1 - cy / c.height]);
+  });
+  const texture = new THREE.CanvasTexture(c);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.name = 'surface-base-sign-atlas';
+  return {texture, uv};
+}
+
 function signAtlas(P: SurfaceLookPlan): SignAtlas | null {
   if (typeof document === 'undefined') return null;
-  const all = P.buildings.flatMap(b => b.signs);
+  // (v3: the base's stencil plaques are drawn in baseSignAtlas; below v3 there are none — every slot exactly as before)
+  const all = P.buildings.flatMap(b => b.signs).filter(s => !s.stencil);
   if (!all.length) return null;
   const n = Math.min(all.length, SIGN_PX.cols * SIGN_PX.maxRows);
   const rows = Math.ceil(n / SIGN_PX.cols);
@@ -1141,7 +1195,6 @@ function signAtlas(P: SurfaceLookPlan): SignAtlas | null {
   const r = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
   all.slice(0, n).forEach((s, i) => {
     const cx = (i % SIGN_PX.cols) * SIGN_PX.w, cy = Math.floor(i / SIGN_PX.cols) * SIGN_PX.h;
-    if (s.stencil) { stencilPlaque(ctx, s.text, cx, cy, r); uv.set(s, [cx / c.width, 1 - (cy + SIGN_PX.h) / c.height, (cx + SIGN_PX.w) / c.width, 1 - cy / c.height]); return; }
     const bg = SIGN_BG[Math.floor(r() * SIGN_BG.length)];
     ctx.fillStyle = bg;
     ctx.fillRect(cx, cy, SIGN_PX.w, SIGN_PX.h);

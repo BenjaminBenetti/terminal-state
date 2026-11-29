@@ -5,9 +5,10 @@
 // nothing reaching onto walkable ground; the ground ring (farGroundRects) is the square minus the union, so no void shows. A SOLID cell of
 // no building inside a walk rect is drawn debris (archPlan), never an invisible wall. Without `walk` (v1 / v2) everything is exactly as
 // before: the plans' digests below were taken from the code before this change.
-// GEN's v3 district is built in parallel (its own pins are GEN's): the v3 boundary here is GEN's shape (gen/surface/baseSite.ts
-// planBaseSite: walk = [the v2 edge, the corridor + reach, the compound + band + reach], edge = their bounding box) laid on a real v2
-// district.
+// Synthetic: GEN's v3 shape (gen/surface/baseSite.ts planBaseSite: walk = [the v2 edge, the corridor + reach, the compound + band +
+// reach], edge = their bounding box) laid on a real v2 district. Real: GEN's own v3 districts (three hosts, every base side), whose look
+// plan must also draw the base's ground beyond the city's frame (the access road's carriageway and paved verges, the compound's
+// hardstanding: archPlan.ts baseGroundOf) and leave every walkable cell drawn.
 import {describe, expect, it} from 'vitest';
 import {createHash} from 'node:crypto';
 import {LEVELS} from '../src/levels/registry';
@@ -17,7 +18,10 @@ import type {SRect, SurfaceBoundary, SurfaceInfo} from '../src/gen/surface/surfa
 import {FOG_BOUNDARY} from '../src/gen/surface/fogFiller';
 import {CELL} from '../src/gen/grid';
 import {FAR_CITY, farCityPlan, farGroundRects, farWalkRects, outsideUnion, unionOutline} from '../src/world/surface/lookCity';
-import {OWNER, surfaceLookPlan} from '../src/world/surface/archPlan';
+import {GROUND, OWNER, surfaceLookPlan} from '../src/world/surface/archPlan';
+import {generateSurfaceDistrict} from '../src/gen/surface/index';
+import type {SurfaceHost} from '../src/gen/surface/surfaceRun';
+import {FLOOR} from '../src/gen/grid';
 import {SURFACE_KIT} from '../src/world/reactor/surfaceKit';
 
 const cache = new Map<string, StationLayout>();
@@ -146,4 +150,78 @@ describe('irregular edge: a v3 district\'s surroundings stand round the walk uni
     expect(cordon).toBeGreaterThan(debris);
     expect(same).toBe(debris + cordon);
   });
+});
+
+/** GEN's real v3 districts: every host, every base side (E, N, S, W, N, W). One district per `it` (~55 MB of grids each, never cached). */
+const REAL: [SurfaceHost, number][] = [['subway', 3], ['subway', 6], ['office', 2], ['office', 4], ['mall', 5], ['mall', 8]];
+
+describe('irregular edge: GEN\'s real v3 districts', () => {
+  for (const [host, seed] of REAL) {
+    it(`${host} ${seed}: the surroundings round the walk union, the ground drawn to its edge, nothing undrawn on walkable ground`, () => {
+      const L = generateSurfaceDistrict(host, {levelSeed: seed, surfaceVersion: 2, districtVersion: 3});
+      const S = L.surface!, b = S.boundary!, base = S.base!, tag = `${host} ${seed} (${base.side})`;
+      expect(S.v, tag).toBe(3);
+      const far = farCityPlan(S), U = farWalkRects(S)!;
+      expect(U.length, tag).toBe(b.walk!.length);
+      // nothing stands on the walkable ground or its last-resort ring; every band is populated
+      for (const p of far.placements) expect(outsideUnion(U, p.x, p.z), `${tag}: ${p.band} ${p.entry} at ${p.x.toFixed(1)},${p.z.toFixed(1)}`).toBeGreaterThanOrEqual(halfDiag(p.entry, p.s) - 1e-6);
+      expect(far.stats.berm, tag).toBeGreaterThan(60);
+      expect(far.stats.collapsed, tag).toBeGreaterThan(30);
+      expect(far.stats.far, tag).toBeGreaterThan(20);
+      // the berms line the whole exposed outline (every run of 20 m+)
+      const berms = far.placements.filter(p => p.band === 'berm');
+      for (const q of unionOutline(U).filter(r => r.len >= 20)) {
+        const along = berms.map(p => ({s: (p.x - q.sx) * q.dx + (p.z - q.sz) * q.dz, o: (p.x - q.sx) * q.ox + (p.z - q.sz) * q.oz}))
+          .filter(a => a.s > -2 && a.s < q.len + 2 && a.o > 0 && a.o < FAR_CITY.berm.to + 12).map(a => a.s).sort((x, y) => x - y);
+        expect(along.length, `${tag}: run at ${q.sx},${q.sz} len ${q.len.toFixed(0)}`).toBeGreaterThan(0);
+        const gaps = [along[0], ...along.slice(1).map((v, i) => v - along[i]), q.len - along[along.length - 1]];
+        expect(Math.max(...gaps), `${tag}: run at ${q.sx},${q.sz}`).toBeLessThan(90);
+      }
+      // the SOLID pockets beside the base lobe / road (inside the walk's bounding box, outside every walk rect) are lined
+      const pocket = (x: number, z: number) => inRect(b.edge, x, z) && !b.walk!.some(r => inRect(r, x, z));
+      let pocketArea = 0;
+      for (let z = b.edge.z0 + 0.37; z < b.edge.z1; z += 4) for (let x = b.edge.x0 + 0.37; x < b.edge.x1; x += 4) if (pocket(x, z)) pocketArea += 16;
+      expect(pocketArea, tag).toBeGreaterThan(20_000);
+      expect(far.placements.filter(p => p.band === 'berm' && pocket(p.x, p.z)).length, tag).toBeGreaterThan(10);
+      // the ground ring: exactly the square minus the union (no void, no double ground)
+      const G = farGroundRects(S, far), R = far.groundR, c = far.centre;
+      for (let z = c.z - R + 0.37; z < c.z + R; z += 4) for (let x = c.x - R + 0.37; x < c.x + R; x += 4) {
+        const walk = b.walk!.some(r => inRect(r, x, z)), ring = G.filter(r => inRect(r, x, z)).length;
+        if (ring !== (walk ? 0 : 1)) throw new Error(`${tag}: ground at ${x.toFixed(1)},${z.toFixed(1)}: ring ${ring}, walk ${walk}`);
+      }
+      expect(R, tag).toBeGreaterThanOrEqual(Math.max(b.edge.x1 - b.edge.x0, b.edge.z1 - b.edge.z0) / 2 + FAR_CITY.groundPast - 1);
+      expect(far.tris, tag).toBeLessThan((FAR_CITY.berm.tris + FAR_CITY.collapsed.tris + FAR_CITY.far.tris) * 1.5);
+      // the look plan: no SOLID cell of no building on walkable ground is left undrawn (an invisible wall), every SOLID cell of no
+      // building off it is the undrawn last-resort fill; every outdoor FLOOR cell has drawn ground; the base's ground is its own
+      const plan = surfaceLookPlan(L)!, g = L.grid, W = g.w;
+      const baseAreas = new Set(base.areas), roadName = S.streets.find(st => st.id === base.road[0])!.name;
+      const lotAt = (x: number, z: number) => (S.lots ?? []).some(l => x >= l.rect.x0 && x < l.rect.x1 && z >= l.rect.z0 && z < l.rect.z1);
+      const n: Record<string, number> = {road: 0, verge: 0, compound: 0, pocket: 0};
+      for (let i = 0; i < W * g.h; i++) {
+        const x = (i % W + 0.5) * CELL, z = (Math.floor(i / W) + 0.5) * CELL, own = plan.owner[i];
+        const walk = b.walk!.some(r => inRect(r, x, z));
+        if (g.cells[i] === SOLID) {
+          if (own >= 0 || own === OWNER.tent || own === OWNER.connector) continue;
+          if (walk && own === OWNER.cordon) throw new Error(`${tag}: SOLID ${x},${z} on walkable ground left undrawn`);
+          if (!walk) { if (own !== OWNER.cordon) throw new Error(`${tag}: last-resort SOLID ${x},${z} drawn as ${own}`); n.pocket++; }
+          continue;
+        }
+        if (g.cells[i] !== FLOOR || !plan.outdoorAreas.has(g.area[i])) continue;
+        if (plan.ground[i] === GROUND.none) throw new Error(`${tag}: outdoor FLOOR ${x},${z} undrawn`);
+        const label = L.areas[g.area[i]]?.label ?? '';
+        if (label === roadName) { expect(plan.ground[i], `${tag}: road ${x},${z}`).toBe(GROUND.road); n.road++; }
+        else if (label === `${roadName} verge`) { expect(plan.ground[i], `${tag}: verge ${x},${z}`).toBe(GROUND.walk); n.verge++; }
+        else if (baseAreas.has(g.area[i]) && !lotAt(x, z)) { expect(plan.ground[i], `${tag}: compound ${x},${z}`).toBe(GROUND.lot); n.compound++; }
+      }
+      expect(n.road, tag).toBeGreaterThan(2000);
+      expect(n.verge, tag).toBeGreaterThan(800);
+      expect(n.compound, tag).toBeGreaterThan(40_000);
+      expect(n.pocket, tag).toBeGreaterThan(50_000);
+      // the access road carries the avenue's paint (the carriageway is road ground: its centre lines are drawn) and its kerbs
+      const rs = S.streets.find(st => st.id === base.road[0])!, ax = Math.abs(rs.az - rs.bz) < 1e-6;
+      const onRoad = plan.decals.filter(d => d.kind === 'yellow' && (ax ? Math.abs((d.z0 + d.z1) / 2 - rs.az) < 0.5 && (d.x0 + d.x1) / 2 > Math.min(rs.ax, rs.bx) + 6 && (d.x0 + d.x1) / 2 < Math.max(rs.ax, rs.bx) - 6
+        : Math.abs((d.x0 + d.x1) / 2 - rs.ax) < 0.5 && (d.z0 + d.z1) / 2 > Math.min(rs.az, rs.bz) + 6 && (d.z0 + d.z1) / 2 < Math.max(rs.az, rs.bz) - 6));
+      expect(onRoad.length, tag).toBeGreaterThan(1);
+    });
+  }
 });

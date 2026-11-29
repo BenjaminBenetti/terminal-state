@@ -9,8 +9,10 @@ import type {StationLayout} from '../src/gen/stationTypes';
 import type {SurfaceBase, SurfaceBuilding} from '../src/gen/surface/surfaceTypes';
 import {SURFACE_FACADES} from '../src/gen/surface/facades';
 import {FACADE_STYLES, INTERIOR_LOOKS, interiorFamilyOf, surfaceStyleOf} from '../src/world/surface/archStyles';
-import {baseBuildingLabel, surfaceLookPlan, type BuildingLook} from '../src/world/surface/archPlan';
+import {BASE_DOORS, baseBuildingLabel, baseDoorDress, entranceFloor, surfaceLookPlan, type BuildingLook} from '../src/world/surface/archPlan';
 import {interiorKeys} from '../src/world/surface/archMaterials';
+import {generateSurfaceDistrict} from '../src/gen/surface/index';
+import type {SurfaceHost} from '../src/gen/surface/surfaceRun';
 
 const gen = (seed: number): StationLayout => LEVELS.subway.generate('surface', {levelSeed: seed});
 
@@ -133,4 +135,34 @@ describe('Military Base look: the buildings drawn', () => {
         .toEqual({style: r.style.id, key: r.key, holes: r.holes, signs: r.signs, escapes: r.escapes});
     }
   });
+});
+
+describe('Military Base look: GEN\'s real v3 districts', () => {
+  const CASES: [SurfaceHost, number][] = [['subway', 3], ['office', 2], ['mall', 8]];
+  for (const [host, seed] of CASES) {
+    it(`${host} ${seed}: every base building in the military styles, its family, one stencil plaque naming its zone`, () => {
+      const L = generateSurfaceDistrict(host, {levelSeed: seed, surfaceVersion: 2, districtVersion: 3});
+      const S = L.surface!, base = S.base!, plan = surfaceLookPlan(L)!;
+      const mil = plan.buildings.filter(bl => bl.b.kind === 'military');
+      expect(mil.length).toBe(base.zones.filter(z => z.building !== undefined).length);
+      for (const bl of mil) {
+        const pool = /motor-?pool/.test(bl.b.programme ?? '');
+        expect(bl.style.id, `${bl.b.name}`).toBe(pool ? 'military-hangar' : 'military-block');
+        expect(bl.family).toBe(interiorFamilyOf(bl.b));
+        const plaques = bl.signs.filter(q => q.stencil);
+        expect(plaques.length, `${bl.b.name}`).toBe(1);
+        const zone = base.zones.find(z => z.building === bl.id)!;
+        expect(plaques[0].text).toBe(`BLDG ${1100 + bl.id}  ${zone.name.toUpperCase()}`);
+        expect(bl.signs.filter(q => !q.stencil)).toEqual([]);
+        // GEN's real motor pool glazes its frontage with live clerestory spans (no decorative roller door fits): its wide vehicle
+        // doorway carries the roller-door dressing; the armory's doors the blast frame; the plaque clears the dressing over its door
+        if (pool) expect(bl.b.entrances.filter(e => baseDoorDress(bl.b, e) === 'roller').length, 'the motor pool\'s vehicle doorway').toBeGreaterThan(0);
+        if (/armou?ry/.test(bl.b.programme ?? '')) expect(bl.b.entrances.every(e => e.door === 'boarded' || baseDoorDress(bl.b, e) === 'blast')).toBe(true);
+        const e = bl.b.entrances.find(q => q.side === plaques[0].side), d = e ? baseDoorDress(bl.b, e) : null;
+        if (e) expect(plaques[0].y0, `${bl.b.name}: plaque over the door's dressing`).toBeGreaterThanOrEqual(entranceFloor(L, e) + e.height + (d ? BASE_DOORS[d].top : 0.14) + 0.1 - 1e-9);
+      }
+      // no ordinary city building is drawn in a military style
+      for (const bl of plan.buildings) if (bl.b.kind !== 'military') expect(bl.style.id.startsWith('military-'), `${bl.b.name}`).toBe(false);
+    });
+  }
 });
