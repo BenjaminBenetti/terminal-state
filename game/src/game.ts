@@ -4949,7 +4949,7 @@ export class Game {
         else if (e.type === 'reloadStart') this.sfx.reloadStart(e.def.reloadCue ?? e.def.sound, e.empty, reloadCueTime(e.def, e.empty), e.def.id); // (lane GUNS: the gun's cue set + timing; + its own reload cues by id)
         else if (e.type === 'shellIn') { this.sfx.shellIn(); this.viewmodel.shellBump(); }
         else if (e.type === 'eject') this.viewmodel.ejectHulls(e.def, e.hulls); // (task turnstile-reload-visuals) the fired hulls fly out of the open cylinder
-        else if (e.type === 'reloadEnd') { if (e.def.reload.kind === 'break') this.sfx.breakClose(e.def.sound, e.def.id); else this.sfx.reloadEnd(e.def.reloadCue ?? e.def.sound); } // (lane GUNS: a break action closes — its own barrels-shut cue by id, else a click)
+        else if (e.type === 'reloadEnd') { if (e.def.reload.kind === 'break') this.sfx.breakClose(e.def.sound, e.def.id); else this.sfx.reloadEnd(e.def.reloadCue ?? e.def.sound, e.def.id); } // (lane GUNS: a break action closes — its own barrels-shut cue by id, else a click; lane ARMS, task studio-surface-military-base-20261128-204709-01: + the gun's bolt release by id)
       }
     } else if (heldDef?.kind === 'consumable' && inp.mousePressed[0] && !this.use && !flareOwns) {
       this.startUse(this.inv.selectedRef());

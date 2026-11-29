@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type {GLTF} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {DRINK_IDS, FOOD_IDS, itemDef, itemDims} from '../items/items';
-import {AMMO_ITEM_IDS} from '../items/calibers'; // lane AMMO
+import {AMMO_ITEM_IDS, isBaseAmmoItem} from '../items/calibers'; // lane AMMO (+ lane ARMS, task studio-surface-military-base-20261128-204709-01: the base-only .50 AE rounds)
 import type {ItemStack} from '../items/inventory';
 import {canvasTexture, pickupLabel, surface} from './canvasTextures';
 import {authoredItemModel, isAuthoredItem} from './authoredItems'; // Iteration 12 (LIGHT)
@@ -32,6 +32,7 @@ import {isPantryItem} from '../items/pantryFood'; // task studio-food-shelf-prod
 import {pantryFallbackModel, pantryGltf, pantryModelSource} from './pantryModels';
 import {requestWeaponVarietyModel, weaponVarietyGltf, weaponVarietyModelUrl} from './weaponVarietyModels'; // task studio-weapon-variety-production-20261109-224355-01 (lane LOOT-UI): the lazily loaded new weapons (+ task studio-weapon-runtime-fix-20261110-022206-01: asked for on demand)
 import {isLazyModelWeapon} from '../weapons/lazyWeaponModels'; // task studio-flamethrower-fire-20261114-031614-01: + the Flamethrower's lazily delivered model
+import {BASE_50_SOURCE, base50AmmoModel} from './baseAmmoModel'; // lane ARMS: the .50 AE can
 import {Grid} from '../gen/grid';
 import type {Levels} from '../gen/levels';
 import type {MarketStallId} from '../gen/market/marketTypes';
@@ -340,6 +341,12 @@ export function itemTemplate(itemId: string): THREE.Object3D {
     const g = pantryGltf(itemId);
     t = g ? fitItemModel(g as GLTF, itemId) : pantryFallbackModel(itemId);
     templateSource.set(itemId, pantryModelSource(itemId));
+  } else if (isBaseAmmoItem(itemId)) {
+    // task studio-surface-military-base-20261128-204709-01 (lane ARMS): the .50 AE rounds — the approved 5.56 can, smaller, tinted and
+    // labelled at run time (world/baseAmmoModel.ts); a labelled box until the can model is loaded
+    const can = itemModels[ITEM_MODEL_KEYS.ammo_556];
+    t = base50AmmoModel(can ? fitItemModel(can, itemId) : null);
+    templateSource.set(itemId, can ? BASE_50_SOURCE : 'procedural supply box (.50 AE)');
   } else if (gltf) {
     t = fitItemModel(gltf, itemId);
     templateSource.set(itemId, `models.${key} (generated)`);

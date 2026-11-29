@@ -1,0 +1,218 @@
+{
+ "schema": "terminal-state-derivative-v1",
+ "id": "weapon-magistrate",
+ "itemId": "magistrate",
+ "name": "Magistrate",
+ "kind": "gun",
+ "family": "handgun",
+ "role": "held / pickup model of the Magistrate (.50 AE hand cannon, 7 rounds): a base-only addition",
+ "task": "studio-surface-military-base-20261128-204709-01",
+ "route": "processing only: approved models already in the repository, cut / moved / scaled / kitbashed with recorded exact operations, their own maps kept (copied, downsized / re-encoded, or colour graded); no generation, re-texture, projection or new art",
+ "whyNoNewModel": "no new model exists for this task: Meshy generation was unavailable in the task session (a permission block; nothing billed) and Codex design images of the long guns were stopped by Codex's output-stage safety checks",
+ "sources": [
+  {
+   "file": "game/public/assets/models/pistol.glb",
+   "sha256": "48a549253787896c3ba8c5bc06310c3091c986a715b0b8e75c846ef161196d86",
+   "bytes": 11271212,
+   "provenance": "assets/derivatives/user-weapons-20261028.json",
+   "what": "the starter pistol: runtime derivative of the user-supplied textured pistol model, its own maps"
+  }
+ ],
+ "processing": {
+  "frame": "the sources are already in the game's held-weapon frame (metres, +Y up, muzzle -Z, right +X; the pistol and the can through their node transforms)",
+  "ops": [
+   {
+    "op": "split",
+    "why": "the slide separated from the frame along its lower edge (an exact clip at y 0.0372 m in the source frame; nothing removed) so the slide's texels can be graded alone",
+    "candidateTriangles": 12739,
+    "splitTriangles": 677,
+    "insideTriangles": 13091
+   },
+   {
+    "op": "scale",
+    "why": "the compact starter pistol scaled up uniformly into a large-frame hand cannon at a real .50 AE pistol's length",
+    "factor": 1.459485,
+    "lengthM": 0.27
+   },
+   {
+    "op": "uvMask",
+    "why": "the slide's own texels: its triangles rasterised in UV space (frame first, the slide over it), dilated 4 px into the gutters",
+    "texels": 710270,
+    "ofTexels": 4194304,
+    "claimedByBoth": 134,
+    "dilatePx": 4
+   },
+   {
+    "op": "centre",
+    "why": "the bounding box (all nodes) centred on the origin",
+    "by": [
+     -0.00005,
+     0.00007,
+     0.00005
+    ]
+   }
+  ],
+  "markerNotes": "the starter pistol's own Grip / Muzzle / Sight / Eject markers, scaled with it"
+ },
+ "output": {
+  "url": "assets/models/weapon-magistrate.glb",
+  "file": "game/public/assets/models/weapon-magistrate.glb",
+  "bytes": 4490652,
+  "sha256": "1c16fffc8c07fd442502fdb16abdf314049b14d898b7692b58ab7e2ff27a62ad",
+  "triangles": 81740,
+  "vertices": 55858,
+  "dims": [
+   0.0474,
+   0.2019,
+   0.27
+  ],
+  "bounds": {
+   "min": [
+    -0.0237,
+    -0.1009,
+    -0.135
+   ],
+   "max": [
+    0.0237,
+    0.1009,
+    0.135
+   ]
+  },
+  "nodes": {
+   "body": "magistrate",
+   "parts": [],
+   "markers": [
+    "Grip",
+    "Muzzle",
+    "Sight",
+    "Eject"
+   ]
+  },
+  "markers": {
+   "Grip": [
+    -0.00005,
+    -0.03001,
+    0.07937
+   ],
+   "Muzzle": [
+    -0.00005,
+    0.06705,
+    -0.13349
+   ],
+   "Sight": [
+    -0.00005,
+    0.09727,
+    0.10548
+   ],
+   "Eject": [
+    0.01698,
+    0.08067,
+    -0.01244
+   ]
+  }
+ },
+ "textures": {
+  "main": {
+   "source": "pistol",
+   "maps": [
+    {
+     "slot": "baseColor",
+     "source": {
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 3768326,
+      "sha256": "ad87241d6ae33fe53864f268aeae0d00bca0d07250a9979bb858dccd987b95a0"
+     },
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 1630054,
+     "sha256": "04990d6548d553aaf41dd4823de937de71e4210fb8774054b9bc9d67cf8e70a4",
+     "grade": {
+      "space": "OKLab",
+      "target": {
+       "L": 0.65,
+       "a": -0.002,
+       "b": 0.004
+      },
+      "contrast": 1,
+      "variation": 0.2,
+      "shadow": [
+       0.02,
+       0.12
+      ],
+      "finish": "satin stainless steel (the slide only)",
+      "masked": true,
+      "texelsGraded": 710270,
+      "ofTexels": 4194304,
+      "medianL": 0.3052,
+      "meanAB": [
+       -0.0004,
+       0.004
+      ],
+      "meanBefore": [
+       73,
+       71,
+       68
+      ],
+      "meanAfter": [
+       157,
+       158,
+       155
+      ]
+     },
+     "note": "the source map decoded, graded per texel (satin stainless steel (the slide only)), re-encoded as JPEG q90 4:4:4"
+    },
+    {
+     "slot": "metallicRoughness",
+     "source": {
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 2277625,
+      "sha256": "60367906bd928eb35b41bb2e645109fa1e1d3853b27d3f61456faacfcc35a14c"
+     },
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 282363,
+     "sha256": "74dce830d016fd62267a3423dca1e459796d2a8ca34bfaa72e020ff8c53e6389",
+     "note": "the source map downsized 2048 -> 1024 (sharp lanczos3, JPEG q90 4:4:4)"
+    },
+    {
+     "slot": "normal",
+     "source": {
+      "size": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "bytes": 3000819,
+      "sha256": "dd17b61828ad6254d0168930ab3a2187670c44c1544d2c5333b5a32a564ad991"
+     },
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 298231,
+     "sha256": "35b4d33ac900a43dc2b8e717e40376b07c11dde2f71deb7aaf1326f876dcf03b",
+     "note": "the source map downsized 2048 -> 1024 (sharp lanczos3, JPEG q92 4:4:4)"
+    }
+   ]
+  }
+ },
+ "texturePolicy": "each part keeps its source model's own PBR maps slot for slot (base colour / metallic-roughness / normal); a base colour map is only colour graded (a recorded per-texel OKLab grade) where the derivative must not read as its source; cut openings sample one existing texel; nothing is painted, projected or generated",
+ "convention": "metres at real size, +Y up, muzzle toward -Z, the right side +X; bounding box centred on the origin; empty marker nodes Grip / Muzzle / Sight / Eject; a part node is translated to its pivot (Magazine: the top centre of the feed box)",
+ "licence": "inherits its sources' caveats (see their provenance files): AI-generated / user-supplied prototype assets, no blanket licence or commercial clearance implied",
+ "rebuild": "node tools/asset-pipeline/weapons/build-base-arms.mjs"
+}

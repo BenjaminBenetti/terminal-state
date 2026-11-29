@@ -1,4 +1,5 @@
-// CALIBER-BASED AMMUNITION (task knife-melee-20261030, lane AMMO). Pure data, no imports (safe for every module).
+// CALIBER-BASED AMMUNITION (task knife-melee-20261030, lane AMMO). Pure data; its one import is the pure-data id module items/militaryBaseIds.ts
+// (no imports of its own), so it stays safe for every module.
 //
 // User (2026-10-30): "relabel all the ammo ... to nine millimeter and then whatever rifles use ... and then whatever shotguns use ...
 // so when we add different types of weapons the ammo will work in those weapons ... based on what the weapon needs".
@@ -17,7 +18,13 @@
 //   box next to a weapon find (gen/weaponFinds.ts WEAPON_FIND_AMMO), the 9mm-only sidearm stock of office desks / police
 //   cabinets, and the loose floor boxes (gen/stationDress.ts, gen/office/spawns.ts) — see lanes/ammo.done.
 
-export type Caliber = '9x19mm' | '5.56x45mm' | '12ga';
+// - Task studio-surface-military-base-20261128-204709-01 (lane ARMS): + the BASE-ONLY .50 Action Express ('.50AE', item ammo_50ae) of the
+//   Military Base's Magistrate hand cannon. It is a caliber like the others (reload / reserve / dry-fire / labels / prompts resolve it the
+//   same way: caliberOfItem knows it) but it is NOT a generic caliber: CALIBER_IDS / AMMO_ITEM_IDS — and so genericAmmo and every loot table,
+//   merchant stock, dev drop and handful built from them — stay the three above. It exists only at the base (its armory / ammo crates).
+import {BASE_AMMO_50_ID} from './militaryBaseIds'; // (pure data, no imports of its own)
+
+export type Caliber = '9x19mm' | '5.56x45mm' | '12ga' | '.50AE';
 
 export interface CaliberSpec {
   id: Caliber;
@@ -35,22 +42,31 @@ export const CALIBERS: Readonly<Record<Caliber, CaliberSpec>> = {
   '9x19mm': {id: '9x19mm', itemId: 'ammo_9mm', label: '9mm', designation: '9×19mm', unit: ['round', 'rounds']},
   '5.56x45mm': {id: '5.56x45mm', itemId: 'ammo_556', label: '5.56mm', designation: '5.56×45mm', unit: ['round', 'rounds']},
   '12ga': {id: '12ga', itemId: 'ammo_12ga', label: '12-gauge', designation: '12-gauge', unit: ['shell', 'shells']},
+  '.50AE': {id: '.50AE', itemId: BASE_AMMO_50_ID, label: '.50 AE', designation: '.50 Action Express', unit: ['round', 'rounds']}, // (lane ARMS: base-only)
 };
 
-/** Calibers in a fixed order (9mm, 5.56, 12-gauge). */
+/** The GENERIC calibers in a fixed order (9mm, 5.56, 12-gauge): the ones loot / stock / the dev drop share out (genericAmmo). */
 export const CALIBER_IDS: readonly Caliber[] = ['9x19mm', '5.56x45mm', '12ga'];
-/** The caliber ammo items, same order. */
+/** The generic caliber ammo items, same order. */
 export const AMMO_ITEM_IDS: readonly string[] = CALIBER_IDS.map(c => CALIBERS[c].itemId);
+/** Task studio-surface-military-base-20261128-204709-01 (lane ARMS): the BASE-ONLY calibers (never generic: outside CALIBER_IDS). */
+export const BASE_CALIBER_IDS: readonly Caliber[] = ['.50AE'];
+/** Their ammo items (ammo_50ae): found only at the Military Base. */
+export const BASE_AMMO_ITEM_IDS: readonly string[] = BASE_CALIBER_IDS.map(c => CALIBERS[c].itemId);
+/** Every caliber: the generic three, then the base-only ones. */
+export const ALL_CALIBER_IDS: readonly Caliber[] = [...CALIBER_IDS, ...BASE_CALIBER_IDS];
+/** A base-only ammo item (never in genericAmmo, a loot table, merchant stock or the dev drop). */
+export const isBaseAmmoItem = (itemId: string | null | undefined): boolean => !!itemId && BASE_AMMO_ITEM_IDS.includes(itemId);
 
 /** The ammo item a caliber is loaded from. */
 export function ammoItemFor(c: Caliber): string {
   return CALIBERS[c].itemId;
 }
 
-/** Caliber of an ammo item id (legacy ids included), or null for anything that is not caliber ammo. */
+/** Caliber of an ammo item id (legacy ids included; the base-only calibers too), or null for anything that is not caliber ammo. */
 export function caliberOfItem(itemId: string): Caliber | null {
   const id = canonicalItemId(itemId);
-  return CALIBER_IDS.find(c => CALIBERS[c].itemId === id) ?? null;
+  return ALL_CALIBER_IDS.find(c => CALIBERS[c].itemId === id) ?? null;
 }
 
 /** Old gun-specific ammo item ids -> the caliber items that replaced them (same counts, same stack limits). */

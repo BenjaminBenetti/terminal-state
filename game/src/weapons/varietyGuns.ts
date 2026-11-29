@@ -64,7 +64,7 @@ function rotXYZ([x, y, z]: Vec3, rx: number, ry: number, rz: number): Vec3 {
  * kind's depth (HOLD_RULES.gripZ, the pistol hand's) and the Sight, turned by the kind's hip rotation, on the line from the eye through
  * the pistol's Sight (PISTOL_HOLD) — so every gun's sight shows where the pistol's does, at the pistol's hand distance.
  */
-export function anchoredHip(m: WeaponVarietyModel | undefined, kind: 'long' | 'handgun', fallback: Vec3): Vec3 {
+export function anchoredHip(m: Pick<WeaponVarietyModel, 'markers'> | undefined, kind: 'long' | 'handgun', fallback: Vec3): Vec3 { // (task studio-surface-military-base-20261128-204709-01: any registry row with markers — the base-only guns' too)
   const G = m?.markers.Grip, S = m?.markers.Sight;
   if (!m || !G || !S) return fallback;
   const r = HOLD_RULES[kind], [ax, ay, az] = PISTOL_HOLD.sight;

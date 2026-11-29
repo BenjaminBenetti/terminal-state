@@ -28,7 +28,38 @@ export function gunCueId(weaponId: string, part: GunVoicePart): string {
  */
 export const GUN_VOICE_SHARES: Readonly<Record<string, Partial<Record<GunVoicePart, string>>>> = {
   turnstile: {BreakOpen: 'coach_gun', BreakClose: 'coach_gun'},
+  // Task studio-surface-military-base-20261128-204709-01 (lane ARMS): the Military Base's three guns — existing approved Sound Lab cues only (no
+  // generation), each made distinct by the runtime processing below (GUN_VOICE_PROCESS):
+  //  - Barrage (LMG): the Stub's two-take 5.56 shot (full auto without a one-take repeat) and the Thresher's heavy box-magazine out / in;
+  //  - Breacher (sawed-off semi-auto 12 gauge): the Coach Gun's short-barrel shot (no pump rack: shotCycle 'none'); shells: the shared insert;
+  //  - Magistrate (.50 hand cannon): the Longslide's pistol crack and its pistol magazine out / in.
+  barrage: {Shot: 'stub', MagOut: 'thresher', MagIn: 'thresher'},
+  breacher: {Shot: 'coach_gun'},
+  magistrate: {Shot: 'longslide', MagOut: 'longslide', MagIn: 'longslide'},
 };
+
+/** Playback processing of one cue (audio/sfx.ts playClip: playback rate = pitch + speed, gain x its CUE_GAIN); absent = 1. */
+export interface CueProcess { rate?: number; gain?: number }
+/**
+ * Task studio-surface-military-base-20261128-204709-01 (lane ARMS): per-gun runtime PROCESSING of the cues a gun plays (its own or shared
+ * parts, 'MagDrop' = the spent magazine hitting the floor on an empty reload) — processing of existing approved clips only, never a new
+ * sound. `boltRelease` = the cue after an EMPTY reload (the shared charging-handle / slide release, 'rifleCharge') — also what a semi-auto
+ * SHELL loader plays instead of the pump's rack. A gun without an entry (every gun before these) plays exactly as before.
+ */
+export interface GunVoiceProcess extends Partial<Record<GunVoicePart | 'MagDrop', CueProcess>> { boltRelease?: CueProcess }
+export const GUN_VOICE_PROCESS: Readonly<Record<string, GunVoiceProcess>> = {
+  // a belt-fed 5.56: the carbine's shot lower and heavier; a slower, deeper box change; the heavy box thuds down
+  barrage: {Shot: {rate: 0.86, gain: 1.15}, MagOut: {rate: 0.85}, MagIn: {rate: 0.82, gain: 1.05}, MagDrop: {rate: 0.78}, boltRelease: {rate: 0.9, gain: 1.05}},
+  // a sawed-off: the coach gun's blast a touch sharper and brighter (short barrel); after a reload from empty the bolt slams home (no pump)
+  breacher: {Shot: {rate: 1.08, gain: 1.02}, boltRelease: {rate: 1.12, gain: 0.85}},
+  // a .50 hand cannon: the target pistol's crack pitched well down and much louder; a heavier magazine and slide
+  magistrate: {Shot: {rate: 0.8, gain: 1.35}, MagOut: {rate: 0.88}, MagIn: {rate: 0.85}, MagDrop: {rate: 1.05, gain: 0.7}, boltRelease: {rate: 1.12, gain: 0.85}},
+};
+
+/** The runtime processing of `weaponId`'s cues (null: none — the gun plays as before). */
+export function gunVoiceProcess(weaponId: string | null | undefined): GunVoiceProcess | null {
+  return weaponId && Object.prototype.hasOwnProperty.call(GUN_VOICE_PROCESS, weaponId) ? GUN_VOICE_PROCESS[weaponId] : null;
+}
 
 /** The cue of `weaponId`'s own clips for `part` (null: the bank has none). */
 function ownCue(weaponId: string, part: GunVoicePart): CueId | null {

@@ -25,6 +25,7 @@ import {WEAPON_VARIETY_MODELS} from '../src/assets/weaponVarietyModels.generated
 import {FLAMETHROWER_ID} from '../src/fire/flamethrowerSpec';
 import {FLAMETHROWER_DIMS} from '../src/items/flamethrowerItems';
 import {isGolfEventItem} from '../src/items/golfItems'; // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY)
+import {isBaseOnlyItem} from '../src/items/baseArmsItems'; // task studio-surface-military-base-20261128-204709-01 (lane ARMS)
 import {ITEMS, itemDef, itemDims} from '../src/items/items';
 import {GUN_CATEGORIES, GUN_LEAVES, MELEE_LEAVES, WEAPON_POOL_VERSION, slotRows, varietyIdsIn, weaponLength, type SlotKind} from '../src/items/weaponVariety';
 import {FLAMETHROWER_DEF} from '../src/weapons/flamethrower';
@@ -192,8 +193,9 @@ describe('the Flamethrower: not a weapon-variety identity, never a find', () => 
 
   it('its model takes the lazy route: one more lazily delivered weapon, the same loader', () => {
     // (task studio-skywalk-events-20261115-193624-01, lane GOLF-PLAY: the mini-golf putter is the other lazy extra — pinned in
-    // tests/skyways-event-golf-play-registry.test.ts; excluded here)
-    const notGolf = (ids: readonly string[]) => ids.filter(id => !isGolfEventItem(id));
+    // tests/skyways-event-golf-play-registry.test.ts; excluded here. Task studio-surface-military-base-20261128-204709-01, lane ARMS: so are the
+    // Military Base's three guns — pinned in tests/base-arms.test.ts)
+    const notGolf = (ids: readonly string[]) => ids.filter(id => !isGolfEventItem(id) && !isBaseOnlyItem(id));
     expect(notGolf(LAZY_EXTRA_WEAPON_IDS)).toEqual([ID]);
     expect(notGolf(LAZY_MODEL_WEAPON_IDS)).toEqual([...VARIETY_WEAPON_IDS, ID]);
     expect([isLazyModelWeapon(ID), isLazyModelWeapon('rifle'), isLazyModelWeapon('fuel_tank'), isLazyModelWeapon(null)]).toEqual([true, false, false, false]);

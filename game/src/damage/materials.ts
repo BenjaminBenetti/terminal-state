@@ -21,6 +21,7 @@ import {WEAPON_VARIETY_CLASS, WEAPON_VARIETY_PHYSICS} from '../items/weaponVarie
 import {FLAMETHROWER_CLASS, FLAMETHROWER_PHYSICS} from '../items/flamethrowerItems'; // task studio-flamethrower-fire-20261114-031614-01
 import {FLAMETHROWER_ID, FUEL_TANK_ID} from '../fire/flamethrowerSpec';
 import {GOLF_CLASS, GOLF_PHYSICS} from '../items/golfItems'; // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): the putter and golf ball
+import {BASE_ARMS_CLASS, BASE_ARMS_PHYSICS} from '../items/baseArmsItems'; // task studio-surface-military-base-20261128-204709-01 (lane ARMS): the base-only guns + .50 AE
 import {SKYWAYS_KITCHEN_DAMAGE_CLASS} from '../gen/skyways/kitchenKinds'; // task studio-skyways-level-20261106-054448 (lane FOOD)
 import {SKYWAYS_ADDON_DAMAGE_CLASS} from '../gen/skyways/addonKinds'; // task studio-skyways-level-20261106-054448 (lane ADDON)
 import {SKYWAYS_DEST_DAMAGE_CLASS} from '../gen/skyways/destinations/registry'; // task studio-skyways-destinations-20261106-170011-01
@@ -305,6 +306,7 @@ export const ITEM_CLASS: Record<string, DamageClass> = {
   // task studio-flamethrower-fire-20261114-031614-01: the steel burner lance; a steel jerrycan clamped to a welded pack frame
   [FLAMETHROWER_ID]: FLAMETHROWER_CLASS, [FUEL_TANK_ID]: 'steel',
   ...GOLF_CLASS, // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): a steel-shafted putter; a hard plastic golf ball
+  ...BASE_ARMS_CLASS, // task studio-surface-military-base-20261128-204709-01 (lane ARMS): three steel guns; the .50 AE card box
 };
 export function itemClass(itemId: string): DamageClass {
   return ITEM_CLASS[itemId] ?? 'plastic';
@@ -407,6 +409,7 @@ export const ITEM_PHYSICS: Record<string, ItemPhysics> = {
   // welded frame with its pump and hose ~9 kg
   [FLAMETHROWER_ID]: FLAMETHROWER_PHYSICS, [FUEL_TANK_ID]: {mass: 9, shape: 'box', mat: 'heavy'},
   ...GOLF_PHYSICS, // task studio-skywalk-events-20261115-193624-01 (lane GOLF-PLAY): a ~0.5 kg putter (box); the 45.9 g golf ball (a SPHERE, physics/golfBall.ts)
+  ...BASE_ARMS_PHYSICS, // task studio-surface-military-base-20261128-204709-01 (lane ARMS): an ~8.2 kg LMG, a 2.9 kg sawed-off, a 2 kg hand cannon (boxes); a 0.45 kg .50 AE box
 };
 export function itemPhysics(itemId: string): ItemPhysics {
   return ITEM_PHYSICS[itemId] ?? {mass: 0.3, shape: 'box', mat: 'plastic'};
